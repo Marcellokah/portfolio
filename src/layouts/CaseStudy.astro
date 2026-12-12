@@ -324,7 +324,9 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
     padding: 0;
     counter-reset: fl;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
+    overflow-wrap: anywhere;
   }
   .flow li {
     counter-increment: fl;
@@ -419,6 +421,8 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
   }
   .links a {
     display: inline-flex;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
     min-height: var(--target);
   }
@@ -428,7 +432,9 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
   /* Lapozó: két felragasztott címke a következő és az előző aktára. */
   .pager {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+    overflow-wrap: anywhere;
     max-width: 60rem;
     margin: var(--space-7) auto 0;
   }
@@ -464,7 +470,7 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
   }
   @media (min-width: 48rem) {
     .pager {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .next {
       grid-column: 2;

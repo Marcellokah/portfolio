@@ -82,9 +82,11 @@ const { lang, title, groups } = Astro.props;
     container-type: inline-size;
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-3);
     padding: var(--space-6) var(--space-5) var(--space-5);
+    overflow-wrap: anywhere;
     color: var(--k);
     background: var(--paper-slip);
     border: 2px solid var(--k);
@@ -126,6 +128,7 @@ const { lang, title, groups } = Astro.props;
   dd {
     margin: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   /* Bizonyítékcetli: az eszköz neve, alatta gépelve, mire használtam. */
   ul {
@@ -133,10 +136,12 @@ const { lang, title, groups } = Astro.props;
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
   }
   li {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     overflow-wrap: anywhere;
   }
   .name {

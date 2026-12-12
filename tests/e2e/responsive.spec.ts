@@ -10,7 +10,10 @@ for (const path of allPages()) {
   test(`large-default-font ${path}`, async ({ page }, info) => {
     test.skip(info.project.name !== 'w375', 'csak a 375-ös projekten');
     await page.goto(path);
-    await page.addStyleTag({ content: 'html { font-size: 32px !important; }' });
+    // Elválasztás nélkül is: a Linuxos Chromiumban (CI) nincs elválasztási szótár, a hyphens: auto ott nem tör.
+    await page.addStyleTag({
+      content: 'html { font-size: 32px !important; } * { hyphens: manual !important; -webkit-hyphens: manual !important; }',
+    });
     await expectNoHorizontalOverflow(page);
   });
 }
