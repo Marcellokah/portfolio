@@ -313,13 +313,17 @@ test('a menüpontra kattintva a szakasz a nézetbe kerül, és a fiókja nyitva 
   await expect(page.locator('header nav a[data-drawer]').nth(1)).toHaveAttribute('aria-current', 'location');
 });
 
-test('kapcsolat: írógépbe fűzött lap, rajta a cím, a felhívás és a cím másolása; ablak, levél és eső nincs', async ({ page }) => {
+test('kapcsolat: írógépbe fűzött lap, rajta a cím, a felhívás és a cím másolása; a gép díszítő kép', async ({ page }) => {
   await page.goto('/');
   const sheet = page.locator('footer [data-typewriter] .sheet');
   await expect(sheet.locator('h2#contact-h')).toBeVisible();
   await expect(sheet.locator('a[href="mailto:almasimarcell@gmail.com"]')).toHaveCount(1);
   await expect(sheet.locator('button[data-copy]')).toHaveCount(1);
-  await expect(page.locator('footer img, footer canvas, footer .window, footer .envelope')).toHaveCount(0);
+  // Egyetlen kép: a gép díszítő tusrajza (üres alt, a felolvasó elől rejtve); ablak, levél, eső nincs.
+  await expect(page.locator('footer img')).toHaveCount(1);
+  await expect(page.locator('footer [data-typewriter] .machine')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('footer img')).toHaveAttribute('alt', '');
+  await expect(page.locator('footer canvas, footer .window, footer .envelope')).toHaveCount(0);
 });
 
 test('az oldal alján a böngésző sávja mögött is a lábléc sötét színe látszik', async ({ page }) => {
@@ -328,4 +332,44 @@ test('az oldal alján a böngésző sávja mögött is a lábléc sötét színe
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor))
     .toBe(await page.evaluate(() => getComputedStyle(document.querySelector('footer.cta')!).backgroundColor));
+});
+
+test('írógép: görgetésre gépel, és közben leütődnek a billentyűk', async ({ page }) => {
+  await page.goto('/');
+  const tw = page.locator('[data-typewriter]');
+  const shown = () =>
+    tw.evaluate((el) => {
+      const cs = [...el.querySelectorAll('.sheet [data-ch]')];
+      return { all: cs.length, on: cs.filter((c) => c.classList.contains('on')).length };
+    });
+  await tw.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.88));
+  await page.waitForTimeout(200);
+  const start = await shown();
+  expect(start.all).toBeGreaterThan(100);
+  expect(start.on).toBeLessThan(start.all * 0.2);
+  // Félúton: részben legépelve, és közben leütődtek billentyűk (a leütés csak egy pillanatig tart, ezért számoljuk).
+  await tw.evaluate((el) => {
+    (window as any).strikes = 0;
+    new MutationObserver((ms) => ms.forEach((m) => (m.target as Element).classList.contains('down') && (window as any).strikes++)).observe(el, {
+      subtree: true,
+      attributeFilter: ['class'],
+    });
+    const r = el.getBoundingClientRect();
+    scrollTo(0, r.top + scrollY + (r.height - innerHeight) * 0.5);
+  });
+  await expect.poll(async () => (await shown()).on).toBeGreaterThan(start.all * 0.3);
+  await expect.poll(() => page.evaluate(() => (window as any).strikes)).toBeGreaterThan(0);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(async () => { const s = await shown(); return s.on === s.all; }).toBe(true);
+});
+
+test('írógép kevesebb mozgással: a teljes szöveg azonnal ott van', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto('http://localhost:' + (process.env.PORT ?? '4330') + '/');
+  const tw = page.locator('[data-typewriter]');
+  await tw.scrollIntoViewIfNeeded();
+  const n = await tw.evaluate((el) => [el.querySelectorAll('.sheet [data-ch]').length, el.querySelectorAll('.sheet [data-ch]:not(.on)').length]);
+  expect(n[0]).toBeGreaterThan(100);
+  expect(n[1]).toBe(0);
+  await page.close();
 });

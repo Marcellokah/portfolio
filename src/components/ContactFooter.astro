@@ -1,4 +1,6 @@
 ---
+import { Picture } from 'astro:assets';
+import typewriter from '../assets/ink/typewriter.png';
 import source from '../scripts/contact-footer.js?raw';
 import { minify } from '../lib/minify';
 import { getEntry } from 'astro:content';
@@ -23,55 +25,29 @@ const profiles = [
 const showToTop = false;
 // A szkript külön fájlban él; build közben tömörítve, sorba ágyazva kerül az oldalba.
 const script = minify(source);
-// Az írógép tusrajza szövegként épül (hatókör-osztályok nélkül, a billentyűk egy közös szimbólumból), hogy kicsi maradjon.
-const f = (n: number) => +n.toFixed(1);
-const ray = (cx: number, cy: number, r1: number, r2: number, a: number) =>
-  `M${f(cx + r1 * Math.cos(a))} ${f(cy + r1 * Math.sin(a))}L${f(cx + r2 * Math.cos(a))} ${f(cy + r2 * Math.sin(a))}`;
-const knob = (x: number) =>
-  `<circle class="s" cx="${x}" cy="28" r="25"/><circle class="t" cx="${x}" cy="28" r="13"/><path class="t" d="${Array.from({ length: 12 }, (_, i) => ray(x, 28, 17, 23, (i * Math.PI) / 6)).join('')}"/>`;
-const keys = (
-  [
-    [182, 95, 11],
-    [212, 117, 10],
-    [240, 140, 9],
-  ] as const
-)
-  .flatMap(([y, x0, n]) => Array.from({ length: n }, (_, i) => `<use href="#tw-key" x="${x0 + i * 45}" y="${y}"/>`))
-  .join('');
-const machine = [
-  '<defs><g id="tw-key"><circle class="s" r="13"/><circle class="t" r="8"/></g></defs>',
-  '<path class="w" d="M46 8Q24-18 8-34"/><circle class="s" cx="8" cy="-34" r="7"/>',
-  '<rect class="s" x="70" y="6" width="500" height="44" rx="22"/><path class="t" d="M96 18H544"/>',
-  knob(48),
-  knob(592),
-  '<path d="M112 62H528"/><rect class="s" x="196" y="56" width="28" height="12" rx="6"/><rect class="s" x="416" y="56" width="28" height="12" rx="6"/>',
-  '<path class="s" d="M92 72H548Q564 72 568 86L616 270Q620 286 604 286H36Q20 286 24 270L72 86Q76 72 92 72Z"/>',
-  '<path class="t" d="M86 110L60 210M98 112L70 236M110 116L82 258M554 110L580 210M542 112L570 236M530 116L558 258"/>',
-  '<path class="b" d="M250 76A70 70 0 0 0 390 76Z"/>',
-  `<path class="t" d="${Array.from({ length: 13 }, (_, i) => ray(320, 76, 14, 64, (Math.PI * (i + 1)) / 14)).join('')}"/>`,
-  '<circle class="s" cx="150" cy="104" r="26"/><circle class="t" cx="150" cy="104" r="8"/><circle class="s" cx="490" cy="104" r="26"/><circle class="t" cx="490" cy="104" r="8"/>',
-  '<rect x="262" y="150" width="116" height="16" rx="3"/>',
-  keys,
-  '<rect class="s" x="196" y="258" width="248" height="14" rx="7"/>',
-].join('');
+// A Gemini-tusrajz kivágva; a billentyűsapkák középpontja a képen (%-ban), mérve a sapkák fényes foltjából.
+const keyPos = [[20.2,58.8],[26.2,59.7],[32.0,59.7],[38.1,59.7],[44.2,59.9],[50.2,59.7],[56.2,59.7],[62.3,59.7],[68.3,59.9],[74.3,59.7],[80.2,59.7],[86.5,58.9],[22.7,66.7],[28.8,66.7],[34.8,66.7],[40.9,66.8],[47.1,66.8],[53.1,66.8],[59.2,66.8],[65.3,66.8],[71.4,66.8],[77.4,66.8],[83.4,66.7],[90.6,69.7],[17.7,73.5],[23.6,73.6],[29.8,73.6],[35.9,73.6],[42.2,73.6],[48.4,73.6],[54.6,73.6],[60.8,73.8],[66.9,73.6],[73.2,73.6],[79.3,73.6],[85.4,73.6],[18.9,81.0],[26.2,80.4],[32.6,80.6],[39.0,80.6],[45.2,80.6],[51.5,80.6],[57.6,80.6],[63.9,80.6],[70.2,80.6],[76.4,80.6],[82.5,80.6],[89.6,80.9]];
 ---
 
 <footer class="cta on-ink" id={id} aria-labelledby="contact-h" data-foot>
   <div class="inner">
     <div class="typewriter" data-typewriter data-view>
       <div class="sheet">
-        <h2 id="contact-h">{t(lang, 'footer.title')}</h2>
-        <p class="lead">{home.contactLead}</p>
-        <p class="call"><a href={`mailto:${SITE.email}`}>{t(lang, 'footer.cta')}</a></p>
+        <h2 id="contact-h" data-type>{t(lang, 'footer.title')}</h2>
+        <p class="lead" data-type>{home.contactLead}</p>
+        <p class="call"><a href={`mailto:${SITE.email}`} data-type>{t(lang, 'footer.cta')}</a></p>
         <p class="addr">
-          <span>{SITE.email}</span>
+          <span data-type>{SITE.email}</span>
           <button type="button" class="copy" data-copy={SITE.email} data-done={t(lang, 'footer.copied')} aria-label={t(lang, 'footer.copy')} hidden>
             <svg class="i-copy" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" /><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15" /></svg>
             <svg class="i-done" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
           </button>
         </p>
       </div>
-      <svg class="machine" viewBox="0 -44 640 340" aria-hidden="true" focusable="false" set:html={machine} />
+      <div class="machine" aria-hidden="true">
+        <Picture src={typewriter} alt="" formats={['avif', 'webp']} widths={[480, 779]} sizes="(min-width: 48rem) 44rem, 100vw" loading="lazy" decoding="async" />
+        {keyPos.map(([x, y]) => <i data-key style={`left:${x}%;top:${y}%`} />)}
+      </div>
     </div>
     <div class="bottom">
       <p class="note">{t(lang, 'footer.reply')}</p>
@@ -139,7 +115,7 @@ const machine = [
     z-index: 1;
     box-sizing: border-box;
     width: min(100cqi, var(--mw) * 0.66);
-    padding: clamp(var(--space-5), 5cqi, var(--space-7)) clamp(var(--space-4), 5cqi, var(--space-7)) calc(var(--mw) * 0.1);
+    padding: clamp(var(--space-5), 5cqi, var(--space-7)) clamp(var(--space-4), 5cqi, var(--space-7)) calc(var(--mw) * 0.15);
     color: var(--k);
     font-family: var(--font-type);
     background:
@@ -195,6 +171,10 @@ const machine = [
     border-radius: 0;
     cursor: pointer;
   }
+  /* A másolás gomb a cím legépelése után jelenik meg. */
+  :global(.motion) [data-typewriter]:not(.typed) .copy {
+    visibility: hidden;
+  }
   .copy[hidden] {
     display: none;
   }
@@ -209,33 +189,44 @@ const machine = [
     position: relative;
     z-index: 2;
     width: var(--mw);
-    max-width: none;
+    margin: calc(var(--mw) * -0.12) calc((100cqi - var(--mw)) / 2) 0;
+  }
+  .machine :global(img) {
+    display: block;
+    width: 100%;
     height: auto;
-    margin: calc(var(--mw) * -0.145) calc((100cqi - var(--mw)) / 2) 0;
-    overflow: visible;
   }
-  /* Tusrajz: fehér kontúr; s = fekete kitöltésű test, b = a betűkar-kosár, w = vastag kar, t = vékony árnyékolás. */
-  .machine :global(*) {
-    fill: none;
-    stroke: #f2f2f0;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  /* A fekete gép a fekete asztalon: egy lámpafény-folt rajzolja ki a körvonalát. */
+  .machine::before {
+    content: '';
+    position: absolute;
+    inset: -8% -12% -14%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(242, 242, 240, 0.2), rgba(242, 242, 240, 0.06) 60%, transparent);
+    pointer-events: none;
   }
-  .machine :global(.s) {
-    fill: #0b0b0b;
-    stroke-width: 3;
+  /* Leütött billentyű: a sapka lesüllyed (sötét folt), a pereme megvillan. */
+  [data-key] {
+    position: absolute;
+    width: 4.9%;
+    aspect-ratio: 1.6;
+    translate: -50% -50%;
+    border-radius: 50%;
+    opacity: 0;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.35) 80%, transparent);
+    transition: opacity 0.18s ease-out, translate 0.18s ease-out;
   }
-  .machine :global(.b) {
-    fill: #161616;
-    stroke-width: 2;
+  [data-key].down {
+    opacity: 1;
+    translate: -50% -38%;
+    transition: none;
   }
-  .machine :global(.w) {
-    stroke-width: 6;
+  /* Gépelés: a még le nem ütött betű helye megvan, csak nem látszik (nincs újratördelés). */
+  .sheet :global([data-ch]) {
+    opacity: 0;
   }
-  .machine :global(.t) {
-    stroke-width: 1.4;
-    opacity: 0.6;
+  .sheet :global([data-ch].on) {
+    opacity: 1;
   }
   @media (forced-colors: active) {
     .sheet {
