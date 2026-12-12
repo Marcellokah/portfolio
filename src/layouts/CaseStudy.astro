@@ -2,7 +2,6 @@
 import { render } from 'astro:content';
 import { getImage, Picture } from 'astro:assets';
 import clipArt from '../assets/ink/clip.png';
-import Dossier from '../components/Dossier.astro';
 import Prose from '../components/Prose.astro';
 import { siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
@@ -56,96 +55,106 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
 >
   <article class="wrap case" data-confidential={String(d.confidential)} data-dossier>
     <p class="crumb"><a href={back} data-back>← {t(lang, 'work.back')}</a></p>
-    <Dossier tab={`${t(lang, 'work.file')} ${fileNo}`} tabMore={d.period} stamp={t(lang, `status.${d.status}`)}>
-        <h1>{d.title}</h1>
-        <p class="summary">{d.summary}</p>
-        <dl class="fields" data-spec-header>
-          {
-            d.confidential && (
-              <div>
-                <dt>{t(lang, 'work.client')}</dt>
-                <dd>
-                  <span class="bar" aria-hidden="true" />
-                  <span class="visually-hidden">{t(lang, 'work.redacted')}</span>
-                </dd>
-              </div>
-            )
-          }
-          {
-            fields.map(([k, v]) => (
-              <div>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        {
-          d.confidential && (
-            <p class="note" data-confidential-note>
-              <b>{t(lang, 'work.note')}</b> {t(lang, 'work.confidential')}
-            </p>
-          )
-        }
-        {
-          d.cover && !d.confidential && (
-            <figure class="photo">
-              <span class="clip" style={`background-image: url(${clip})`} aria-hidden="true" />
-              <Picture src={d.cover} alt={d.coverAlt ?? ''} formats={['avif', 'webp']} widths={[480, 960, 1440]} sizes="(min-width: 64rem) 52rem, 92vw" />
-            </figure>
-          )
-        }
-        {
-          d.metrics.length > 0 && (
-            <section aria-labelledby="metrics-h" class="block">
-              <h2 id="metrics-h" class="kicker">{t(lang, 'work.metrics')}</h2>
-              <ol class="exhibits">
-                {d.metrics.map((m) => (
-                  <li data-metric>
-                    <span class="value">{m.value}</span>
-                    <span class="label">{m.label}</span>
-                    <span class="src" data-metric-source>
-                      {t(lang, 'metric.source')}: {m.source} · <time datetime={day(m.measuredAt)}>{day(m.measuredAt)}</time>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )
-        }
-        {
-          d.flow && (
-            <figure class="block flow" data-flow>
-              <figcaption class="kicker">{t(lang, 'work.flow')}</figcaption>
-              <ol>
-                {d.flow.map((f) => (
-                  <li>
-                    <span class="step">{f.step}</span>
-                    <span class="desc">{f.note}</span>
-                  </li>
-                ))}
-              </ol>
-            </figure>
-          )
-        }
-        <div class="block minutes">
-          <Prose><Content /></Prose>
+    <div class="file" data-open-file>
+      <div class="inside">
+        <div class="stick">
+          <div class="meta">
+            <p class="file-no"><span>{t(lang, 'work.file')} {fileNo}</span><span class="more"> · {d.period}</span></p>
+            <span class="stamp" aria-hidden="true">{t(lang, `status.${d.status}`)}</span>
+          </div>
+            {
+              d.cover && !d.confidential && (
+                <figure class="photo">
+                  <span class="clip" style={`background-image: url(${clip})`} aria-hidden="true" />
+                  <Picture src={d.cover} alt={d.coverAlt ?? ''} formats={['avif', 'webp']} widths={[480, 960, 1440]} sizes="(min-width: 64rem) 30rem, 92vw" />
+                </figure>
+              )
+            }
+            {
+              d.metrics.length > 0 && (
+                <section aria-labelledby="metrics-h" class="block">
+                  <h2 id="metrics-h" class="kicker">{t(lang, 'work.metrics')}</h2>
+                  <ol class="exhibits">
+                    {d.metrics.map((m) => (
+                      <li data-metric>
+                        <span class="value">{m.value}</span>
+                        <span class="label">{m.label}</span>
+                        <span class="src" data-metric-source>
+                          {t(lang, 'metric.source')}: {m.source} · <time datetime={day(m.measuredAt)}>{day(m.measuredAt)}</time>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )
+            }
         </div>
-        {
-          d.links.length > 0 && (
-            <section aria-labelledby="links-h" class="block">
-              <h2 id="links-h" class="kicker">{t(lang, 'work.links')}</h2>
-              <ul class="links">
-                {d.links.map((l) => (
-                  <li>
-                    <a href={l.href}>{l.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-    </Dossier>
+      </div>
+      <div class="page">
+            <h1>{d.title}</h1>
+            <p class="summary">{d.summary}</p>
+            <dl class="fields" data-spec-header>
+              {
+                d.confidential && (
+                  <div>
+                    <dt>{t(lang, 'work.client')}</dt>
+                    <dd>
+                      <span class="bar" aria-hidden="true" />
+                      <span class="visually-hidden">{t(lang, 'work.redacted')}</span>
+                    </dd>
+                  </div>
+                )
+              }
+              {
+                fields.map(([k, v]) => (
+                  <div>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            {
+              d.confidential && (
+                <p class="note" data-confidential-note>
+                  <b>{t(lang, 'work.note')}</b> {t(lang, 'work.confidential')}
+                </p>
+              )
+            }
+            {
+              d.flow && (
+                <figure class="block flow" data-flow>
+                  <figcaption class="kicker">{t(lang, 'work.flow')}</figcaption>
+                  <ol>
+                    {d.flow.map((f) => (
+                      <li>
+                        <span class="step">{f.step}</span>
+                        <span class="desc">{f.note}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+              )
+            }
+            <div class="block minutes">
+              <Prose><Content /></Prose>
+            </div>
+            {
+              d.links.length > 0 && (
+                <section aria-labelledby="links-h" class="block">
+                  <h2 id="links-h" class="kicker">{t(lang, 'work.links')}</h2>
+                  <ul class="links">
+                    {d.links.map((l) => (
+                      <li>
+                        <a href={l.href}>{l.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )
+            }
+      </div>
+    </div>
 
     <nav class="pager" aria-label={t(lang, 'work.pager')}>
       {
@@ -173,7 +182,7 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
     padding-block: var(--space-5) var(--space-8);
   }
   .crumb {
-    max-width: 60rem;
+    max-width: 76rem;
     margin: 0 auto var(--space-4);
     font-family: var(--font-type);
     font-weight: 700;
@@ -182,6 +191,146 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
+  }
+  /* Kinyitott akta. Asztalon két oldal: balra a mappa belső borítója (címke, pecsét, gemkapcsos fotó, bizonyítékok;
+     görgetéskor a helyén marad), jobbra a gépelt jelentés. Telefonon és táblagépen a két doboz feloldódik
+     (display: contents), és minden egyetlen gépelt lapra kerül: címke, cím és mezők, fotó és bizonyítékok, a többi. */
+  .file {
+    --k: #0b0b0b;
+    --paper: var(--paper-slip);
+    --back: var(--paper-board);
+    --text: #0b0b0b;
+    --muted: #2f2f2d;
+    --dim: #3d3d3a;
+    --line: rgba(11, 11, 11, 0.35);
+    --surface: var(--paper-slip);
+    --accent: #0b0b0b;
+    --focus: #0b0b0b;
+    container-type: inline-size;
+    position: relative;
+    max-width: 60rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(var(--space-5), 5vw, var(--space-8));
+    color: var(--text);
+    background:
+      repeating-linear-gradient(-58deg, transparent 0 7px, rgba(11, 11, 11, 0.025) 7px 8px),
+      var(--paper);
+    border: 2px solid var(--k);
+    border-radius: 3px 6px 5px 4px / 4px 5px 6px 5px;
+    box-shadow:
+      0.35rem 0.35rem 0 -2px var(--paper-card),
+      0.35rem 0.35rem 0 0 var(--k),
+      0 1.5rem 3rem rgba(0, 0, 0, 0.45);
+  }
+  .inside,
+  .stick,
+  .page {
+    display: contents;
+  }
+  .meta {
+    order: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+  .page > h1,
+  .page > .summary,
+  .page > .fields,
+  .page > .note {
+    order: 1;
+  }
+  .stick > .photo,
+  .stick > section {
+    order: 2;
+  }
+  .page > .flow,
+  .page > .minutes,
+  .page > section {
+    order: 3;
+  }
+  .file-no {
+    margin: 0;
+    padding: 0.15rem 0.6rem;
+    background: var(--paper-slip);
+    border: 1.5px solid var(--k);
+    font-family: var(--font-type);
+    font-weight: 700;
+    rotate: -0.5deg;
+  }
+  .stamp {
+    padding: 0.2rem 0.7rem;
+    border: 3px double var(--k);
+    border-radius: 4px;
+    font-family: var(--font-type);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    rotate: 4deg;
+    opacity: 0.85;
+  }
+  @media (max-width: 30rem) {
+    .more {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .file {
+      max-width: 76rem;
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+    }
+    /* Belső borító: a karton belseje, jobbra a gerinc hajtásával. */
+    .inside {
+      display: block;
+      padding: var(--space-7) var(--space-6);
+      background:
+        linear-gradient(90deg, transparent calc(100% - 1.5rem), rgba(11, 11, 11, 0.22)),
+        repeating-linear-gradient(-58deg, transparent 0 7px, rgba(11, 11, 11, 0.04) 7px 8px),
+        var(--back);
+      border: 2px solid var(--k);
+      border-right: 0;
+      border-radius: 6px 0 0 8px / 8px 0 0 6px;
+      box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
+    }
+    .stick {
+      position: sticky;
+      top: var(--space-6);
+      display: flex;
+      flex-direction: column;
+    }
+    /* A gépelt jelentés: a gerincnél a borítóra fekszik. */
+    .page {
+      container-type: inline-size;
+      display: block;
+      padding: var(--space-7) var(--space-7) var(--space-8);
+      background:
+        linear-gradient(90deg, rgba(11, 11, 11, 0.12), transparent 1.25rem),
+        var(--paper);
+      border: 2px solid var(--k);
+      border-radius: 0 8px 6px 0 / 0 6px 8px 0;
+      box-shadow:
+        0.35rem 0.35rem 0 -2px var(--paper-card),
+        0.35rem 0.35rem 0 0 var(--k),
+        0 1.5rem 3rem rgba(0, 0, 0, 0.45);
+    }
+    .page > h1 {
+      margin-top: 0;
+      font-size: min(var(--step-4), 9.5cqi);
+    }
+  }
+  @media (forced-colors: active) {
+    .file,
+    .inside,
+    .page {
+      forced-color-adjust: none;
+    }
   }
   h1 {
     margin: var(--space-6) 0 0;
@@ -362,7 +511,7 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
     height: var(--space-6);
     background: var(--k);
   }
-  @media (min-width: 48rem) {
+  @container (min-width: 36rem) {
     .flow ol {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--space-6);

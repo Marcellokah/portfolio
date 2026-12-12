@@ -30,9 +30,9 @@ for (const path of casePages) {
     const order = await workOrder(page, en);
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
-    // Az esettanulmány akta: papír a sötét asztalon, nem lekerekített kártyák.
-    await expect(page.locator('article[data-dossier] .sheet')).toHaveCount(1);
-    await expect(page.locator('main .tile')).toHaveCount(0);
+    // Az esettanulmány a kinyitott akta: fül és borító nélkül, a cím a gépelt jelentés lapján.
+    await expect(page.locator('article [data-open-file] .page h1')).toHaveCount(1);
+    await expect(page.locator('article .tab, article .folder, main .tile')).toHaveCount(0);
     const fields = en ? ['Role', 'Period', 'Team', 'Stack', 'Status'] : ['Szerep', 'Időszak', 'Csapat', 'Stack', 'Státusz'];
     for (const f of fields) await expect(page.locator('[data-spec-header] dt', { hasText: f })).toHaveCount(1);
     for (const cell of await page.locator('[data-metric]').all()) {
@@ -84,6 +84,21 @@ for (const path of ['/munkak/ai-infrastruktura', '/en/work/ai-infrastruktura']) 
     for (const s of await steps.all()) await expect(s.locator('.desc')).not.toBeEmpty();
   });
 }
+
+test('kinyitott akta: asztalon két oldal egymás mellett, telefonon egyetlen lap', async ({ page }, info) => {
+  await page.goto('/munkak/spartancode-hu');
+  const inside = await page.locator('[data-open-file] .inside').boundingBox();
+  const sheet = await page.locator('[data-open-file] .page').boundingBox();
+  if (info.project.name === 'w1440') {
+    expect(inside!.x + inside!.width).toBeLessThanOrEqual(sheet!.x + 1);
+    expect(Math.abs(inside!.y - sheet!.y)).toBeLessThan(2);
+  } else if (info.project.name === 'w375') {
+    const file = await page.locator('[data-open-file]').boundingBox();
+    expect(file!.width).toBeGreaterThan(300);
+    await expect(page.locator('[data-open-file] .inside')).toHaveCSS('display', 'contents');
+    await expect(page.locator('[data-open-file] .page')).toHaveCSS('display', 'contents');
+  }
+});
 
 test('a 404-oldalak mindkét nyelvre linkelnek', async ({ page }) => {
   for (const p of ['/404', '/en/404']) {

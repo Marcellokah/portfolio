@@ -312,3 +312,20 @@ test('a menüpontra kattintva a szakasz a nézetbe kerül, és a fiókja nyitva 
   await expect(page.locator('[data-over] .about')).toBeInViewport();
   await expect(page.locator('header nav a[data-drawer]').nth(1)).toHaveAttribute('aria-current', 'location');
 });
+
+test('kapcsolat: írógépbe fűzött lap, rajta a cím, a felhívás és a cím másolása; ablak, levél és eső nincs', async ({ page }) => {
+  await page.goto('/');
+  const sheet = page.locator('footer [data-typewriter] .sheet');
+  await expect(sheet.locator('h2#contact-h')).toBeVisible();
+  await expect(sheet.locator('a[href="mailto:almasimarcell@gmail.com"]')).toHaveCount(1);
+  await expect(sheet.locator('button[data-copy]')).toHaveCount(1);
+  await expect(page.locator('footer img, footer canvas, footer .window, footer .envelope')).toHaveCount(0);
+});
+
+test('az oldal alján a böngésző sávja mögött is a lábléc sötét színe látszik', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor))
+    .toBe(await page.evaluate(() => getComputedStyle(document.querySelector('footer.cta')!).backgroundColor));
+});

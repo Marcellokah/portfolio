@@ -33,12 +33,12 @@ const ink = {
 const line =
   lang === 'hu'
     ? {
-        steps: ["marcell = {\n  szerep: 'frontend", -8, "full-stack fejlesztő',\n  stack: ['jQuery", -6, "Vue', 'Node.js', 'AI'],\n  most: 'kávé", -4, "e-közigazgatás',"],
-        spoken: 'Full-stack fejlesztő, Vue, Node.js és AI; jelenleg kormányzati e-ügyintézésen dolgozom.',
+        steps: ["marcell = {\n  szerep: 'frontend", -8, "full-stack fejlesztő',\n  stack: ['jQuery", -6, "Vue', 'Node.js', 'AI'],"],
+        spoken: 'Full-stack fejlesztő; Vue, Node.js és AI.',
       }
     : {
-        steps: ["marcell = {\n  role: 'frontend", -8, "full-stack developer',\n  stack: ['jQuery", -6, "Vue', 'Node.js', 'AI'],\n  now: 'coffee", -6, "e-government',"],
-        spoken: 'Full-stack developer working with Vue, Node.js and AI; currently on government e-services.',
+        steps: ["marcell = {\n  role: 'frontend", -8, "full-stack developer',\n  stack: ['jQuery", -6, "Vue', 'Node.js', 'AI'],"],
+        spoken: 'Full-stack developer working with Vue, Node.js and AI.',
       };
 const finalCode = line.steps.reduce<string>((acc, st) => (typeof st === 'number' ? acc.slice(0, st) : acc + st), '');
 const hl = (code: string) =>
@@ -193,12 +193,15 @@ const script = minify(source);
   :global([data-theme='light']) .fan-shadow {
     --blade-shadow: rgba(5, 5, 5, 0.075);
   }
+  /* Negyed méretben rajzolódik és négyszeresére nagyítva forog: a lágy árnyékon ez nem látszik, a forgó réteg
+     viszont tizenhatod akkora, így telefonon sem akad. */
   .fan-shadow i {
     position: absolute;
-    left: -95svh;
-    top: -95svh;
-    width: 190svh;
-    height: 190svh;
+    left: -23.75svh;
+    top: -23.75svh;
+    width: 47.5svh;
+    height: 47.5svh;
+    scale: 4;
     border-radius: 50%;
     background: repeating-conic-gradient(from 12deg, transparent 0 14deg, var(--blade-shadow) 24deg 58deg, transparent 68deg 90deg);
     -webkit-mask-image: radial-gradient(circle closest-side, #000 8%, transparent 78%);
@@ -576,10 +579,16 @@ const script = minify(source);
       left: calc(var(--tl-pad) * 1.4);
     }
   }
+  @media (max-width: 20.99rem) {
+    .hero.lang-hu {
+      --lamp-top: 9.46rem;
+    }
+  }
   /* Keskeny nézetben a név a lámpa alá, az alak a név alá kerül: a maradék helyet tölti ki, nem takarják egymást. */
   @media (max-width: 47.99rem) {
+    /* A lámpa és a zsinór a menü (ajtóüveg) aljából lóg: annak alja 6,61rem, ha a menü egy sorban fér el. */
     .hero {
-      --lamp-top: 8.4rem;
+      --lamp-top: 6.61rem;
       --fan-w: 13rem;
       --lamp-h: 5.75rem;
       --cord: 0rem;
@@ -599,7 +608,7 @@ const script = minify(source);
       letter-spacing: -0.02em;
     }
     .pull {
-      --anchor: 8.2rem;
+      --anchor: var(--lamp-top);
       --pull-x: 0.1em;
     }
     .lang-en .pull {
@@ -631,6 +640,7 @@ const script = minify(source);
   :global(.motion) .figure {
     opacity: calc(1 - (var(--p) - 0.5) / 0.4);
     scale: calc(1 + 0.12 * var(--p));
+    will-change: scale, opacity;
   }
   :global(.motion) .lamp {
     opacity: calc(1 - (var(--p) - 0.3) / 0.4);

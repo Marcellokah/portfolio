@@ -33,20 +33,24 @@ const { items } = Astro.props;
 
 <style>
   /* Ügynapló: vonalas, lyukasztott papírlap (ugyanaz a papír, mint az aktáké), írógéppel vezetett
-     bejegyzésekkel. Mindkét témában fehér papír, fekete tus. */
+     bejegyzésekkel. Mindkét témában fehér papír, fekete tus.
+     A szöveg a füzet sorain ül: minden térköz és sormagasság a vonalköz (--line-h) többszöröse, a vonal
+     az Archivo alapvonala alatt fut (a sor közepe + 0,33em, mérve), a Courier Prime sorok (közép + 0,22em)
+     és a nagy cégnév a saját alapvonal-különbségükkel tolódnak le. */
   .log {
     --k: #0b0b0b;
     --line-h: 1.75rem;
+    --rule: calc(var(--line-h) / 2 + 0.33rem + 0.2rem);
     --text: #0b0b0b;
     --muted: #2f2f2d;
     --focus: #0b0b0b;
     position: relative;
-    padding: clamp(var(--space-6), 4vw, var(--space-8)) clamp(var(--space-5), 4vw, var(--space-8)) clamp(var(--space-5), 3vw, var(--space-7));
+    padding: calc(var(--line-h) * 2) clamp(var(--space-5), 4vw, var(--space-8)) calc(var(--line-h) * 2);
     padding-left: clamp(3.25rem, 7vw, 6rem);
     color: var(--k);
     background:
       linear-gradient(90deg, transparent calc(clamp(3.25rem, 7vw, 6rem) - 1.25rem), rgba(11, 11, 11, 0.45) calc(clamp(3.25rem, 7vw, 6rem) - 1.25rem), rgba(11, 11, 11, 0.45) calc(clamp(3.25rem, 7vw, 6rem) - 1.25rem + 1.5px), transparent calc(clamp(3.25rem, 7vw, 6rem) - 1.25rem + 1.5px)),
-      repeating-linear-gradient(transparent 0 calc(var(--line-h) - 1px), rgba(11, 11, 11, 0.13) calc(var(--line-h) - 1px) var(--line-h)),
+      repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), rgba(11, 11, 11, 0.16) calc(var(--rule) - 1px) var(--rule), transparent var(--rule) var(--line-h)),
       var(--paper-slip);
     border: 2px solid var(--k);
     border-radius: 3px 6px 4px 2px / 4px 3px 6px 5px;
@@ -70,7 +74,7 @@ const { items } = Astro.props;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: calc(var(--line-h) * 1.5);
+    gap: calc(var(--line-h) * 2);
   }
   ol > li {
     min-width: 0;
@@ -85,6 +89,8 @@ const { items } = Astro.props;
     font-weight: 700;
     font-size: 1rem;
     line-height: var(--line-h);
+    position: relative;
+    top: 0.11rem;
   }
   .current .period::before {
     content: '';
@@ -105,7 +111,9 @@ const { items } = Astro.props;
     font-size: var(--step-2);
     font-weight: 800;
     letter-spacing: -0.03em;
-    line-height: calc(var(--line-h) * 1.5);
+    line-height: calc(var(--line-h) * 2);
+    position: relative;
+    top: calc(var(--line-h) / 2 + 0.33rem - 0.33em);
     hyphens: none;
     overflow-wrap: anywhere;
   }
@@ -113,9 +121,11 @@ const { items } = Astro.props;
     font-family: var(--font-type);
     font-size: 1rem;
     font-weight: 700;
+    position: relative;
+    top: 0.11rem;
   }
   ul {
-    margin: calc(var(--line-h) * 0.5) 0 0;
+    margin: var(--line-h) 0 0;
     padding-left: 1.1em;
     max-width: var(--measure);
     font-size: 1rem;
@@ -133,9 +143,6 @@ const { items } = Astro.props;
   @media (min-width: 48rem) {
     ol > li {
       grid-template-columns: 14rem minmax(0, 1fr);
-    }
-    .period {
-      padding-top: calc(var(--line-h) * 0.25);
     }
   }
   @media (forced-colors: active) {

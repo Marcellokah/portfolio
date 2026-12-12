@@ -18,16 +18,18 @@
       queued = false;
       if (!root.classList.contains('motion')) return;
       var vh = innerHeight;
+      // Előbb minden méretet kiolvas, csak utána ír: így képkockánként egyetlen tördelés van, nem minden elemnél egy.
+      var writes = [];
       scenes.forEach(function (s) {
         var r = s.getBoundingClientRect();
         if (r.bottom < -vh || r.top > 2 * vh) return;
         var from = Number(s.dataset.from || 0) * vh;
-        s.style.setProperty('--p', clamp((from - r.top) / (r.height - vh + from)).toFixed(4));
+        writes.push([s, '--p', clamp((from - r.top) / (r.height - vh + from)).toFixed(4)]);
       });
       views.forEach(function (el) {
         var r = el.getBoundingClientRect();
         if (r.bottom < -vh || r.top > 2 * vh) return;
-        el.style.setProperty('--v', clamp((vh - r.top) / (vh * 0.7)).toFixed(4));
+        writes.push([el, '--v', clamp((vh - r.top) / (vh * 0.7)).toFixed(4)]);
       });
       // Egymásra csúszó lapok: amelyiket a következő takarja, az hátralép.
       var tops = stacks.map(function (el) {
@@ -35,8 +37,10 @@
       });
       stacks.forEach(function (el, i) {
         var next = tops[i + 1];
-        var c = next ? clamp(1 - (next.top - tops[i].top) / tops[i].height) : 0;
-        el.style.setProperty('--c', c.toFixed(4));
+        writes.push([el, '--c', (next ? clamp(1 - (next.top - tops[i].top) / tops[i].height) : 0).toFixed(4)]);
+      });
+      writes.forEach(function (w) {
+        if (w[0].style.getPropertyValue(w[1]) !== w[2]) w[0].style.setProperty(w[1], w[2]);
       });
     }
     function queue() {

@@ -477,8 +477,19 @@ const shotOf = (e: WorkEntry) => (!e.data.confidential && e.data.cover ? e.data.
     }
     :global(.motion) .card {
       transform: scale(calc(1 - 0.06 * var(--c)));
-      filter: brightness(calc(1 - 0.5 * var(--c)));
       will-change: transform;
+    }
+    /* A hátralépő akta sötétedése átlátszósággal, nem szűrővel: így görgetés közben nem kell újrafesteni. */
+    :global(.motion) .front::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      z-index: 2;
+      border-radius: inherit;
+      background: #000;
+      opacity: calc(0.5 * var(--c));
+      pointer-events: none;
+      will-change: opacity;
     }
   }
 </style>
