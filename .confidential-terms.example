@@ -1,0 +1,3 @@
+# Soronként egy tiltott szó vagy kifejezés. Ez csak minta; a valódi lista a gitignore-olt
+# .confidential-terms fájlban és a CONFIDENTIAL_TERMS CI-secretben él.
+pelda-rendszernev

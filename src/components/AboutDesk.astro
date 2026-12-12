@@ -1,0 +1,291 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import clipArt from '../assets/ink/clip.png';
+import deskArt from '../assets/ink/desk.jpg';
+import museumTall from '../assets/photos/hero-museum-tall.jpg';
+import type { Lang } from '../config/site';
+import { routePath, t } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  alt: string;
+  about: string;
+}
+const { lang, alt, about } = Astro.props;
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await Promise.all(widths.map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 50 : 68 })).src} ${w}w`))).join(', ');
+const clip = (await getImage({ src: clipArt, width: 48, format: 'webp', quality: 70 })).src;
+const photo = {
+  tallAvif: await set(museumTall, [480, 800], 'avif'),
+  tallWebp: await set(museumTall, [480, 800], 'webp'),
+  fallback: (await getImage({ src: museumTall, width: 800, format: 'webp', quality: 68 })).src,
+};
+const desk = {
+  webp: (await Promise.all([640, 1100].map(async (w) => `${(await getImage({ src: deskArt, width: w, format: 'avif', quality: 38 })).src} ${w}w`))).join(', '),
+  fallback: (await getImage({ src: deskArt, width: 1100, format: 'avif', quality: 38 })).src,
+};
+---
+
+<section class="look scene" aria-labelledby="about-h" data-scene data-from="0.8" data-look style="--len: 1">
+  <span class="anchor" id={lang === 'hu' ? 'rolam' : 'about'}></span>
+  <div class="pin">
+    <div class="stage">
+    <div class="frame">
+      <img class="desk" src={desk.fallback} srcset={desk.webp} sizes="(min-width: 80rem) 78rem, 92vw" alt="" width="1344" height="700" loading="lazy" decoding="async" />
+      <picture class="print">
+        <span class="clip" aria-hidden="true" style={`background-image: url(${clip})`}></span>
+        <source type="image/avif" srcset={photo.tallAvif} sizes="(orientation: portrait) 60vw, 24rem" />
+        <source type="image/webp" srcset={photo.tallWebp} sizes="(orientation: portrait) 60vw, 24rem" />
+        <img src={photo.fallback} alt={alt} width="800" height="1000" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="over" data-over>
+      <h2 id="about-h" class="visually-hidden">{t(lang, 'home.about')}</h2>
+      <p class="who">{lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
+      <p class="about">{about}</p>
+      <a class="slip" href={routePath(lang, 'about')}>{lang === 'hu' ? 'Teljes személyi lap' : 'Full personnel file'} <span aria-hidden="true">→</span></a>
+    </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .look .anchor {
+    position: absolute;
+    top: 0;
+  }
+  :global(.motion) .look .anchor {
+    top: calc((var(--len) - 1) * 82svh);
+  }
+  /* 3. jelenet: a nyomozó íróasztala felülről (generált tusrajz). Kis kivágásból nyílik ki, rádobódik a
+     fekete-fehér portré mint papírkép, majd középre a névjegykártya a rövid bemutatkozással. */
+  .look {
+    --e: clamp(0, calc(var(--p) / 0.4), 1);
+    --f: clamp(0, calc((var(--p) - 0.3) / 0.24), 1);
+    --o: clamp(0, calc((var(--p) - 0.58) / 0.22), 1);
+    --pad: var(--gutter);
+    --ratio: 1.6;
+    /* Az asztal a konténer teljes szélessége, és amilyen magas csak lehet: a kép és a névjegy a közepén,
+       a rajzolt tárgyak (toll, csésze, kulcs, gyufa) között fér el. */
+    --card-w: min(100vw - 2 * var(--pad), var(--wrap) - 2 * var(--pad));
+    --card-h: min(100svh - 9rem, var(--card-w) / var(--ratio));
+    --k: #0b0b0b;
+    --w: #f2f2f0;
+  }
+  .look .pin {
+    padding: clamp(var(--space-7), 8vw, var(--space-9)) var(--pad) 0;
+  }
+  .stage {
+    display: grid;
+    justify-items: center;
+  }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    width: min(100%, var(--wrap) - 2 * var(--pad));
+    aspect-ratio: 16 / 10;
+    border-radius: clamp(1.25rem, 2.5vw, 2.25rem);
+    background: var(--night);
+  }
+  .desk {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .print {
+    position: absolute;
+    left: 16.5%;
+    top: 50%;
+    height: 66%;
+    aspect-ratio: 4 / 5;
+    translate: 0 -50%;
+    rotate: -4deg;
+    padding: clamp(0.35rem, 0.9vw, 0.7rem);
+    background: var(--w);
+    border: 2px solid var(--k);
+    box-shadow: 0.5rem 0.7rem 1.4rem rgba(0, 0, 0, 0.6);
+  }
+  /* Bizonyítékfotó: gemkapocs a tetején, szemcsés, kissé fakó nagyítás. */
+  .clip {
+    position: absolute;
+    z-index: 2;
+    top: -1.6rem;
+    left: 18%;
+    width: 1.5rem;
+    aspect-ratio: 90 / 353;
+    background: center / contain no-repeat;
+    rotate: -6deg;
+  }
+  .print::after {
+    content: '';
+    position: absolute;
+    inset: clamp(0.35rem, 0.9vw, 0.7rem);
+    pointer-events: none;
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / 4px 4px,
+      radial-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1.4px) 2px 1px / 5px 5px,
+      radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.35));
+    mix-blend-mode: multiply;
+  }
+  .print img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+    filter: grayscale(1) contrast(1.06) brightness(0.97);
+  }
+  /* A névjegykártya: fehér karton fekete tussal, mindkét témában. */
+  .over {
+    position: relative;
+    z-index: 3;
+    width: min(100%, 32rem);
+    margin-top: -4rem;
+    padding: clamp(var(--space-5), 2.6vw, var(--space-6));
+    background: var(--paper-slip);
+    color: var(--k);
+    --focus: #0b0b0b;
+    border: 2px solid var(--k);
+    border-radius: 3px 5px 2px 4px / 4px 2px 5px 3px;
+    box-shadow:
+      0 0 0 2px var(--w),
+      0.6rem 0.8rem 1.6rem rgba(0, 0, 0, 0.55);
+    rotate: -1.2deg;
+  }
+  .who {
+    margin: 0 0 var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 2px solid var(--k);
+    max-width: none;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 900;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .about {
+    margin: 0 0 var(--space-5);
+    max-width: none;
+    font-size: clamp(1rem, 0.9rem + 0.35vw, 1.1875rem);
+    font-weight: 500;
+    line-height: 1.4;
+    hyphens: manual;
+  }
+  /* A teljes laphoz vezető link gépelt cédula, a névjegyre tűzve. */
+  .slip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--target);
+    padding: 0.2rem 0.9rem;
+    background: var(--paper-slip);
+    color: var(--k);
+    border: 1.5px solid var(--k);
+    box-shadow: 0.2rem 0.25rem 0 rgba(11, 11, 11, 0.3);
+    font-family: var(--font-type);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    rotate: -1deg;
+    transition: rotate 0.3s var(--ease-out);
+  }
+  .slip:hover {
+    rotate: 0deg;
+    text-decoration-thickness: 2px;
+  }
+  .slip:focus-visible {
+    outline-color: var(--k);
+    border-radius: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slip {
+      transition: none;
+    }
+  }
+  @media (orientation: portrait) {
+    .look {
+      --ratio: 0.8;
+    }
+    .desk {
+      object-position: 92% 50%;
+    }
+    .frame {
+      aspect-ratio: 4 / 5;
+    }
+    .print {
+      left: 50%;
+      top: 5%;
+      height: auto;
+      width: 62%;
+      translate: -50% 0;
+      rotate: -3deg;
+    }
+  }
+  @media (forced-colors: active) {
+    .over,
+    .print {
+      forced-color-adjust: none;
+    }
+  }
+
+  :global(.motion) .look .pin {
+    display: grid;
+    place-items: center;
+    padding: 4.5rem var(--pad) var(--space-5);
+  }
+  :global(.motion) .stage {
+    position: relative;
+    display: block;
+    width: var(--card-w);
+    height: var(--card-h);
+  }
+  :global(.motion) .frame {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    clip-path: inset(calc((1 - var(--e)) * 18%) calc((1 - var(--e)) * 22%) round calc(1.5rem + (1 - var(--e)) * 0.75rem));
+    will-change: clip-path;
+  }
+  :global(.motion) .desk {
+    transform: scale(calc(1.2 - 0.2 * var(--e)));
+  }
+  /* A fénykép balról, a névjegy jobbról-felülről érkezik: pörögve, nagyobbról, aztán megül az asztalon. */
+  :global(.motion) .print {
+    opacity: clamp(0, calc(var(--f) * 5), 1);
+    transform: translate(calc((1 - var(--f)) * -45vw), calc((1 - var(--f)) * 30vh)) rotate(calc((1 - var(--f)) * -50deg)) scale(calc(1 + (1 - var(--f)) * 0.5));
+    will-change: transform;
+  }
+  :global(.motion) .over {
+    position: absolute;
+    right: 14.5%;
+    top: 50%;
+    translate: 0 -44%;
+    width: 36%;
+    margin: 0;
+    rotate: none;
+    opacity: clamp(0, calc(var(--o) * 5), 1);
+    transform: translate(calc((1 - var(--o)) * 35vw), calc((1 - var(--o)) * -55vh)) rotate(calc(2.5deg + (1 - var(--o)) * 70deg)) scale(calc(1 + (1 - var(--o)) * 0.6));
+    will-change: transform;
+  }
+  @media (orientation: portrait) {
+    :global(.motion) .frame {
+      clip-path: inset(calc((1 - var(--e)) * 20%) calc((1 - var(--e)) * 14%) round calc(1.25rem + (1 - var(--e)) * 0.75rem));
+    }
+    :global(.motion) .look {
+      --ratio: 0.66;
+    }
+    :global(.motion) .print {
+      width: 56%;
+      top: 4%;
+    }
+    :global(.motion) .over {
+      inset: auto 5% 4%;
+      translate: none;
+      width: auto;
+    }
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { getEntry } from 'astro:content';
+import { siteUrl, type Lang } from '../config/site';
+import { routePath, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import { pageJsonLd } from '../lib/seo';
+import { getWork } from '../lib/work';
+import AboutDesk from './AboutDesk.astro';
+import Experience from './Experience.astro';
+import HomeHero from './HomeHero.astro';
+import StackBand from './StackBand.astro';
+import WorkRows from './WorkRows.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const home = (await getEntry('home', lang))!.data;
+const work = await getWork(lang);
+const ids = lang === 'hu' ? { work: 'munkak' } : { work: 'work' };
+const title = 'Marcell Almási – Full-stack Developer, Budapest';
+const description =
+  lang === 'hu'
+    ? 'Marcell Almási (Almási Marcell) full-stack fejlesztő Budapesten: kormányzati e-ügyintézés, AI-alapú fejlesztői infrastruktúra, gondos weboldalak.'
+    : 'Marcell Almási is a full-stack developer in Budapest: government e-services, AI-powered developer infrastructure and carefully built websites.';
+const self = routePath(lang, 'home');
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  canonicalPath={self}
+  alternatePaths={{ hu: routePath('hu', 'home'), en: routePath('en', 'home') }}
+  ogImagePath={`/og/${lang}/index.png`}
+  jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${self}`, name: title, lang, kind: 'ProfilePage', description })}
+  overlayHeader
+>
+  <HomeHero lang={lang} />
+
+  <section class="wrap block" id={ids.work} aria-labelledby="work-h">
+    <h2 id="work-h" class="section-title" data-view>{t(lang, 'home.work')}</h2>
+    <WorkRows entries={work} lang={lang} />
+  </section>
+
+  <AboutDesk lang={lang} alt={home.portraitAlt} about={home.aboutShort} />
+
+  <StackBand lang={lang} title={t(lang, 'home.stack')} groups={home.stack} />
+
+  <section class="wrap block" aria-labelledby="exp-h">
+    <h2 id="exp-h" class="section-title" data-view>{t(lang, 'home.experience')}</h2>
+    <Experience items={home.experience} />
+  </section>
+</Base>
+
+<style>
+  .block {
+    padding-top: clamp(var(--space-8), 9vw, var(--space-9));
+    scroll-margin-top: var(--space-6);
+  }
+</style>

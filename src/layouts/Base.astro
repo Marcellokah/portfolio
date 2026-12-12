@@ -1,0 +1,48 @@
+---
+import baseHeadSrc from '../scripts/base-head.js?raw';
+import { minify } from '../lib/minify';
+import type { Lang } from '../config/site';
+import SkipLink from '../components/SkipLink.astro';
+import Header from '../components/Header.astro';
+import ContactFooter from '../components/ContactFooter.astro';
+import Seo from '../components/Seo.astro';
+import { t } from '../i18n/utils';
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  alternatePaths: Record<Lang, string>;
+  ogImagePath: string;
+  jsonLd: object[];
+  noindex?: boolean;
+  overlayHeader?: boolean;
+}
+
+const { lang, overlayHeader = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline set:html={minify(baseHeadSrc)} />
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Seo {...Astro.props} />
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink label={t(lang, 'skip')} />
+    <Header lang={lang} overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <ContactFooter lang={lang} />
+  </body>
+</html>
