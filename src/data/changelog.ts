@@ -269,6 +269,22 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 15,
+    date: '2026-12-13',
+    hu: {
+      title: 'Méretek a tervrajzon',
+      points: [
+        'A tervrajz-nézetben minden komponens címkéje a bekapcsolás pillanatában mért méretét is mutatja (szélesség × magasság, CSS-pixelben), a neve és az élőben megszámolt elemszáma mellett.',
+      ],
+    },
+    en: {
+      title: 'Dimensions on the blueprint',
+      points: [
+        'In the blueprint view every component’s label also shows its size measured when you switch it on (width × height in CSS pixels), next to its name and live node count.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

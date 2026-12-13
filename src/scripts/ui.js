@@ -41,17 +41,23 @@
   if (!btns.length) return;
   var nodes = root.lang === 'en' ? 'nodes' : 'elem';
   var still = matchMedia('(prefers-reduced-motion: reduce)');
-  var tagged = false;
+  // A címke a komponens nevét, élőben megszámolt elemszámát és bekapcsoláskori méretét (CSS-pixelben) mutatja.
+  var tags = [];
   var tag = function () {
-    if (tagged) return;
-    tagged = true;
-    [].forEach.call(document.querySelectorAll('[data-c]'), function (el) {
-      var t = document.createElement('span');
-      t.className = 'xr-tag';
-      t.setAttribute('aria-hidden', 'true');
-      t.textContent =
-        '<' + el.tagName.toLowerCase() + '> ' + el.getAttribute('data-c') + ' · ' + el.querySelectorAll('*').length + ' ' + nodes;
-      el.prepend(t);
+    if (!tags.length) {
+      [].forEach.call(document.querySelectorAll('[data-c]'), function (el) {
+        var t = document.createElement('span');
+        t.className = 'xr-tag';
+        t.setAttribute('aria-hidden', 'true');
+        el.prepend(t);
+        tags.push([el, t]);
+      });
+    }
+    tags.forEach(function (p) {
+      var r = p[0].getBoundingClientRect();
+      p[1].textContent =
+        '<' + p[0].tagName.toLowerCase() + '> ' + p[0].getAttribute('data-c') + ' · ' +
+        p[0].querySelectorAll('*').length + ' ' + nodes + ' · ' + Math.round(r.width) + '×' + Math.round(r.height);
     });
   };
   var sweep = function () {

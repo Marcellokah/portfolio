@@ -321,7 +321,7 @@ test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc go
   const comps = await page.locator('[data-c]').count();
   expect(comps).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.xr-tag')).toHaveCount(comps);
-  await expect(page.locator('[data-stage] > .xr-tag')).toHaveText(/<section> Hero · \d+ (elem|nodes)/);
+  await expect(page.locator('[data-stage] > .xr-tag')).toHaveText(/<section> Hero · \d+ (elem|nodes) · \d+×\d+$/);
   await expect(page.locator('[data-xray-panel]')).toBeVisible();
   await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
   // A tervrajz is AAA-kontrasztú.

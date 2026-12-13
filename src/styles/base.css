@@ -313,6 +313,14 @@ html[data-xray] .xr-tag {
   text-overflow: ellipsis;
   pointer-events: none;
 }
+/* Az ábráknál a bal felső sarokban a címsor van: ott a címke a jobb alsó, üres sarokba kerül. */
+html[data-xray] [data-c^='Diagram'] > .xr-tag {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  border-radius: 0.35rem 0 0 0;
+}
 html[data-xray] .site-header .xr-tag {
   top: auto;
   bottom: -0.55rem;
