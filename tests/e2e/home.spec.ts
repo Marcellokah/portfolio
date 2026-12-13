@@ -153,7 +153,7 @@ test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkü
     expect(total, `${h.path} összesen`).toBeLessThan(300 * 1024);
     // 16. kör: 95 → 105 KB. A 12. kör óta a teljes CSS az oldalba ágyazva érkezik (nincs külön, renderelést
     // blokkoló kérés), így ez a szám a CSS-t is tartalmazza, tömörítetlenül. A 16. kör (hover- és fókuszállapotok,
-    // egymásra csúszó pálya, egyenként érkező üzenetek) ~6 KB-tal növelte; tömörítve a HTML 20,2 → 21,3 KB.
+    // egyenként érkező üzenetek, új hero) ~5 KB-tal növelte; tömörítve a HTML ~21 KB.
     expect(core, `${h.path} font és kép nélkül`).toBeLessThan(105 * 1024);
     await ctx.close();
   }
@@ -435,26 +435,3 @@ test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érk
   expect(seen.at(-1)).toBe(n);
 });
 
-test('a munkahelyek asztalon egymásra csúszó kártyák: a következő felcsúszik, a letakart visszahúzódik', async ({ page }, info) => {
-  test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
-  await page.goto('/');
-  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
-  test.skip(!supported, 'a böngésző nem tud görgetésre vezérelt animációt');
-  const cards = page.locator('.career .log > li');
-  await expect(cards.first()).toHaveCSS('position', 'sticky');
-  // A második kártya a rögzülés helyén: az első mögötte, kisebbre húzódva.
-  await page.locator('.career .log').evaluate((log) => {
-    const first = log.firstElementChild as HTMLElement;
-    const second = first.nextElementSibling as HTMLElement;
-    // A második kártya helye a folyamban: az első magassága és a köz; akkor rögzül, amikor ez eléri a saját tetejét.
-    const flow = log.getBoundingClientRect().top + scrollY + first.offsetHeight + parseFloat(getComputedStyle(log).rowGap);
-    scrollTo({ top: flow - parseFloat(getComputedStyle(second).top) + 10, behavior: 'instant' });
-  });
-  const scale = () => cards.first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
-  await expect.poll(scale).toBeLessThan(0.97);
-  const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
-  expect(b!.y).toBeGreaterThan(a!.y);
-  expect(b!.y).toBeLessThan(a!.y + a!.height);
-  // Az utolsó kártya nem húzódik vissza (nincs, ami letakarná).
-  expect(await cards.last().evaluate((el) => getComputedStyle(el).transform)).toBe('none');
-});

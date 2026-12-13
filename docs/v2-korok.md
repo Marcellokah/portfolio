@@ -375,8 +375,8 @@ A tulajdonos nyolc pontos visszajelzése a 15. kör után. A nyitott 10/10-kérd
    felül. Most a tartalom és a görgetés is felülről lefelé halad (AI, felület, szerver, adat), és a lemez magasságát
    a tartalom sorrendjéből számolja. Teszt őrzi, hogy a lemezek ábrabeli sorrendje egyezik a listáéval, és az első
    kigyulladó lemez a legfelső.
-7. **Pálya.** Asztalon és tableten egymásra csúszó, rögzülő kártyák. A következő felcsúszik az előzőre, a letakart
-   visszahúzódik és elsötétül; ezt a következő kártya saját idővonala vezérli. Telefonon a lapozható sor marad.
+7. **Pálya.** Kipróbáltam: asztalon egymásra csúszó, rögzülő kártyák (b29902e). A tulajdonos szerint az előző
+   jobban tetszett, ezért visszaállítottam a függőleges idővonalat a görgetéssel kitöltődő fénycsíkkal.
 8. **Lámpás szekció.** A lábléc fényfoltjának teteje éles vízszintes vágással kezdődött. Most maszkkal
    elhalványulva indul.
 
