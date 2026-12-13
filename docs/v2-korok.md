@@ -27,6 +27,11 @@ Szempontok:
 | 8   | 8         | 9      | 8          | 9             | 8     | 10       |
 | 9   | 8         | 9      | 8          | 9             | 8     | 10       |
 | 10  | 8         | 9      | 8          | 9             | 8     | 10       |
+| 11  | 9         | 9      | 8          | 9             | 8     | 10       |
+| 12  | 9         | 9      | 8          | 9             | 9     | 10       |
+| 13  | 9         | 10     | 8          | 9             | 9     | 10       |
+| 14  | 9         | 10     | 8          | 9             | 9     | 10       |
+| 15  | 9         | 10     | 8          | 9             | 9     | 10       |
 
 ## 1. kör · 2026-12-13 · `4a0858c`
 
@@ -201,7 +206,7 @@ Verify zöld (813 e2e); Lighthouse 100: `/` és `/en`.
 
 **Pontszám:** nem változott.
 
-## Végső lezárás
+## A 10. kör utáni lezárás
 
 A 9. és a 10. kör egy nagy lépés (8. kör) után egyik szempontban sem hozott szintlépést, ezért itt zárok. Végső állás:
 Egyediség 8, Egység 9, Full-stack 8, Vizuál/mozgás 9, Mobil 8, Technika 10.
@@ -222,3 +227,126 @@ Amit a 10-hez próbáltam, és ami hiányzik:
 
 A Technika végig 10: minden kör után verify, Lighthouse 100 mobil és asztali profilon, axe AAA mindkét témában, 320 px,
 400 %, 32 px-es alapbetű, JS nélküli és reduced-motion nézet, kézzel indított CI, és minden talált hibát teszt őriz.
+
+## A folytatás (11–15. kör)
+
+A megbízó session a 10. kör utáni lezárás három hiányát elvégezhetőnek ítélte, és kérte, hogy dolgozzam tovább rajtuk:
+- első képernyős egyedi koncepció;
+- telefonra tervezett munkák és pálya;
+- a Változásnapló saját jelenete.
+
+A Full-stack 8 valódi blokk marad.
+
+## 11. kör · `bb313e2` – átvilágítás az első képernyőről
+
+A tervrajz kikerült a lábléc aljáról. A hero bemutatkozása alatt egy „Nézd meg, miből épül” gomb van, a fejlécben pedig
+minden oldalon egy réteg-ikon. Bekapcsoláskor ez történik:
+- a lámpa felől egy fénysáv söpör végig a nézeten;
+- az oldal kék tervrajzpapírra vált: saját, AAA-kontrasztú paletta, a képek kékre színezve;
+- minden komponens keretet és címkét kap, rajta a neve és az élőben megszámolt elemszáma.
+
+A View Transitions csak ott fut, ahol a böngésző tudja, és reduced-motion esetén nincs söprés.
+
+Közben elkapott hiba: 320 × 640-en a rögzített hero alja az alsó menü alá csúszott, így az új gomb nem volt
+kattintható. Az e2e teszt megfogta. Javítás: a hero alacsony telefonon (44rem alatt) nem rögzül.
+
+A munkák váltása feszesebb lett: be 21–26%, ki 48–53%.
+
+**Mérések:** verify zöld (813 e2e, az axe a tervrajz-nézeten is fut), Lighthouse 100 (`/`, `/munkak/e-ugyintezes`). CI:
+[49143423704](https://github.com/Marcellokah/portfolio/actions/runs/49143423704).
+
+**Pontszám:** Egyediség 9. Az átvilágítás az első képernyőn felfedezhető, és csak ezen az oldalon van ilyen.
+
+## 12. kör · `5f3531b` – telefonra tervezett munkák és pálya
+
+Telefonon (22–48rem) a munkák és a pálya oldalra lapozható, beakadó (scroll-snap) kártyasor. A munkáknál elöl a
+bizonyíték, a következő kártya széle kilátszik, alul egy fénycsík (`scroll-timeline`) mutatja, hol tartasz. A pálya
+kártyái fölött vízszintes idővonal fut. Csak CSS, JavaScript nélkül is ugyanígy működik. 22rem alatt (kis telefon,
+400%-os nagyítás) függőleges lista marad, hogy semmi ne kívánjon két irányú görgetést.
+
+**Hibák, amiket a kapuk fogtak:**
+- **Célméret:** a kártyák scale-animációja 44 px alá zsugorította a linkeket. Javítás: csak a bizonyíték skálázódik.
+- **Fókuszálhatóság:** a pálya sávjában nincs link, ezért nem volt fókuszálható (axe `scrollable-region-focusable`).
+  Javítás: `tabindex="0"` és név.
+- **Tab-lapozás:** Tabbal egy félig kilógó kártyára lépve a Chrome nem lapozott oda. Javítás: progresszív `focusin`
+  kezelő; teszt őrzi.
+- **Lighthouse 99:** a mobil teljesítmény a pluszbájtoktól 99-re esett. Megtaláltam, hogy a renderelést blokkoló CSS
+  mérete számít. A CSS-t az oldalba ágyaztam (`inlineStylesheets: 'always'`), így három blokkoló kérés helyett egy
+  sincs. Utána `/` 100, és az esettanulmány LCP-je 1,5 s-ról 1,2 s-ra javult.
+
+**Pontszám:** Mobil 9.
+
+## 13. kör · `3cc9a8d` – a Változásnapló mint a lámpa zsinórja
+
+A Változásnapló saját jelenetet kapott:
+- fent a lámpa lóg, a körök a zsinórjára fűzött izzók;
+- görgetésre a zsinóron lefelé kúszik a fény, és minden kör izzója kigyullad, amikor a nézet közepére ér; a legújabbé
+  mindig ég;
+- a fejlécben a napló valós adatai: a körök száma, a dátum és az élő build.
+
+A teszt ellenőrzi, hogy körönként egy izzó van, hogy a legújabb ég, és hogy a fejléc adatai helyesek. Lighthouse 100
+(`/valtozasok`, `/en/changelog`, LCP 1,2 s).
+
+**Pontszám:** Egység 10. Minden oldaltípus a lámpa nyelvén beszél, és a tervrajz-nézet mindenhol ugyanígy működik.
+
+## 14. kör · `6e66a6b` – telefonos csiszolás
+
+A szigorú, képernyőképes értékelés két hibát talált:
+- **A hero alakja a szövegre lógott.** A 11. körös gomb följebb tolta a bemutatkozást, és telefonon az alak lába
+  rálógott. Oka: a kép magassága nem a dobozhoz igazodott. Javítás: abszolút elhelyezés a határozott magasságú dobozban.
+  Új teszt őrzi, hogy a javítás nélkül elbukik.
+- **A stack rétegnevei egymásra csúsztak** a lemezek szétnyílása előtt. Javítás: csak a szétnyílás közben jönnek elő.
+
+**Pontszám:** nem változott.
+
+## 15. kör · `739fe2d` – méretek a tervrajzon
+
+A tervrajz címkéi a bekapcsoláskor mért méretet is mutatják (szélesség × magasság). Az ábráknál a címke a jobb alsó,
+üres sarokba került, hogy ne takarja az ablak címsorát.
+
+Ellenőriztem azt is, van-e üres szakasz a főoldalon: 150 px-enként végiggörgettem, és számoltam a látható elemeket. Két
+gyanús pont jött ki, mindkettő rétegváltás közepe volt, nem holt tér.
+
+**Pontszám:** nem változott.
+
+## Végső lezárás (15. kör után)
+
+A nagy lépések (11–13. kör) után két egymást követő kör (14., 15.) egyik szempontban sem emelt, ezért itt zárok.
+
+**Végső állás:**
+
+| Szempont | Pont |
+|---|---|
+| Egyediség | 9 |
+| Egység | 10 |
+| Full-stack | 8, blokkolt |
+| Vizuál/mozgás | 9 |
+| Mobil | 9 |
+| Technika | 10 |
+
+**Ami a 10-hez hiányzik, és mit próbáltam:**
+
+- **Full-stack (8): valódi blokk.** A titkos munkák kiadható anyagához (anonimizált architektúra, kódrészlet, futó demó)
+  a tulajdonos döntése kell. Kitalált anyag nincs az oldalon.
+- **Egyediség (9).**
+  - *Próbáltam:* lámpazsinór-témaváltó, kettéváló név, saját rajz minden titkos munkához, átvilágítás az első
+    képernyőről, élő elemszám és méret a címkéken.
+  - *Hiányzik:* a 10-hez az kellene, hogy a hero első pillanata önmagában, kattintás nélkül is csak erre az emberre
+    illjen. Ehhez valódi, saját anyag kellene, például a fejlesztő saját kódjából vagy munkanaplójából élőben generált
+    jelenet. Ilyen nyilvános adat jelenleg nincs.
+- **Vizuál/mozgás (9).**
+  - *Próbáltam:* helyben váltó munka-jelenetek, feszesebb áttűnés, stack-felirat-időzítés, izzók a naplóban.
+  - *Hiányzik:* a munkák között rövid, félig áttetsző köztes állapot marad. Ez a görgetéses áttűnés természete; kemény
+    vágással megszűnne, de a váltás durvább lenne. Ennél tovább csak ízlésbeli finomítás menne, nem mérhető javulás.
+- **Mobil (9).**
+  - *Próbáltam:* lapozható kártyasorok, félrehúzódó menü, a hero alakjának javítása.
+  - *Hiányzik:* telefonon az alak a név, a bemutatkozás és a gomb között kisebb (kb. 100 px széles), mint asztalon. A
+    nagyobbhoz a bemutatkozás rövidítése kellene, ez pedig tartalmi döntés.
+
+A Technika végig 10:
+- minden kör után verify (820 e2e);
+- Lighthouse 100 mobil profilon;
+- axe AAA mindkét témában és tervrajz-nézetben;
+- 320 px, 400 %, JS nélküli és reduced-motion nézet;
+- kézzel indított CI;
+- minden talált hibát teszt őriz.
