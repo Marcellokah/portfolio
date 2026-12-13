@@ -190,13 +190,28 @@ test('a munkák fejezetenként rögzülnek: a fejezet közepén a bizonyíték t
     await expect(ch.locator('.visual')).toHaveCSS('position', 'sticky');
     await ch.evaluate((el) => {
       const top = el.getBoundingClientRect().top + scrollY;
-      scrollTo(0, top - innerHeight + ((el as HTMLElement).offsetHeight + innerHeight) * 0.5);
+      scrollTo({ top: top - innerHeight + ((el as HTMLElement).offsetHeight + innerHeight) * 0.4, behavior: 'instant' });
     });
     const ev = ch.locator('.visual > *').first();
     await expect.poll(() => ev.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
     const box = await ev.boundingBox();
     expect(box!.y, `${i + 1}. fejezet bizonyítéka a nézetben`).toBeGreaterThanOrEqual(0);
     expect(box!.y + box!.height).toBeLessThanOrEqual(900);
+    // Egyszerre csak ez a fejezet látszik, és a címére kattintva a saját esettanulmányára visz (nem a ráfutó szomszédéra).
+    const shown = await chapters.evaluateAll((els) =>
+      els.map((e) => Number(getComputedStyle(e.querySelector('.text > h3')!).opacity) > 0.05),
+    );
+    expect(shown.filter(Boolean)).toHaveLength(1);
+    const hit = await ch.locator('h3 a').evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a') === a;
+    });
+    expect(hit, `${i + 1}. fejezet címe kattintható`).toBe(true);
+    const btnHit = await ch.locator('.open').evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a') === a;
+    });
+    expect(btnHit, `${i + 1}. fejezet gombja kattintható`).toBe(true);
   }
   // Tabbal előre, majd vissza lépkedve a fókuszált fejezetcím mindig a nézetbe kerül (a görgetés sima, ezért várunk).
   await page.locator('.statement .more').focus();

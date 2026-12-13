@@ -141,6 +141,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 8,
+    date: '2026-12-13',
+    hu: {
+      title: 'Helyben váltó munkák',
+      points: [
+        'A munkák jelenetei asztalon már nem egymás után gördülnek ki és be, hanem ugyanott váltják egymást: az egyik munka elhalványul, és a helyén megjelenik a következő. A két szöveg sosem fedi egymást.',
+        'Az „Esettanulmány” gomb jelenetek közben is kattintható, és mindig a saját munkájára visz.',
+      ],
+    },
+    en: {
+      title: 'Work that changes in place',
+      points: [
+        'On desktop the work scenes no longer scroll out and in one after another; they replace each other in place: one fades away and the next appears where it stood. The two texts never overlap.',
+        'The “Case study” button stays clickable during the scenes and always opens its own work.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

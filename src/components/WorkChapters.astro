@@ -56,10 +56,11 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
                     <li>{s}</li>
                   ))}
                 </ul>
-                <span class="btn open" aria-hidden="true">
+                {/* Látható gomb ugyanarra a címre; a felolvasónak és a Tab-sornak a cím linkje elég. */}
+                <a class="btn open" href={href} tabindex="-1" aria-hidden="true">
                   {t(lang, 'work.open')}
                   <Icon name="arrow" />
-                </span>
+                </a>
               </div>
               <div class="visual" data-evidence={d.cover && !d.confidential ? 'shot' : 'flow'}>
                 {d.cover && !d.confidential ? (
@@ -184,6 +185,9 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     margin-top: var(--space-5);
   }
   .open {
+    position: relative;
+    z-index: 2;
+    min-height: var(--target);
     margin-top: var(--space-6);
   }
   .chapter:hover .open {
@@ -213,19 +217,25 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     }
   }
 
-  /* Asztalon, ha van hozzá elég magas nézet: minden munka egy rögzített jelenet. A szöveg és a bizonyíték a
-     nézet közepén áll, amíg a fejezet tart; a bizonyíték alulról, kicsit kisebbről érkezik, és fölfelé, halványulva
-     adja át a helyét a következőnek. A szöveg nem halványul (a fókuszba kerülő link mindig látszik). */
+  /* Asztalon, ha van hozzá elég magas nézet: a munkák egy helyben egymásba tűnő jelenetsor. Minden fejezet
+     260svh magas, és 140svh-val ráfut az előzőre; a tartalma (szöveg + bizonyíték) rögzül a nézet közepén.
+     A saját idővonalán (cover 0–100% = 360svh görgetés) 22–28% között jelenik meg és rögzül, 48–54% között
+     tűnik el; a következő fejezet ekkor még nem látszik (az ő 22%-a az előző 55%-a), így a csere helyben, egymás
+     után történik, a két szöveg sosem fedi egymást.
+     Billentyűfókusznál a fejezet tartalma animáció nélkül, teljesen látszik. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem) {
       .chapters {
         gap: 0;
       }
       .chapter {
-        min-height: 165svh;
+        min-height: 260svh;
         align-items: start;
         view-timeline: --ch block;
         view-timeline-inset: 0;
+      }
+      .chapter + .chapter {
+        margin-top: -140svh;
       }
       .chapter > .text,
       .chapter > .visual {
@@ -240,43 +250,105 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       .chapter > .text {
         align-items: flex-start;
       }
-      .chapter > .visual > :global(*) {
-        animation: show linear both;
+      /* Az egymásra futó fejezetekben a kinyújtott kattintási felület a szomszédot is lefedné: itt csak a cím
+         a link. */
+      h3 a::after {
+        content: none;
+      }
+      /* A ráfutó (még láthatatlan) szomszéd dobozai ne nyeljék el a kattintást; csak a linkek fogadják. */
+      .chapter {
+        pointer-events: none;
+      }
+      .chapter a {
+        pointer-events: auto;
+      }
+      .chapter > .visual > :global(*),
+      .chapter > .text > * {
+        animation: swap linear both;
         animation-timeline: --ch;
         animation-range: cover 0% cover 100%;
       }
       .chapter > .text > * {
-        animation: drift linear both;
-        animation-timeline: --ch;
-        animation-range: cover 0% cover 100%;
+        animation-name: swap-text;
+      }
+      .chapter:focus-within > .visual > :global(*),
+      .chapter:focus-within > .text > * {
+        animation: none;
+      }
+      .chapters > .chapter:first-child > :is(.text, .visual) > :global(*) {
+        animation-name: swap-first;
+      }
+      /* Az utolsó fejezet rövidebb (nincs kinek átadnia); a megjelenése ehhez igazítva ugyanott történik. */
+      .chapters > .chapter:last-child {
+        min-height: 170svh;
+      }
+      .chapters > .chapter:last-child > :is(.text, .visual) > :global(*) {
+        animation-name: swap-last;
       }
     }
   }
-  @keyframes show {
-    0% {
+  @keyframes swap {
+    0%,
+    22% {
       opacity: 0;
-      transform: translateY(10svh) scale(0.9);
+      transform: scale(0.92);
     }
-    24%,
-    76% {
+    28%,
+    48% {
       opacity: 1;
       transform: none;
     }
+    54%,
     100% {
       opacity: 0;
-      transform: translateY(-6svh) scale(0.96);
+      transform: scale(1.04);
     }
   }
-  @keyframes drift {
-    0% {
-      transform: translateY(6svh);
+  @keyframes swap-text {
+    0%,
+    22% {
+      opacity: 0;
+      transform: translateY(2rem);
     }
-    24%,
-    76% {
+    28%,
+    48% {
+      opacity: 1;
       transform: none;
     }
+    54%,
     100% {
-      transform: translateY(-4svh);
+      opacity: 0;
+      transform: translateY(-2rem);
+    }
+  }
+  /* Az utolsó fejezet nem tűnik el: a szekció végén egyszerűen elgördül. */
+  @keyframes swap-last {
+    0%,
+    29% {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+    37%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Az első fejezet nem áttűnik, hanem a szekció bevezetője után beúszik. */
+  @keyframes swap-first {
+    0% {
+      opacity: 0;
+      transform: translateY(6svh);
+    }
+    20%,
+    48% {
+      opacity: 1;
+      transform: none;
+    }
+    54%,
+    100% {
+      opacity: 0;
+      transform: translateY(-2rem);
     }
   }
 
