@@ -123,6 +123,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 7,
+    date: '2026-12-13',
+    hu: {
+      title: 'Tervrajz és félrehúzódó menü',
+      points: [
+        'Új a lábléc alján: a Tervrajz gomb megmutatja az oldal saját vázát. Minden komponens szaggatott keretet és nevet kap, alul pedig ott a build adata (Astro-verzió, commit, dátum).',
+        'Telefonon az alsó menü lefelé görgetéskor félrehúzódik, fölfelé görgetéskor, a lap alján és billentyűfókuszra visszajön. JavaScript nélkül végig látszik.',
+      ],
+    },
+    en: {
+      title: 'Blueprint and a menu that steps aside',
+      points: [
+        'New at the bottom of the footer: the Blueprint button shows the page’s own skeleton. Every component gets a dashed frame and its name, and the build data (Astro version, commit, date) shows at the bottom.',
+        'On phones the bottom menu steps aside while you scroll down and returns when you scroll up, at the end of the page and on keyboard focus. Without JavaScript it stays put.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

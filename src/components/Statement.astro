@@ -12,7 +12,7 @@ const { text, moreHref, moreLabel } = Astro.props;
 const words = text.split(/\s+/);
 ---
 
-<section class="statement wrap">
+<section class="statement wrap" data-c="Statement">
   <p class="say" data-scrub>
     {words.map((w, i) => <Fragment><span class="w">{w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}
   </p>

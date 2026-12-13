@@ -6,6 +6,7 @@ import { routePath, t } from '../i18n/utils';
 import { minify } from '../lib/minify';
 import Icon from './Icon.astro';
 import Lamp from './Lamp.astro';
+import { BUILD } from '../lib/build-info';
 
 interface Props {
   lang: Lang;
@@ -25,7 +26,7 @@ const round = `v2 · ${LATEST.round}. ${t(lang, 'changelog.round')} · ${LATEST.
 const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST.date}`;
 ---
 
-<footer class="contact" id={id} aria-labelledby="contact-h">
+<footer class="contact" id={id} aria-labelledby="contact-h" data-c="ContactFooter">
   {lamp && <div class="glow" aria-hidden="true" />}
   <div class="wrap inner">
     {lamp && <Lamp id="foot-lamp" class="lamp" cord={70} />}
@@ -53,11 +54,22 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     <div class="base">
       <p>© 2026 {lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
       <p>
+        <button type="button" class="xray" data-xray-toggle aria-pressed="false" hidden>
+          <Icon name="layers" />{t(lang, 'footer.xray')}
+        </button>
+      </p>
+      <p>
         <a href={routePath(lang, 'changelog')} data-version>
           <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
         </a>
       </p>
     </div>
+  </div>
+  <div class="xr-panel" data-xray-panel hidden>
+    <p>{t(lang, 'footer.xrayLead')}</p>
+    <p class="mono">
+      <span>Astro {BUILD.astro}</span> · <span>{t(lang, 'footer.build')} {BUILD.sha}</span> · <span>{BUILD.date}</span>
+    </p>
   </div>
   <span class="copied visually-hidden" role="status" data-copy-status></span>
 </footer>
@@ -181,6 +193,65 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
+  }
+  .xray {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: var(--target);
+    padding: 0 0.9rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .xray :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .xray[aria-pressed='true'] {
+    border-style: solid;
+    background: var(--btn);
+    color: var(--on-btn);
+  }
+  .xray[hidden] {
+    display: none;
+  }
+  /* A tervrajz magyarázata és a build adatai: a fejléc alatt, középen, amíg a tervrajz be van kapcsolva.
+     Csak szöveg, átengedi a kattintást, és nem takarja a lábléc gombját. */
+  .xr-panel {
+    position: fixed;
+    left: 50%;
+    top: 5rem;
+    pointer-events: none;
+    z-index: 40;
+    width: min(34rem, calc(100vw - 2rem));
+    translate: -50% 0;
+    padding: 0.8rem 1.1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-m);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--step--1);
+    line-height: 1.45;
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.3);
+  }
+  .xr-panel .mono span {
+    white-space: nowrap;
+  }
+  .xr-panel .mono {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 47.99rem) {
+    .xr-panel {
+      top: 4.5rem;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.8125rem;
+    }
   }
   @media (max-width: 47.99rem) {
     .contact {

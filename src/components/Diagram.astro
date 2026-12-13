@@ -48,6 +48,7 @@ const stacked = variant === 'lanes' && notes;
   class:list={['dg', variant, { notes, stacked }]}
   data-flow
   data-diagram={variant}
+  data-c={`Diagram · ${variant}`}
   style={`--n:${n};--lanes:${lanes.length}`}
 >
   <figcaption>{caption}</figcaption>

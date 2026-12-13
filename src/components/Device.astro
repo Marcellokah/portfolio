@@ -14,7 +14,7 @@ interface Props {
 const { shot, alt, phone, phoneAlt, eager = false } = Astro.props;
 ---
 
-<div class:list={['device', { 'has-phone': !!phone }]}>
+<div class:list={['device', { 'has-phone': !!phone }]} data-c="Device">
   <div class="laptop">
     <div class="lid">
       <div class="screen">

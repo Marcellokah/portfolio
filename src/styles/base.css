@@ -226,6 +226,47 @@ main:focus {
     radial-gradient(ellipse 50% 80% at 50% 0%, rgb(var(--glow-rgb) / calc(0.05 * var(--cone-a))), transparent 75%);
 }
 
+/* Tervrajz-nézet (a lábléc gombjával): rácsos háttér, minden komponens szaggatott keretben, a neve a sarkában. */
+html[data-xray] body {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+html[data-xray] [data-c] {
+  outline: 1px dashed var(--line-strong);
+  outline-offset: -1px;
+}
+html[data-xray] :where([data-c]):not(.site-header, .device, .dg) {
+  position: relative;
+}
+.xr-tag {
+  display: none;
+}
+html[data-xray] .xr-tag {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  max-width: 100%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0 0 0.35rem 0;
+  background: var(--btn);
+  color: var(--on-btn);
+  font: 600 0.6875rem/1.45 var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+html[data-xray] .site-header .xr-tag {
+  top: auto;
+  bottom: -0.55rem;
+  left: 1.25rem;
+  border-radius: 0.35rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

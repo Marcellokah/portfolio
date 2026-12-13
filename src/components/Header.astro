@@ -21,7 +21,7 @@ const links = [
 const switchHref = counterpart(Astro.url);
 ---
 
-<header class="site-header">
+<header class="site-header" data-c="Header">
   <div class="bar">
     <a class="brand" href={home}>
       <span class="mark" aria-hidden="true">MA</span>
@@ -208,6 +208,15 @@ const switchHref = counterpart(Astro.url);
     }
     .tools {
       margin-left: auto;
+    }
+  }
+  /* Telefonon lefelé görgetéskor az alsó menü félrehúzódik (ui.js), hogy ne takarjon; a fókusz visszahozza. */
+  @media (max-width: 47.99rem) and (min-height: 30rem) {
+    nav {
+      transition: transform 0.35s var(--ease);
+    }
+    :global(.nav-away) nav:not(:focus-within) {
+      transform: translateY(calc(100% + 1.5rem));
     }
   }
   /* Alacsony nézetben (pl. 400%-os nagyítás) a rögzített sávok sok tartalmat takarnának: a fejléc

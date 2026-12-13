@@ -25,7 +25,7 @@ const rounds = [...ROUNDS].reverse();
   jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${path}`, name: title, lang, kind: 'WebPage', description })}
   current="changelog"
 >
-  <div class="wrap log page-top">
+  <div class="wrap log page-top" data-c="ChangelogPage">
     <h1>{title}</h1>
     <p class="lead">{t(lang, 'changelog.lead')}</p>
     <ol class="rounds" role="list" data-rounds>

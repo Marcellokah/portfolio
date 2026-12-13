@@ -11,7 +11,7 @@ interface Props {
 const { lang, id, items } = Astro.props;
 ---
 
-<section class="career wrap" id={id} aria-labelledby="exp-h">
+<section class="career wrap" id={id} aria-labelledby="exp-h" data-c="Timeline">
   <h2 id="exp-h" class="title">{t(lang, 'home.experience')}</h2>
   <ol class="log" role="list">
     {

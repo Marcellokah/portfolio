@@ -277,6 +277,38 @@ test('telefonon a menü alul úszik, és nem tördeli a szavakat', async ({ page
   }
 });
 
+test('telefonon az alsó menü lefelé görgetésre félrehúzódik, fölfelé és fókuszra visszajön', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w375', 'telefonon');
+  await page.goto('/');
+  const nav = page.locator('.site-header nav');
+  const away = () => nav.evaluate((el) => getComputedStyle(el).transform !== 'none');
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 120);
+  await expect.poll(away).toBe(true);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(away).toBe(false);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 120);
+  await expect.poll(away).toBe(true);
+  await nav.locator('a').first().focus();
+  await expect.poll(away).toBe(false);
+});
+
+test('a tervrajz-gomb minden komponenst megnevez, és megmutatja a build adatait', async ({ page }) => {
+  await page.goto('/');
+  const btn = page.locator('[data-xray-toggle]');
+  await expect(btn).toBeVisible();
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-xray', 'on');
+  const comps = await page.locator('[data-c]').count();
+  expect(comps).toBeGreaterThanOrEqual(8);
+  await expect(page.locator('.xr-tag')).toHaveCount(comps);
+  await expect(page.locator('[data-xray-panel]')).toBeVisible();
+  await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
+  await btn.click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-xray', 'on');
+  await expect(page.locator('[data-xray-panel]')).toBeHidden();
+});
+
 test.describe('JavaScript nélkül', () => {
   test.use({ javaScriptEnabled: false });
   test('minden tartalom olvasható, a JS-függő gombok rejtve', async ({ page }) => {
@@ -284,6 +316,7 @@ test.describe('JavaScript nélkül', () => {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
     await expect(page.locator('[data-copy]')).toBeHidden();
+    await expect(page.locator('[data-xray-toggle]')).toBeHidden();
     await expect(page.locator('[data-work-list] [data-row]').first()).toBeVisible();
     await expect(page.locator('footer a[href^="mailto:"]')).toBeVisible();
   });
