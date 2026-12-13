@@ -233,6 +233,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 13,
+    date: '2026-12-13',
+    hu: {
+      title: 'A változásnapló mint a lámpa zsinórja',
+      points: [
+        'A Változásnapló saját jelenetet kapott: fent a lámpa lóg, a körök a zsinórjára fűzött izzók. Görgetésre a zsinóron lefelé kúszik a fény, és minden kör izzója kigyullad, amikor a nézet közepére ér; a legújabbé mindig ég.',
+        'A fejlécben a napló valós adatai: hány kör készült, mikor, és melyik buildből él most az oldal.',
+      ],
+    },
+    en: {
+      title: 'The changelog as the lamp’s cord',
+      points: [
+        'The changelog got its own scene: the lamp hangs at the top, and the rounds are bulbs threaded on its cord. As you scroll, light creeps down the cord and each round’s bulb lights up as it reaches the middle of the view; the newest one is always lit.',
+        'The header shows the log’s real data: how many rounds, when, and which build is live now.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

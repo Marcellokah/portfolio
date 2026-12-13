@@ -3,7 +3,9 @@ import { siteUrl, type Lang } from '../config/site';
 import { ROUNDS } from '../data/changelog';
 import { routePath, t } from '../i18n/utils';
 import Base from '../layouts/Base.astro';
+import { BUILD } from '../lib/build-info';
 import { pageJsonLd } from '../lib/seo';
+import Lamp from './Lamp.astro';
 
 interface Props {
   lang: Lang;
@@ -13,6 +15,8 @@ const path = routePath(lang, 'changelog');
 const title = t(lang, 'changelog.title');
 const description = t(lang, 'changelog.description');
 const rounds = [...ROUNDS].reverse();
+const first = ROUNDS[0].date;
+const last = ROUNDS[ROUNDS.length - 1].date;
 ---
 
 <Base
@@ -25,13 +29,36 @@ const rounds = [...ROUNDS].reverse();
   jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${path}`, name: title, lang, kind: 'WebPage', description })}
   current="changelog"
 >
+  <div class="scene">
   <div class="wrap log page-top" data-c="ChangelogPage">
+    {/* A napló a lámpa zsinórja: a lámpa fent lóg, a körök a zsinórra fűzött izzók, és görgetésre sorban
+        kigyulladnak. A legújabb kör izzója mindig ég. */}
+    <div class="light" aria-hidden="true">
+      <Lamp id="log-lamp" class="log-lamp" cord={200} />
+      <span class="cone"><span></span></span>
+    </div>
     <h1>{title}</h1>
     <p class="lead">{t(lang, 'changelog.lead')}</p>
+    <p class="stats mono">
+      <span>{ROUNDS.length} {t(lang, 'changelog.rounds')}</span>
+      {
+          first === last ? (
+            <span>
+              <time datetime={last}>{last}</time>
+            </span>
+          ) : (
+            <span>
+              <time datetime={first}>{first}</time> – <time datetime={last}>{last}</time>
+            </span>
+          )
+        }
+      <span>{t(lang, 'changelog.live')}: build {BUILD.sha}</span>
+    </p>
     <ol class="rounds" role="list" data-rounds>
       {
         rounds.map((r) => (
           <li data-round={r.round}>
+            <span class="bulb" aria-hidden="true" />
             <p class="when">
               <span class="badge">{lang === 'hu' ? `${r.round}. ${t(lang, 'changelog.round')}` : `${t(lang, 'changelog.round')} ${r.round}`}</span>
               <time class="mono" datetime={r.date}>{r.date}</time>
@@ -47,9 +74,158 @@ const rounds = [...ROUNDS].reverse();
       }
     </ol>
   </div>
+  </div>
 </Base>
 
 <style>
+  /* A fénykúp szélesebb a nézetnél: a jelenet vízszintesen levágja, a lámpa a jobb szélhez igazodik. */
+  .scene {
+    position: relative;
+    overflow-x: clip;
+  }
+  .log {
+    position: relative;
+    isolation: isolate;
+  }
+  /* A lámpa és a fénye – ugyanaz a nyelv, mint az esettanulmányok fejlécén. */
+  .light {
+    position: absolute;
+    top: 0;
+    right: clamp(0.5rem, 9vw, 9rem);
+    width: clamp(4.75rem, 11vw, 9rem);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .light :global(.log-lamp) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cone {
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 0.4rem);
+    width: min(170vw, 80rem);
+    height: min(110svh, 52rem);
+    translate: -50% 0;
+  }
+  .cone span {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 14% 30% at 50% 0%, rgb(var(--glow-rgb) / calc(0.2 * var(--cone-a))), transparent 70%),
+      conic-gradient(
+        from 180deg at 50% -10%,
+        rgb(var(--glow-rgb) / calc(0.14 * var(--cone-a))) 0deg,
+        rgb(var(--glow-rgb) / calc(0.07 * var(--cone-a))) 22deg,
+        transparent 38deg,
+        transparent 322deg,
+        rgb(var(--glow-rgb) / calc(0.07 * var(--cone-a))) 338deg,
+        rgb(var(--glow-rgb) / calc(0.14 * var(--cone-a))) 360deg
+      );
+    -webkit-mask-image: linear-gradient(#000 25%, transparent 90%);
+    mask-image: linear-gradient(#000 25%, transparent 90%);
+  }
+  @media (max-width: 47.99rem) {
+    .cone span {
+      opacity: 0.6;
+    }
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  /* A zsinór: hajszálvonal a körök bal oldalán, rajta a görgetéssel lefelé kúszó fény. */
+  .rounds {
+    position: relative;
+    padding-left: 2.75rem;
+    view-timeline: --rounds block;
+  }
+  .rounds::before,
+  .rounds::after {
+    content: '';
+    position: absolute;
+    left: 0.4375rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .rounds::after {
+    left: 0.375rem;
+    width: 2px;
+    background: linear-gradient(var(--spark), rgb(var(--glow-rgb) / 0.15));
+    transform-origin: 50% 0;
+  }
+  .rounds > li {
+    position: relative;
+  }
+  .bulb {
+    position: absolute;
+    left: -2.75rem;
+    top: calc(var(--space-6) + 0.2rem);
+    width: 0.9375rem;
+    height: 0.9375rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .bulb::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: var(--spark);
+    box-shadow:
+      0 0 0.75rem var(--spark),
+      0 0 2.5rem rgb(var(--glow-rgb) / 0.45);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rounds::after {
+        animation: cord-fill linear both;
+        animation-timeline: --rounds;
+        animation-range: entry 20% exit 20%;
+      }
+      /* Minden kör izzója akkor gyullad ki, amikor a kör a nézet közepére ér; a legújabb mindig ég. */
+      .rounds > li:not(:first-child) .bulb::after {
+        animation: bulb-on linear both;
+        animation-timeline: view();
+        animation-range: entry 60% cover 45%;
+      }
+    }
+  }
+  @keyframes cord-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes bulb-on {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .rounds {
+      padding-left: 4rem;
+    }
+    .bulb {
+      left: -4rem;
+    }
+  }
+
   h1 {
     font-size: var(--step-4);
     font-weight: 800;
@@ -66,7 +242,6 @@ const rounds = [...ROUNDS].reverse();
   }
   .rounds {
     margin-top: var(--space-8);
-    padding: 0;
     list-style: none;
     max-width: 52rem;
   }

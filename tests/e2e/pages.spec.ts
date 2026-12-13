@@ -102,6 +102,15 @@ for (const [path, lang] of [['/valtozasok', 'hu'], ['/en/changelog', 'en']] as c
     const nums = await rounds.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-round'))));
     expect(nums).toEqual([...nums].sort((a, b) => b - a));
     await expect(rounds.first().locator('h2')).not.toBeEmpty();
+    // A jelenet: minden kör egy izzó a zsinóron; a legújabbé ég; a fejléc a valós körszámot és buildet mutatja.
+    await expect(page.locator('[data-rounds] .bulb')).toHaveCount(await rounds.count());
+    const lit = await rounds
+      .first()
+      .locator('.bulb')
+      .evaluate((el) => getComputedStyle(el, '::after').opacity);
+    expect(Number(lit)).toBe(1);
+    await expect(page.locator('.stats')).toContainText(String(nums.length));
+    await expect(page.locator('.stats')).toContainText(/build [0-9a-f]{7,}/);
   });
 }
 
