@@ -10,8 +10,10 @@ import Lamp from './Lamp.astro';
 interface Props {
   lang: Lang;
   lead: string;
+  /** A 404-oldalon a fenti, kialudt lámpa a főszereplő; ott a lábléc lámpa nélkül áll. */
+  lamp?: boolean;
 }
-const { lang, lead } = Astro.props;
+const { lang, lead, lamp = true } = Astro.props;
 const id = lang === 'hu' ? 'kapcsolat' : 'contact';
 const mail = SITE.email;
 const profiles = [
@@ -24,9 +26,9 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
 ---
 
 <footer class="contact" id={id} aria-labelledby="contact-h">
-  <div class="glow" aria-hidden="true"></div>
+  {lamp && <div class="glow" aria-hidden="true" />}
   <div class="wrap inner">
-    <Lamp id="foot-lamp" class="lamp" cord={70} />
+    {lamp && <Lamp id="foot-lamp" class="lamp" cord={70} />}
     <h2 id="contact-h" class="title">{t(lang, 'footer.title')}</h2>
     <p class="lead">{lead}</p>
     <div class="actions">
@@ -69,6 +71,12 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
     overflow: clip;
     scroll-margin-top: 0;
+  }
+  /* Telefonon az alul lebegő menü ne takarja a lábléc utolsó sorát. */
+  @media (max-width: 47.99rem) {
+    .contact {
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    }
   }
   .glow {
     position: absolute;

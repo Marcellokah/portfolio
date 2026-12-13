@@ -39,17 +39,20 @@ const plates = groups
         <div class="iso">
           {
             plates.map(({ g, k, pos }) => (
-              <div class="plate" style={`--i:${pos};--a:${SLOTS[k][0]}%;--b:${SLOTS[k][1]}%`}>
+              <div
+                class:list={['plate', { last: k === groups.length - 1 }]}
+                style={`--i:${pos};--a:${SLOTS[k][0]}%;--b:${SLOTS[k][1]}%`}
+              >
                 <span class="face">
                   <span class="tags">
                     {g.items.map((it) => (
-                      <span>{it.name}</span>
+                      <span data-t={it.name} />
                     ))}
                   </span>
                 </span>
                 <span class="lit" />
                 <span class="callout">
-                  <span class="area">{g.area}</span>
+                  <span class="area" data-t={g.area} />
                 </span>
               </div>
             ))
@@ -155,6 +158,12 @@ const plates = groups
     height: 1px;
     background: var(--line-strong);
   }
+  /* Az ábra feliratai csak díszítés (a lista mondja el ugyanezt): álelemként rajzolódnak, így a tompított
+     lemezek nem számítanak olvasandó szövegnek. */
+  .area::before,
+  .tags span::before {
+    content: attr(data-t);
+  }
   .area {
     font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.0625rem);
     font-weight: 700;
@@ -217,6 +226,12 @@ const plates = groups
   .use {
     color: var(--muted);
   }
+  /* Keskeny kijelzőn az ábra balrább ül, hogy a jobb oldali feliratok kiférjenek. */
+  @media (max-width: 47.99rem) {
+    .iso {
+      transform: translate(-28%, calc(var(--gap) * 1.2)) rotateX(60deg) rotateZ(-30deg);
+    }
+  }
   @media (min-width: 48rem) {
     .layers {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,8 +251,10 @@ const plates = groups
     }
   }
 
+  /* A rögzített jelenethez a leghosszabb rétegleírásnak is el kell férnie: telefonon ehhez magasabb nézet kell. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 44rem),
+      (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 34rem) {
       .scene {
         height: 380svh;
         view-timeline: --scene block;
@@ -253,8 +270,8 @@ const plates = groups
         padding-bottom: 5.5rem;
       }
       .plates {
-        --p: clamp(10rem, min(52vw, 30svh), 20rem);
-        --gap: clamp(1.8rem, min(8vw, 5.5svh), 4.25rem);
+        --p: clamp(8.5rem, min(48vw, 27svh), 20rem);
+        --gap: clamp(1.5rem, min(8vw, 5svh), 4.25rem);
       }
       .layers {
         grid-template-columns: minmax(0, 1fr);
@@ -278,13 +295,22 @@ const plates = groups
         animation-timeline: --scene;
         animation-range: cover var(--a) cover var(--b);
       }
+      /* Az épp tárgyalt réteg teljes fényben, a többi háttérbe húzódik (az ábra díszítés, aria-hidden). */
+      .plate :is(.face, .callout) {
+        animation: focus linear both;
+        animation-timeline: --scene;
+        animation-range: cover var(--a) cover var(--b);
+      }
+      .plate.last :is(.face, .callout) {
+        animation-name: focus-last;
+      }
       @media (min-width: 64rem) {
         .pin {
           padding-bottom: 2rem;
         }
         .plates {
-          --p: clamp(15rem, min(22vw, 40svh), 21rem);
-          --gap: clamp(3rem, min(5.4vw, 8svh), 4.75rem);
+          --p: clamp(15rem, min(25vw, 44svh), 25rem);
+          --gap: clamp(3rem, min(6vw, 8.5svh), 5.5rem);
         }
       }
     }
@@ -321,6 +347,25 @@ const plates = groups
     100% {
       opacity: 1;
       transform: none;
+    }
+  }
+  @keyframes focus {
+    0%,
+    100% {
+      opacity: 0.32;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+  }
+  @keyframes focus-last {
+    0% {
+      opacity: 0.32;
+    }
+    15%,
+    100% {
+      opacity: 1;
     }
   }
   @keyframes glow {

@@ -29,6 +29,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 2,
+    date: '2026-12-13',
+    hu: {
+      title: 'Fény világosban is, fókusz a stackben',
+      points: [
+        'Világos témában is látszik a lámpa fénykúpja: a szoba sötétebb a kúpnál, a fény meleg.',
+        'A stack-ábrán mindig csak a tárgyalt réteg világít, a többi háttérbe húzódik; telefonon a feliratok kiférnek, alacsony kijelzőn rögzítés nélkül olvasható.',
+        'A bevezető mondat szavai láthatóbban gyúlnak ki görgetés közben; a hero rövidebb lett.',
+        'Telefonon az alsó lebegő menü nem takarja a lábléc végét; a 404-oldalon egyetlen, kialudt lámpa marad.',
+      ],
+    },
+    en: {
+      title: 'Light in the light theme, focus in the stack',
+      points: [
+        'The lamp’s light cone now shows in the light theme too: the room is darker than the cone, and the light is warm.',
+        'In the stack diagram only the layer being discussed is lit, the rest step back; on phones the labels fit, and short screens get it unpinned.',
+        'The words of the opening statement light up more visibly while scrolling; the hero got shorter.',
+        'On phones the floating bottom menu no longer covers the end of the footer; the 404 page keeps a single lamp, switched off.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];
