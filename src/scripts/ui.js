@@ -18,27 +18,56 @@
     { passive: true },
   );
 
-  // 2. Tervrajz: az oldal saját váza – minden komponens kerete, neve és a build adatai.
-  var btn = document.querySelector('[data-xray-toggle]');
+  // 2. Átvilágítás: a lámpa tervrajzzá „világítja át” az oldalt. Minden komponens keretet és nevet kap, mellette
+  // az élőben megszámolt elemszámát; a panel a build valós adatait mutatja. Bekapcsoláskor egy fénysáv söpör végig.
+  var btns = [].slice.call(document.querySelectorAll('[data-xray-toggle]'));
   var panel = document.querySelector('[data-xray-panel]');
-  if (!btn) return;
-  btn.hidden = false;
+  if (!btns.length) return;
+  var nodes = root.lang === 'en' ? 'nodes' : 'elem';
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
   var tagged = false;
-  btn.addEventListener('click', function () {
-    var on = root.dataset.xray !== 'on';
-    if (on && !tagged) {
-      tagged = true;
-      [].forEach.call(document.querySelectorAll('[data-c]'), function (el) {
-        var t = document.createElement('span');
-        t.className = 'xr-tag';
-        t.setAttribute('aria-hidden', 'true');
-        t.textContent = '<' + el.tagName.toLowerCase() + '> ' + el.getAttribute('data-c');
-        el.prepend(t);
-      });
-    }
-    if (on) root.dataset.xray = 'on';
-    else delete root.dataset.xray;
-    btn.setAttribute('aria-pressed', String(on));
+  var tag = function () {
+    if (tagged) return;
+    tagged = true;
+    [].forEach.call(document.querySelectorAll('[data-c]'), function (el) {
+      var t = document.createElement('span');
+      t.className = 'xr-tag';
+      t.setAttribute('aria-hidden', 'true');
+      t.textContent =
+        '<' + el.tagName.toLowerCase() + '> ' + el.getAttribute('data-c') + ' · ' + el.querySelectorAll('*').length + ' ' + nodes;
+      el.prepend(t);
+    });
+  };
+  var sweep = function () {
+    if (still.matches) return;
+    var s = document.createElement('div');
+    s.className = 'xr-scan';
+    s.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(s);
+    s.addEventListener('animationend', function () {
+      s.remove();
+    });
+  };
+  var set = function (on) {
+    if (on) {
+      tag();
+      root.dataset.xray = 'on';
+    } else delete root.dataset.xray;
+    btns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+    });
     if (panel) panel.hidden = !on;
+  };
+  btns.forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var on = root.dataset.xray !== 'on';
+      sweep();
+      if (document.startViewTransition && !still.matches) {
+        document.startViewTransition(function () {
+          set(on);
+        });
+      } else set(on);
+    });
   });
 })();

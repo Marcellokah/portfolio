@@ -238,8 +238,8 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
 
   /* Asztalon, ha van hozzá elég magas nézet: a munkák egy helyben egymásba tűnő jelenetsor. Minden fejezet
      260svh magas, és 140svh-val ráfut az előzőre; a tartalma (szöveg + bizonyíték) rögzül a nézet közepén.
-     A saját idővonalán (cover 0–100% = 360svh görgetés) 22–28% között jelenik meg és rögzül, 48–54% között
-     tűnik el; a következő fejezet ekkor még nem látszik (az ő 22%-a az előző 55%-a), így a csere helyben, egymás
+     A saját idővonalán (cover 0–100% = 360svh görgetés) 21–26% között jelenik meg, 48–53% között tűnik el;
+     a következő fejezet 21%-a épp az előző 53%-a, így a csere helyben, egymás
      után történik, a két szöveg sosem fedi egymást.
      Billentyűfókusznál a fejezet tartalma animáció nélkül, teljesen látszik. */
   @supports (animation-timeline: view()) {
@@ -308,16 +308,16 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   }
   @keyframes swap {
     0%,
-    22% {
+    21% {
       opacity: 0;
       transform: scale(0.92);
     }
-    28%,
+    26%,
     48% {
       opacity: 1;
       transform: none;
     }
-    54%,
+    53%,
     100% {
       opacity: 0;
       transform: scale(1.04);
@@ -325,16 +325,16 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   }
   @keyframes swap-text {
     0%,
-    22% {
+    21% {
       opacity: 0;
       transform: translateY(2rem);
     }
-    28%,
+    26%,
     48% {
       opacity: 1;
       transform: none;
     }
-    54%,
+    53%,
     100% {
       opacity: 0;
       transform: translateY(-2rem);
@@ -343,11 +343,11 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   /* Az utolsó fejezet nem tűnik el: a szekció végén egyszerűen elgördül. */
   @keyframes swap-last {
     0%,
-    29% {
+    26% {
       opacity: 0;
       transform: translateY(2rem);
     }
-    37%,
+    33%,
     100% {
       opacity: 1;
       transform: none;
@@ -364,7 +364,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       opacity: 1;
       transform: none;
     }
-    54%,
+    53%,
     100% {
       opacity: 0;
       transform: translateY(-2rem);

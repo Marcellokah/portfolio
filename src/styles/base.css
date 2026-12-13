@@ -226,7 +226,60 @@ main:focus {
     radial-gradient(ellipse 50% 80% at 50% 0%, rgb(var(--glow-rgb) / calc(0.05 * var(--cone-a))), transparent 75%);
 }
 
-/* Tervrajz-nézet (a lábléc gombjával): rácsos háttér, minden komponens szaggatott keretben, a neve a sarkában. */
+/* Tervrajz-nézet (a hero és a fejléc gombjával): az oldal kék tervrajzpapírra vált, rácsos háttérrel; minden
+   komponens szaggatott keretben, a neve és az elemszáma a sarkában. A színek itt is AAA-kontrasztúak. */
+:root[data-xray][data-xray] {
+  color-scheme: dark;
+  --bg: #0a1f3a;
+  --bg-rgb: 10 31 58;
+  --surface: #0f2a4d;
+  --surface-2: #163661;
+  --text: #eef5ff;
+  --muted: #b3cbea;
+  --line: rgb(170 205 255 / 0.2);
+  --line-strong: rgb(170 205 255 / 0.5);
+  --focus: #eef5ff;
+  --btn: #eef5ff;
+  --on-btn: #0a1f3a;
+  --shade-1: #2a5a94;
+  --shade-2: #123764;
+  --shade-3: #1d4778;
+  --name-top: #eef5ff;
+  --name-bottom: #8fb6e8;
+  --spark: #9fd3ff;
+  --glow-rgb: 159 211 255;
+  --light-strength: 0.8;
+  --cone-a: 1.2;
+  --room: transparent;
+}
+html[data-xray] img {
+  filter: grayscale(1) sepia(0.5) hue-rotate(175deg) saturate(1.8) brightness(0.95);
+}
+/* A fénysáv: a lámpa felől egyszer végigsöpör a nézeten (csak transform és opacity). */
+.xr-scan {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 40vh;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgb(159 211 255 / 0.35) 85%, rgb(238 245 255 / 0.9) 98%, transparent);
+  transform: translateY(-45vh);
+  animation: xr-sweep 0.9s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+@keyframes xr-sweep {
+  0% {
+    transform: translateY(-45vh);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh);
+    opacity: 0;
+  }
+}
+
 html[data-xray] body {
   background-image:
     linear-gradient(var(--line) 1px, transparent 1px),

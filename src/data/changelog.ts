@@ -193,6 +193,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 11,
+    date: '2026-12-13',
+    hu: {
+      title: 'Átvilágítás az első képernyőről',
+      points: [
+        'A tervrajz kikerült a lábléc aljáról: a hero „Nézd meg, miből épül” gombjával (és a fejléc ikonjával minden oldalon) a lámpa fénysávja végigsöpör, és az oldal kék tervrajzpapírra vált.',
+        'Tervrajzban minden komponens keretet kap a nevével és az élőben megszámolt elemszámával; alul a build valós adatai látszanak. A tervrajz is AAA-kontrasztú.',
+        'Alacsony telefonon (pl. 320 × 640) a hero nem rögzül, így a bemutatkozás és a gomb nem csúszik az alsó menü alá. A munkák váltása feszesebb lett.',
+      ],
+    },
+    en: {
+      title: 'X-ray from the first screen',
+      points: [
+        'The blueprint left the bottom of the footer: with the hero’s “See how it’s built” button (and the header icon on every page) a band of lamplight sweeps down and the page turns into blue blueprint paper.',
+        'In the blueprint every component gets a frame with its name and a live count of its nodes; the real build data shows at the bottom. The blueprint is AAA-contrast too.',
+        'On short phones (e.g. 320 × 640) the hero no longer pins, so the intro and the button do not slide under the bottom menu. The work scenes change more tightly.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

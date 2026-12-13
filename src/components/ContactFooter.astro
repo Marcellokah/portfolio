@@ -54,11 +54,6 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     <div class="base">
       <p>© 2026 {lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
       <p>
-        <button type="button" class="xray" data-xray-toggle aria-pressed="false" hidden>
-          <Icon name="layers" />{t(lang, 'footer.xray')}
-        </button>
-      </p>
-      <p>
         <a href={routePath(lang, 'changelog')} data-version>
           <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
         </a>
@@ -194,37 +189,12 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     align-items: center;
     min-height: var(--target);
   }
-  .xray {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: var(--target);
-    padding: 0 0.9rem;
-    border: 1px dashed var(--line-strong);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-  .xray :global(svg) {
-    width: 1rem;
-    height: 1rem;
-  }
-  .xray[aria-pressed='true'] {
-    border-style: solid;
-    background: var(--btn);
-    color: var(--on-btn);
-  }
-  .xray[hidden] {
-    display: none;
-  }
-  /* A tervrajz magyarázata és a build adatai: a fejléc alatt, középen, amíg a tervrajz be van kapcsolva.
-     Csak szöveg, átengedi a kattintást, és nem takarja a lábléc gombját. */
+  /* A tervrajz magyarázata és a build adatai: a nézet alján, középen, amíg a tervrajz be van kapcsolva.
+     Csak szöveg, és átengedi a kattintást. */
   .xr-panel {
     position: fixed;
     left: 50%;
-    top: 5rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
     pointer-events: none;
     z-index: 40;
     width: min(34rem, calc(100vw - 2rem));
@@ -248,7 +218,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
   }
   @media (max-width: 47.99rem) {
     .xr-panel {
-      top: 4.5rem;
+      bottom: calc(4.75rem + env(safe-area-inset-bottom));
       padding: 0.6rem 0.85rem;
       font-size: 0.8125rem;
     }

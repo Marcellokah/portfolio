@@ -42,6 +42,10 @@ const switchHref = counterpart(Astro.url);
     </nav>
     <div class="tools">
       <a class="lang" href={switchHref} hreflang={other} lang={other} data-lang-switch>{t(lang, 'lang.switch')}</a>
+      <button type="button" class="theme xr" data-xray-toggle aria-pressed="false" hidden>
+        <Icon name="layers" />
+        <span class="visually-hidden">{t(lang, 'xray.toggle')}</span>
+      </button>
       <button type="button" class="theme" data-theme-toggle aria-pressed="false" hidden>
         <Icon name="lamp" />
         <span class="visually-hidden">{t(lang, 'theme.light')}</span>

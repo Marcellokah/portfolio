@@ -57,6 +57,9 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       <div class="who">
         <p class="role">{t(lang, 'hero.role')}</p>
         <p class="lead">{lead}</p>
+        <button type="button" class="xr-hero" data-xray-toggle aria-pressed="false" hidden>
+          <Icon name="layers" />{t(lang, 'xray.hero')}
+        </button>
       </div>
       <div class="ctas">
         <a class="btn primary" href={`#${workId}`}>{t(lang, 'hero.work')}<Icon name="down" /></a>
@@ -238,6 +241,35 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     font-size: var(--step--1);
     line-height: 1.55;
   }
+  /* A lámpa „átvilágítja” az oldalt: tervrajz-nézet (ui.js). Csak JavaScripttel jelenik meg. */
+  .xr-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--target);
+    margin-top: 0.6rem;
+    padding: 0 1rem 0 0.85rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    background: rgb(var(--bg-rgb) / 0.55);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--step--1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .xr-hero[hidden] {
+    display: none;
+  }
+  .xr-hero :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .xr-hero[aria-pressed='true'] {
+    border-style: solid;
+    background: var(--btn);
+    color: var(--on-btn);
+  }
   .ctas {
     display: flex;
     flex-wrap: wrap;
@@ -366,8 +398,11 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   }
 
   /* Mozgás: csak ha kérhető, van hozzá elég magas nézet, és a böngésző görgetésre vezérli az animációt. */
+  /* Alacsony telefonon (pl. 320 × 640) a rögzített jelenetbe nem fér bele a bemutatkozás és a gomb: ott a hero
+     rögzítés nélkül, folyó szövegként áll. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 44rem),
+      (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 34rem) {
       .stage {
         height: 180svh;
         view-timeline: --stage block;

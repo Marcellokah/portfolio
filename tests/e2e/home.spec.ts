@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { runAxe } from './helpers';
 
 const HOMES = [
   { path: '/', lang: 'hu', exp: ['SpartanCode', 'origin/develop', 'Strikingly'], workPrefix: '/munkak/', work: '#munkak', contact: '#kapcsolat' },
@@ -307,21 +308,28 @@ test('telefonon az alsó menü lefelé görgetésre félrehúzódik, fölfelé �
   await expect.poll(away).toBe(false);
 });
 
-test('a tervrajz-gomb minden komponenst megnevez, és megmutatja a build adatait', async ({ page }) => {
+test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc gombja vele együtt jár', async ({ page }) => {
   await page.goto('/');
-  const btn = page.locator('[data-xray-toggle]');
-  await expect(btn).toBeVisible();
-  await btn.click();
-  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  const hero = page.locator('[data-stage] [data-xray-toggle]');
+  const head = page.locator('header [data-xray-toggle]');
+  await expect(hero).toBeVisible();
+  await expect(head).toBeVisible();
+  await hero.click();
   await expect(page.locator('html')).toHaveAttribute('data-xray', 'on');
+  await expect(hero).toHaveAttribute('aria-pressed', 'true');
+  await expect(head).toHaveAttribute('aria-pressed', 'true');
   const comps = await page.locator('[data-c]').count();
   expect(comps).toBeGreaterThanOrEqual(8);
   await expect(page.locator('.xr-tag')).toHaveCount(comps);
+  await expect(page.locator('[data-stage] > .xr-tag')).toHaveText(/<section> Hero · \d+ (elem|nodes)/);
   await expect(page.locator('[data-xray-panel]')).toBeVisible();
   await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
-  await btn.click();
+  // A tervrajz is AAA-kontrasztú.
+  await runAxe(page);
+  await head.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-xray', 'on');
   await expect(page.locator('[data-xray-panel]')).toBeHidden();
+  await expect(hero).toHaveAttribute('aria-pressed', 'false');
 });
 
 test.describe('JavaScript nélkül', () => {
@@ -331,7 +339,7 @@ test.describe('JavaScript nélkül', () => {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
     await expect(page.locator('[data-copy]')).toBeHidden();
-    await expect(page.locator('[data-xray-toggle]')).toBeHidden();
+    for (const b of await page.locator('[data-xray-toggle]').all()) await expect(b).toBeHidden();
     await expect(page.locator('[data-work-list] [data-row]').first()).toBeVisible();
     await expect(page.locator('footer a[href^="mailto:"]')).toBeVisible();
   });
