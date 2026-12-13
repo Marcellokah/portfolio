@@ -105,6 +105,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 6,
+    date: '2026-12-13',
+    hu: {
+      title: 'Lámpafény az esettanulmányokon',
+      points: [
+        'Minden esettanulmány fejléce saját jelenet: a lámpa a cím fölött, jobbra lóg, betöltéskor felgyullad, görgetésre följebb húzódik, és a fénye összeszűkül.',
+        'Telefonon a munka adatai két oszlopban állnak, kevesebb görgetéssel.',
+      ],
+    },
+    en: {
+      title: 'Lamplight on the case studies',
+      points: [
+        'Every case-study header is a scene of its own: the lamp hangs above the title on the right, switches on when the page loads, lifts and narrows its light as you scroll.',
+        'On phones the project facts sit in two columns, with less scrolling.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

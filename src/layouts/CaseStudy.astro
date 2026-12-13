@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
 import Device from '../components/Device.astro';
 import Diagram from '../components/Diagram.astro';
+import Lamp from '../components/Lamp.astro';
 import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
 import { siteUrl, type Lang } from '../config/site';
@@ -59,6 +60,10 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
 >
   <article class="case" data-confidential={String(d.confidential)}>
     <header class="wrap head page-top">
+      <div class="light" aria-hidden="true">
+        <Lamp id="case-lamp" class="case-lamp" cord={260} />
+        <span class="cone"><span></span></span>
+      </div>
       <a class="back" href={back} data-back><Icon name="back" />{t(lang, 'work.back')}</a>
       <p class="meta">
         <span class:list={['status', d.status]}>{t(lang, `status.${d.status}`)}</span>
@@ -177,6 +182,104 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
 </Base>
 
 <style>
+  /* Fejléc-jelenet: a főoldal lámpája itt a cím fölött, jobbra lóg, a fénye a címre és a specifikációra esik.
+     Görgetésre a lámpa följebb húzódik, a fény összeszűkül; betöltéskor egyszer felgyullad. Díszítés. */
+  .case {
+    overflow-x: clip;
+  }
+  .head::before {
+    display: none;
+  }
+  .light {
+    position: absolute;
+    top: 0;
+    right: clamp(0.5rem, 9vw, 9rem);
+    width: clamp(4.75rem, 11vw, 9rem);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .light :global(.case-lamp) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cone {
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 0.4rem);
+    width: min(170vw, 80rem);
+    height: min(110svh, 52rem);
+    translate: -50% 0;
+    transform-origin: 50% 0;
+  }
+  .cone span {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 14% 30% at 50% 0%, rgb(var(--glow-rgb) / calc(0.2 * var(--cone-a))), transparent 70%),
+      conic-gradient(
+        from 180deg at 50% -10%,
+        rgb(var(--glow-rgb) / calc(0.14 * var(--cone-a))) 0deg,
+        rgb(var(--glow-rgb) / calc(0.07 * var(--cone-a))) 22deg,
+        transparent 38deg,
+        transparent 322deg,
+        rgb(var(--glow-rgb) / calc(0.07 * var(--cone-a))) 338deg,
+        rgb(var(--glow-rgb) / calc(0.14 * var(--cone-a))) 360deg
+      );
+    -webkit-mask-image: linear-gradient(#000 25%, transparent 90%);
+    mask-image: linear-gradient(#000 25%, transparent 90%);
+  }
+  /* Telefonon a lámpa kisebb, a fény halványabb, hogy a szöveg kontrasztja ne romoljon. */
+  @media (max-width: 47.99rem) {
+    .cone span {
+      opacity: 0.6;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .light {
+        animation: case-lift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70svh;
+      }
+      .cone {
+        animation: case-narrow linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70svh;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cone span {
+      animation: case-on 1.4s var(--ease) both;
+    }
+  }
+  @keyframes case-lift {
+    to {
+      transform: translateY(-5rem);
+    }
+  }
+  @keyframes case-narrow {
+    to {
+      transform: scaleX(0.55);
+      opacity: 0.35;
+    }
+  }
+  @keyframes case-on {
+    0% {
+      opacity: 0;
+    }
+    14% {
+      opacity: 0.7;
+    }
+    22% {
+      opacity: 0.08;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
   .back {
     display: inline-flex;
     align-items: center;
@@ -241,7 +344,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
   }
   .spec {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     margin-top: var(--space-7);
     border-top: 1px solid var(--line);
   }
