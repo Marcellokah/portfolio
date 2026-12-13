@@ -28,12 +28,13 @@ for (const path of ['/', '/en', '/munkak/ai-infrastruktura', '/rolam']) {
     await expectNoHorizontalOverflow(page);
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press('Tab');
-      const box = await page.evaluate(() => {
-        const r = (document.activeElement as HTMLElement).getBoundingClientRect();
-        return { top: r.top, bottom: r.bottom, h: innerHeight };
-      });
-      expect(box.bottom, `${i + 1}. Tab`).toBeGreaterThan(0);
-      expect(box.top, `${i + 1}. Tab`).toBeLessThan(box.h);
+      // A fókuszált elem lágyan érkezik a helyére (pl. a beúszó „Ugrás a tartalomra”, a sima görgetés): várunk rá.
+      const inView = () =>
+        page.evaluate(() => {
+          const r = (document.activeElement as HTMLElement).getBoundingClientRect();
+          return r.bottom > 0 && r.top < innerHeight;
+        });
+      await expect.poll(inView, { message: `${i + 1}. Tab`, timeout: 2000 }).toBe(true);
     }
   });
 }

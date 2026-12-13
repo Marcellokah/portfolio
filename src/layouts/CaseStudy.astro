@@ -293,6 +293,9 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
   .back:hover {
     color: var(--text);
   }
+  .back:hover :global(svg) {
+    transform: translateX(-0.2rem);
+  }
   .back :global(svg),
   .dir :global(svg) {
     width: 1.1rem;
@@ -453,10 +456,17 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
     border-radius: var(--r-m);
     background: var(--surface);
     text-decoration: none;
-    transition: border-color 0.2s var(--ease);
+  }
+  .pager a:hover :global([data-icon='back']) {
+    transform: translateX(-0.2rem);
+  }
+  .pager a:hover :global([data-icon='arrow']) {
+    transform: translateX(0.2rem);
   }
   .pager a:hover {
-    border-color: var(--line-strong);
+    border-color: var(--text);
+    background: var(--surface-2);
+    transform: translateY(-2px);
   }
   .pager .next {
     text-align: right;

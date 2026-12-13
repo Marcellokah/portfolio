@@ -54,7 +54,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     <div class="base">
       <p>© 2026 {lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
       <p>
-        <a href={routePath(lang, 'changelog')} data-version>
+        <a class="ul-fade" href={routePath(lang, 'changelog')} data-version>
           <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
         </a>
       </p>
@@ -97,6 +97,10 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       radial-gradient(ellipse 50% 80% at 50% 10%, rgb(var(--glow-rgb) / 0.09), transparent 72%);
     opacity: var(--light-strength);
     pointer-events: none;
+    /* A fény a felette álló szakasz sötétjéből bomlik ki: a teteje elhalványul, így nincs éles vízszintes vágás
+       a szakasz határán (a fényfolt sugara a doboz teteje fölé is érne). */
+    -webkit-mask-image: linear-gradient(transparent, #000 14rem);
+    mask-image: linear-gradient(transparent, #000 14rem);
   }
   .inner {
     position: relative;
@@ -166,7 +170,12 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     text-decoration: none;
   }
   .profiles a:hover {
-    border-color: var(--line-strong);
+    border-color: var(--text);
+    background: var(--surface-2);
+    transform: translateY(-1px);
+  }
+  .profiles a:hover svg {
+    transform: scale(1.1);
   }
   .profiles svg {
     width: 1.15rem;

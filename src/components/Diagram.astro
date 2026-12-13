@@ -536,10 +536,11 @@ const stacked = variant === 'lanes' && notes;
         animation-timeline: --flow;
         animation-range: cover calc(18% + var(--k) * (42% / var(--n))) cover calc(24% + var(--k) * (42% / var(--n)));
       }
+      /* Az üzenetek egyenként érkeznek, egymás után, nem átfedve. */
       .chat li {
         animation: bubble linear both;
         animation-timeline: --flow;
-        animation-range: cover calc(10% + var(--k) * (36% / var(--n))) cover calc(20% + var(--k) * (36% / var(--n)));
+        animation-range: cover calc(12% + var(--k) * (40% / var(--n))) cover calc(12% + (var(--k) + 0.8) * (40% / var(--n)));
       }
     }
   }
@@ -555,6 +556,7 @@ const stacked = variant === 'lanes' && notes;
   }
   @keyframes bubble {
     from {
+      opacity: 0;
       transform: translateY(0.75rem) scale(0.94);
     }
     to {

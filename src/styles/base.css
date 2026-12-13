@@ -73,13 +73,46 @@ img {
   height: auto;
 }
 
+/* Interakció: minden link és gomb ugyanazzal a rövid, lágy ütemmel vált állapotot (hover, fókusz, lenyomás).
+   A szín- és aláhúzásváltás rövid, a látogató által kiváltott festés, nem folyamatos animáció; a mozgás
+   (emelkedés, nyíl) transformmal megy. Csökkentett mozgásnál a lenti szabály mindet azonnalivá teszi. */
+a,
+button {
+  transition:
+    color 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    text-decoration-color 0.25s var(--ease),
+    text-underline-offset 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
 a {
   color: inherit;
   text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 0.2em;
 }
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.28em;
+}
+/* Aláhúzás nélküli szövegeslink: az aláhúzás ott van, csak átlátszó, és hoverre, fókuszra lágyan előtűnik. */
+.ul-fade {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+}
+.ul-fade:hover,
+.ul-fade:focus-visible {
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.22em;
+}
+a :where(svg),
+button :where(svg) {
+  transition: transform 0.3s var(--ease);
 }
 
 button {
@@ -169,12 +202,13 @@ main:focus {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    transform 0.2s var(--ease),
-    opacity 0.2s var(--ease);
 }
+/* Hoverre a gomb kicsit megemelkedik, és egy halvány fátyol jelzi, hogy élő; a fő gomb fénykört kap. */
 .btn:hover {
   text-decoration: none;
+  transform: translateY(-1px);
+  border-color: var(--text);
+  background-color: var(--surface-2);
 }
 .btn:active {
   transform: scale(0.97);
@@ -183,6 +217,22 @@ main:focus {
   background: var(--btn);
   border-color: var(--btn);
   color: var(--on-btn);
+}
+.btn.primary:hover {
+  background: var(--btn);
+  box-shadow: 0 0 0 4px rgb(var(--glow-rgb) / 0.22);
+}
+.btn:hover [data-icon='arrow'] {
+  transform: translateX(0.2rem);
+}
+.btn:hover [data-icon='down'] {
+  transform: translateY(0.15rem);
+}
+.btn:hover [data-icon='back'] {
+  transform: translateX(-0.2rem);
+}
+.btn:hover :is([data-icon='mail'], [data-icon='copy']) {
+  transform: scale(1.08);
 }
 .btn svg {
   width: 1.1em;

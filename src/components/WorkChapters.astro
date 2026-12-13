@@ -227,11 +227,15 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   h3 a {
     display: inline-block;
     min-height: var(--target);
-    text-decoration: none;
-  }
-  h3 a:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
     text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+  h3 a:hover,
+  .chapter:hover h3 a {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.16em;
   }
   /* Az egész fejezet kattintható a cím linkjén át. */
   h3 a::after {
@@ -411,12 +415,24 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       .chapters > .chapter:first-child > :is(.text, .visual) > :global(*) {
         animation-name: swap-first;
       }
-      /* Az utolsó fejezet rövidebb (nincs kinek átadnia); a megjelenése ehhez igazítva ugyanott történik. */
+      /* Az utolsó fejezet nem ad át senkinek; a rögzített szakasza a beszélgetés üzeneteinek ad helyet.
+         A megjelenése ehhez igazítva ugyanott történik, ahol az előző fejezet eltűnik. */
       .chapters > .chapter:last-child {
-        min-height: 170svh;
+        min-height: 240svh;
       }
       .chapters > .chapter:last-child > :is(.text, .visual) > :global(*) {
         animation-name: swap-last;
+      }
+      /* A beszélgetés üzenetei egyenként érkeznek, ahogy görgetsz: a fejezet saját idővonalán (a rögzített ábra
+         saját idővonala állna, amíg rögzítve van). A fejezet 29–71% között áll; az öt üzenet 28 és 59% között
+         jön be, egymás után, mindegyik a sajátjában. */
+      .chapters > .chapter:last-child :global(.dg.chat li) {
+        animation: msg-in linear both;
+        animation-timeline: --ch;
+        animation-range: cover calc(28% + var(--k) * 7%) cover calc(32% + var(--k) * 7%);
+      }
+      .chapters > .chapter:last-child:focus-within :global(.dg.chat li) {
+        animation: none;
       }
     }
   }
@@ -457,12 +473,23 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   /* Az utolsó fejezet nem tűnik el: a szekció végén egyszerűen elgördül. */
   @keyframes swap-last {
     0%,
-    26% {
+    21% {
       opacity: 0;
       transform: translateY(2rem);
     }
-    33%,
+    27%,
     100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Egy üzenet érkezése: alulról, kicsit kisebben, átlátszóból – mint egy csevegőben. */
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(1rem) scale(0.94);
+    }
+    to {
       opacity: 1;
       transform: none;
     }
@@ -507,6 +534,16 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   .a-title {
     font-weight: 600;
     margin-right: auto;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.35em;
+    transition:
+      text-decoration-color 0.25s var(--ease),
+      text-underline-offset 0.25s var(--ease);
+  }
+  .archive a:hover .a-title {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.22em;
   }
   .archive svg {
     width: 1.1rem;

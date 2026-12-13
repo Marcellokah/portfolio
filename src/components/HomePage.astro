@@ -36,7 +36,7 @@ const self = routePath(lang, 'home');
   jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${self}`, name: title, lang, kind: 'ProfilePage', description })}
   current="home"
 >
-  <Hero lang={lang} lead={home.lead} workId={ids.work} contactId={ids.contact} />
+  <Hero lang={lang} workId={ids.work} contactId={ids.contact} />
   <Statement text={home.aboutShort} moreHref={routePath(lang, 'about')} moreLabel={t(lang, 'home.more')} />
   <WorkChapters lang={lang} id={ids.work} entries={work} />
   <StackExploded lang={lang} id={ids.stack} groups={home.stack} />

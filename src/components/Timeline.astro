@@ -14,10 +14,18 @@ const { lang, id, items } = Astro.props;
 <section class="career wrap rail-scope" id={id} aria-labelledby="exp-h" data-c="Timeline">
   <h2 id="exp-h" class="title">{t(lang, 'home.experience')}</h2>
   {/* Telefonon a lista oldalra görgethető sáv: billentyűvel is fókuszálható, hogy nyilakkal lapozható legyen. */}
-  <ol class="log rail" role="list" tabindex="0" aria-labelledby="exp-h">
+  {/* Asztalon a munkahelyek egymásra csúszó kártyák: mindegyik rögzül, a következő felcsúszik rá, a letakart
+      visszahúzódik. A takarást a következő kártya saját görgetési idővonala vezérli (--c1, --c2…). */}
+  <ol
+    class="log rail"
+    role="list"
+    tabindex="0"
+    aria-labelledby="exp-h"
+    style={`timeline-scope:${items.map((_, k) => `--c${k}`).join(',')}`}
+  >
     {
-      items.map((it) => (
-        <li>
+      items.map((it, k) => (
+        <li style={`--k:${k};--next:--c${k + 1};view-timeline:--c${k} block`}>
           <span class="dot" aria-hidden="true" />
           <p class="period mono">{it.period}</p>
           <h3 class="company">{it.company}</h3>
@@ -172,9 +180,80 @@ const { lang, id, items } = Astro.props;
       outline-offset: -2px;
     }
   }
+  /* Asztal és tablet, ha kérhető mozgás és elég magas a nézet: egymásra csúszó kártyák, a munkák nyelvén. Minden
+     munkahely egy kártya, ami a fejléc alatt rögzül (kicsit lejjebb, mint az előző, így a pakli széle látszik); a
+     következő alulról felcsúszik rá, a letakart közben visszahúzódik és elsötétül. Csak transform és opacity. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 40rem) {
+      .log {
+        display: grid;
+        gap: 3rem;
+        padding: 0 0 12svh;
+      }
+      .log::before,
+      .log::after {
+        content: none;
+      }
+      .log > li,
+      .log > li:last-child {
+        position: sticky;
+        top: calc(6rem + var(--k) * 1.25rem);
+        padding: clamp(1.75rem, 1rem + 2vw, 2.75rem);
+        padding-right: clamp(3.5rem, 2rem + 3vw, 5rem);
+        border: 1px solid var(--line);
+        border-radius: var(--r-l);
+        background:
+          radial-gradient(120% 90% at 0% 0%, rgb(var(--glow-rgb) / calc(0.06 * var(--light-strength))), transparent 60%),
+          var(--surface);
+        box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 0.28);
+        transform-origin: 50% 0;
+        animation: card-back linear both;
+        animation-timeline: var(--next);
+        animation-range: entry 0% entry 100%;
+      }
+      .log > li:last-child {
+        animation: none;
+      }
+      /* A letakart kártya elsötétül: egy háttérszínű fátyol jön rá (csak az átlátszósága változik). */
+      .log > li::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--bg);
+        opacity: 0;
+        pointer-events: none;
+        animation: card-dim linear both;
+        animation-timeline: var(--next);
+        animation-range: entry 0% entry 100%;
+      }
+      .log > li:last-child::after {
+        animation: none;
+      }
+      /* A pötty a kártya jobb felső sarkában: a mostani munkahelyé ég. */
+      .dot {
+        left: auto;
+        right: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+        top: clamp(1.9rem, 1.15rem + 2vw, 2.9rem);
+      }
+      .log:focus-visible {
+        outline-offset: 6px;
+      }
+    }
+  }
+  @keyframes card-back {
+    to {
+      transform: scale(0.94);
+    }
+  }
+  @keyframes card-dim {
+    to {
+      opacity: 0.5;
+    }
+  }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (max-width: 21.99rem),
-      (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 48rem) {
+      (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 48rem) and (max-height: 39.99rem) {
       .log::after {
         animation: fill linear both;
         animation-timeline: --log;

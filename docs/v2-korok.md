@@ -350,3 +350,38 @@ A Technika végig 10:
 - 320 px, 400 %, JS nélküli és reduced-motion nézet;
 - kézzel indított CI;
 - minden talált hibát teszt őriz.
+
+## 16. kör – a tulajdonos visszajelzése alapján
+
+A tulajdonos nyolc pontos visszajelzése a 15. kör után. A nyitott 10/10-kérdések addig parkolnak.
+
+1. **Hero.** A szerep („Full-stack fejlesztő, Budapest”) nagyban a név alá került. Asztalon a név mintájára kettéválik,
+   a két fele az alak két oldalán, és görgetéskor a névvel együtt nyílik szét. A bemutatkozó bekezdés kikerült, az a
+   következő szakasz dolga. Mellékhatás: telefonon az alak sokkal nagyobb lett, ez a Mobil 9 egyik oka volt.
+2. **Képregény-helyőrző.** A tervrajz-gomb mellett „Képregényes változat · hamarosan” gomb. Nem link, és
+   `aria-disabled`, így a felolvasó nem elérhetőként mondja be. A váltás nincs implementálva.
+3–5. **Hover és átmenetek.**
+   - Közös ütem minden linkre és gombra (0,25 s, ugyanaz a görbe).
+   - Az aláhúzás lágyan erősödik, az aláhúzás nélküli szöveglinkeknél (név, verziósor, fejezetcímek, archívum)
+     előtűnik.
+   - A gombok hoverre megemelkednek és háttérfátylat kapnak, a fő gomb fénykört. A nyilak a saját irányukba lépnek.
+   - A fejléc menüpontjai és ikonjai finom hátteret kapnak, a gyöngy lejjebb húzódik.
+   - Kivétel a transform/opacity szabály alól: a hover szín- és aláhúzásváltása rövid, a látogató által kiváltott
+     festés. Csökkentett mozgásnál minden azonnali.
+4. **Üzenetek egyenként.** Az ok: a buborékok az ábra saját idővonalán futottak, ami rögzített állapotban nem halad,
+   ezért egyszerre jelentek meg. Most a fejezet idővonalán érkeznek egymás után. Az utolsó fejezet rögzített szakasza
+   ehhez 170-ről 240 svh-ra nőtt.
+6. **Stack-sorrend.** A görgetés eddig alulról felfelé ment, az AI-t hagyva utoljára, miközben az ábrán az AI van
+   felül. Most a tartalom és a görgetés is felülről lefelé halad (AI, felület, szerver, adat), és a lemez magasságát
+   a tartalom sorrendjéből számolja. Teszt őrzi, hogy a lemezek ábrabeli sorrendje egyezik a listáéval, és az első
+   kigyulladó lemez a legfelső.
+7. **Pálya.** Asztalon és tableten egymásra csúszó, rögzülő kártyák. A következő felcsúszik az előzőre, a letakart
+   visszahúzódik és elsötétül; ezt a következő kártya saját idővonala vezérli. Telefonon a lapozható sor marad.
+8. **Lámpás szekció.** A lábléc fényfoltjának teteje éles vízszintes vágással kezdődött. Most maszkkal
+   elhalványulva indul.
+
+**Kapuk.**
+- Mérettesztben a „font és kép nélküli” keretet 95-ről 105 KB-ra emeltem, indoklással a tesztben. A 12. kör óta a CSS
+  az oldalba ágyazva érkezik, így ez a szám tömörítetlenül tartalmazza; a kör ~6 KB-tal növelte. Tömörítve a HTML
+  20,2 KB-ról 21,3 KB-ra nőtt.
+- A 400%-os billentyűzetteszt most kivárja a lágyan beúszó fókuszt.

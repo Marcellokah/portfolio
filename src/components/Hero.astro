@@ -9,11 +9,12 @@ import Lamp from './Lamp.astro';
 
 interface Props {
   lang: Lang;
-  lead: string;
   workId: string;
   contactId: string;
 }
-const { lang, lead, workId, contactId } = Astro.props;
+const { lang, workId, contactId } = Astro.props;
+// A szerep a név alatt, a név mintájára kettéválva: az első fele a „Marcell”, a második az „Almási” alatt áll.
+const [roleA, roleB] = t(lang, 'hero.role').split(', ');
 
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
   (await Promise.all(widths.map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 52 : 70 })).src} ${w}w`))).join(', ');
@@ -40,9 +41,12 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       </div>
     </div>
 
-    <h1 id="name" class="name">
-      <span class="first">Marcell</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">Almási</span>
-    </h1>
+    <div class="billing">
+      <h1 id="name" class="name">
+        <span class="first">Marcell</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">Almási</span>
+      </h1>
+      <p class="role"><span class="r1">{roleA},</span> <span class="r2">{roleB}</span></p>
+    </div>
 
     <div class="figure">
       <span class="floor" aria-hidden="true"></span>
@@ -55,10 +59,13 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
 
     <div class="intro">
       <div class="who">
-        <p class="role">{t(lang, 'hero.role')}</p>
-        <p class="lead">{lead}</p>
         <button type="button" class="xr-hero" data-xray-toggle aria-pressed="false" hidden>
           <Icon name="layers" />{t(lang, 'xray.hero')}
+        </button>
+        {/* Helyőrző: a korábbi, képregényes változatra váltó gomb helye. Még nem működik, ezért aria-disabled
+            (fókuszálható, a felolvasó „nem elérhető” gombként mondja be), és a felirata is jelzi. */}
+        <button type="button" class="xr-hero soon" aria-disabled="true">
+          <Icon name="comic" />{t(lang, 'hero.comic')}<span class="badge">{t(lang, 'hero.soon')}</span>
         </button>
       </div>
       <div class="ctas">
@@ -127,6 +134,13 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   }
   .bead[hidden] {
     display: none;
+  }
+  /* Hoverre a gyöngy egy picit lejjebb húzódik, mintha már fognád. */
+  .bead::before {
+    transition: transform 0.3s var(--ease);
+  }
+  .bead:hover::before {
+    transform: translateY(0.2rem);
   }
   .bead::before {
     content: '';
@@ -228,18 +242,23 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     position: relative;
     z-index: 3;
   }
-  .role {
-    font-size: var(--step-1);
-    font-weight: 600;
-    font-stretch: 108%;
-    letter-spacing: -0.015em;
+  .billing {
+    position: relative;
+    z-index: 1;
   }
-  .lead {
-    margin-top: 0.35rem;
-    max-width: 38ch;
-    color: var(--muted);
-    font-size: var(--step--1);
-    line-height: 1.55;
+  /* A szerep nagyban a név alatt: ugyanaz a széles betű, könnyebb súllyal, hogy a név maradjon a főszereplő. */
+  .role {
+    margin-top: 0.4em;
+    font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-align: center;
+    color: var(--text);
+  }
+  .role span {
+    display: inline-block;
   }
   /* A lámpa „átvilágítja” az oldalt: tervrajz-nézet (ui.js). Csak JavaScripttel jelenik meg. */
   .xr-hero {
@@ -265,10 +284,54 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     width: 1.05rem;
     height: 1.05rem;
   }
+  .xr-hero:hover {
+    border-style: solid;
+    border-color: var(--text);
+    background: var(--surface-2);
+    transform: translateY(-1px);
+  }
   .xr-hero[aria-pressed='true'] {
     border-style: solid;
     background: var(--btn);
     color: var(--on-btn);
+  }
+  .xr-hero :global(svg) {
+    transition: transform 0.35s var(--ease);
+  }
+  .xr-hero:hover :global(svg) {
+    transform: translateY(-2px);
+  }
+  /* A képregényes változat még nem kész: a gomb helyőrző, a „hamarosan” jelvény mondja el. */
+  .soon {
+    cursor: default;
+  }
+  .soon[hidden] {
+    display: none;
+  }
+  .soon:hover {
+    transform: none;
+    border-style: dashed;
+    border-color: var(--line-strong);
+  }
+  .soon:hover :global(svg) {
+    transform: rotate(-8deg);
+  }
+  .badge {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .who .xr-hero {
+    margin-top: 0;
   }
   .ctas {
     display: flex;
@@ -341,11 +404,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     .ctas {
       display: none;
     }
-    .role {
-      font-size: var(--step-0);
-    }
-    .lead {
-      font-size: 0.875rem;
+    .who {
+      justify-content: center;
     }
   }
   @media (min-width: 48rem) and (max-width: 63.99rem) {
@@ -363,17 +423,37 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       height: 100svh;
       min-height: 40rem;
     }
-    .name {
+    /* A név és alatta a szerep egy rácson: a két szó és a szerep két fele az alak két oldalán. */
+    .billing {
       position: absolute;
       left: 0;
       right: 0;
       top: 42%;
       display: grid;
       grid-template-columns: 1fr calc(var(--fig-h) * 0.3) 1fr;
+      translate: 0 calc(-0.43 * clamp(5rem, 9vw, 9.5rem));
+    }
+    .name,
+    .role {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
       align-items: center;
+    }
+    .name {
       font-size: clamp(5rem, 9vw, 9.5rem);
       font-stretch: 122%;
-      translate: 0 -50%;
+    }
+    /* A kabát a szerep magasságában szélesebb, mint a fej: a két fél ennyivel távolabb áll a középtől. */
+    .role .r1 {
+      grid-column: 1;
+      justify-self: end;
+      padding-right: calc(var(--fig-h) * 0.045);
+    }
+    .role .r2 {
+      grid-column: 3;
+      justify-self: start;
+      padding-left: calc(var(--fig-h) * 0.045);
     }
     .name .first {
       text-align: right;
@@ -427,16 +507,16 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
         height: 100svh;
         min-height: 0;
       }
-      .stage :is(.first, .last, .figure img, .intro, .iris, .cone, .lamp-move) {
+      .stage :is(.first, .last, .r1, .r2, .figure img, .intro, .iris, .cone, .lamp-move) {
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --stage;
         animation-range: contain 0% contain 100%;
       }
-      .stage .first {
+      .stage :is(.first, .r1) {
         animation-name: split-l;
       }
-      .stage .last {
+      .stage :is(.last, .r2) {
         animation-name: split-r;
       }
       .stage .figure img {

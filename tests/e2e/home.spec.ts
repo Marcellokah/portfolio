@@ -18,11 +18,17 @@ for (const h of HOMES) {
       for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
     });
 
-    test('a hero: alak, szerep, bemutatkozás; a gombok a munkákra és a kapcsolatra visznek', async ({ page }) => {
+    test('a hero: alak, a név alatt a szerep; a gombok a munkákra és a kapcsolatra visznek', async ({ page }) => {
       await page.goto(h.path);
       const hero = page.locator('[data-stage]');
-      await expect(hero.locator('.role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő, Budapest' : 'Full-stack developer, Budapest');
-      await expect(hero.locator('.lead')).not.toBeEmpty();
+      // A szerep a név alatt áll (a bemutatkozás a következő szakaszé).
+      await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő, Budapest' : 'Full-stack developer, Budapest');
+      await expect(hero.locator('.lead')).toHaveCount(0);
+      // A képregényes változat gombja még helyőrző: nem link, nem csinál semmit, és ezt be is mondja.
+      const soon = hero.locator('button.soon');
+      await expect(soon).toHaveAttribute('aria-disabled', 'true');
+      await expect(soon).toHaveAccessibleName(h.lang === 'hu' ? /Képregényes változat.*hamarosan/ : /Comic version.*soon/);
+      await expect(hero.locator('a.soon')).toHaveCount(0);
       const hrefs = await hero.locator('.ctas a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       expect(hrefs).toEqual([h.work, h.contact]);
       for (const id of [h.work, h.contact]) await expect(page.locator(id)).toHaveCount(1);
@@ -84,6 +90,16 @@ for (const h of HOMES) {
         for (const it of await items.all()) await expect(it.locator('.use')).not.toBeEmpty();
       }
       await expect(page.locator('.plates')).toHaveAttribute('aria-hidden', 'true');
+      // A sorrend felülről lefelé: a lista (és a görgetés) a legfelső lemezzel, az AI-jal kezd, és lemezről
+      // lemezre lefelé halad – ugyanabban a sorrendben, ahogy a lemezek az ábrán egymás alatt állnak.
+      const names = await layers.locator('h3').allTextContents();
+      expect(names[0]).toBe('AI');
+      const plates = await page
+        .locator('.plate')
+        .evaluateAll((els) =>
+          (els as HTMLElement[]).sort((a, b) => Number(b.dataset.pos) - Number(a.dataset.pos)).map((e) => e.dataset.layer),
+        );
+      expect(plates).toEqual(names);
     });
 
     test('a hero képe azonnal, elsőbbséggel töltődik, a betűtípus előtöltve', async ({ page }) => {
@@ -113,7 +129,7 @@ for (const h of HOMES) {
   });
 }
 
-test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 95 KB', async ({ browser }) => {
+test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 105 KB', async ({ browser }) => {
   for (const h of HOMES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -135,7 +151,10 @@ test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkü
     const total = sizes.reduce((s, r) => s + r.bytes, 0);
     const core = sizes.filter((r) => !['font', 'image'].includes(r.type)).reduce((s, r) => s + r.bytes, 0);
     expect(total, `${h.path} összesen`).toBeLessThan(300 * 1024);
-    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(95 * 1024);
+    // 16. kör: 95 → 105 KB. A 12. kör óta a teljes CSS az oldalba ágyazva érkezik (nincs külön, renderelést
+    // blokkoló kérés), így ez a szám a CSS-t is tartalmazza, tömörítetlenül. A 16. kör (hover- és fókuszállapotok,
+    // egymásra csúszó pálya, egyenként érkező üzenetek) ~6 KB-tal növelte; tömörítve a HTML 20,2 → 21,3 KB.
+    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(105 * 1024);
     await ctx.close();
   }
 });
@@ -173,6 +192,10 @@ test('görgetésre vezérelt jelenetek: a hero rögzül, a név kettéválik, a 
     }, f);
   await at(0.36);
   await expect.poll(visibleLayer).toEqual([true, false, false, false]);
+  // Az első tárgyalt réteg a legfelső lemez: az gyullad ki.
+  const lit = () => page.locator('.plate .lit').evaluateAll((els) => els.map((e) => Number(getComputedStyle(e).opacity) > 0.9));
+  const top = await page.locator('.plate').evaluateAll((els) => els.findIndex((e) => (e as HTMLElement).dataset.pos === String(els.length - 1)));
+  await expect.poll(async () => (await lit()).indexOf(true)).toBe(top);
   await at(0.6);
   await expect.poll(visibleLayer).toEqual([false, false, true, false]);
   await at(0.78);
@@ -233,6 +256,7 @@ test('csökkentett mozgásnál semmi sem rögzül, és minden réteg egyszerre l
   await expect(page.locator('[data-stage] .pin')).not.toHaveCSS('position', 'sticky');
   await expect(page.locator('.stack .pin')).not.toHaveCSS('position', 'sticky');
   await expect(page.locator('[data-work-list] .visual').first()).not.toHaveCSS('position', 'sticky');
+  await expect(page.locator('.career .log > li').first()).not.toHaveCSS('position', 'sticky');
   for (const l of await page.locator('.layers > .layer').all()) {
     await l.scrollIntoViewIfNeeded();
     await expect(l).toBeVisible();
@@ -383,4 +407,54 @@ test('a hero alakja nem lóg rá a bemutatkozásra', async ({ page }, info) => {
   const img = (await page.locator('[data-stage] .figure img').boundingBox())!;
   const intro = (await page.locator('[data-stage] .intro').boundingBox())!;
   expect(img.y + img.height).toBeLessThanOrEqual(intro.y + 1);
+});
+
+test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érkeznek', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
+  await page.goto('/');
+  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
+  test.skip(!supported, 'a böngésző nem tud görgetésre vezérelt animációt');
+  const ch = page.locator('[data-work-list] > .chapter').last();
+  const msgs = ch.locator('.dg.chat li');
+  const n = await msgs.count();
+  expect(n).toBeGreaterThanOrEqual(4);
+  const shown = () => msgs.evaluateAll((els) => els.filter((e) => Number(getComputedStyle(e).opacity) > 0.95).length);
+  const seen: number[] = [];
+  for (const f of [0.3, 0.38, 0.45, 0.52, 0.62]) {
+    await ch.evaluate((el, f) => {
+      const top = el.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top - innerHeight + ((el as HTMLElement).offsetHeight + innerHeight) * f, behavior: 'instant' });
+    }, f);
+    await page.waitForTimeout(150);
+    seen.push(await shown());
+  }
+  // Egyre több üzenet látszik, de nem egyszerre: van köztes állapot, és a végén mind ott van.
+  for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1]);
+  expect(seen[0]).toBeLessThan(n);
+  expect(new Set(seen).size).toBeGreaterThanOrEqual(3);
+  expect(seen.at(-1)).toBe(n);
+});
+
+test('a munkahelyek asztalon egymásra csúszó kártyák: a következő felcsúszik, a letakart visszahúzódik', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
+  await page.goto('/');
+  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
+  test.skip(!supported, 'a böngésző nem tud görgetésre vezérelt animációt');
+  const cards = page.locator('.career .log > li');
+  await expect(cards.first()).toHaveCSS('position', 'sticky');
+  // A második kártya a rögzülés helyén: az első mögötte, kisebbre húzódva.
+  await page.locator('.career .log').evaluate((log) => {
+    const first = log.firstElementChild as HTMLElement;
+    const second = first.nextElementSibling as HTMLElement;
+    // A második kártya helye a folyamban: az első magassága és a köz; akkor rögzül, amikor ez eléri a saját tetejét.
+    const flow = log.getBoundingClientRect().top + scrollY + first.offsetHeight + parseFloat(getComputedStyle(log).rowGap);
+    scrollTo({ top: flow - parseFloat(getComputedStyle(second).top) + 10, behavior: 'instant' });
+  });
+  const scale = () => cards.first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  await expect.poll(scale).toBeLessThan(0.97);
+  const [a, b] = await Promise.all([cards.nth(0).boundingBox(), cards.nth(1).boundingBox()]);
+  expect(b!.y).toBeGreaterThan(a!.y);
+  expect(b!.y).toBeLessThan(a!.y + a!.height);
+  // Az utolsó kártya nem húzódik vissza (nincs, ami letakarná).
+  expect(await cards.last().evaluate((el) => getComputedStyle(el).transform)).toBe('none');
 });

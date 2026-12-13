@@ -23,6 +23,11 @@ experience:
     points:
       - "DNS and domain setup, website customisation with HTML and CSS; tracking down bugs with the dev team."
 stack:
+  - area: "AI"
+    items:
+      - { name: "Claude Code", use: "daily development, with gates and read-back" }
+      - { name: "MCP servers", use: "my own: cluster reader, log search, database" }
+      - { name: "Own skills", use: "four Jira workflows: development, bug report, QA, platform ticket" }
   - area: "Frontend"
     items:
       - { name: "Vue", use: "the government portal's interface and custom components" }
@@ -43,11 +48,6 @@ stack:
       - { name: "MongoDB", use: "the low-code platform's descriptors: forms, processes" }
       - { name: "Kubernetes", use: "debugging in pod logs, with my own read-only MCP" }
       - { name: "GitHub Actions", use: "PR automation, this site's gates" }
-  - area: "AI"
-    items:
-      - { name: "Claude Code", use: "daily development, with gates and read-back" }
-      - { name: "MCP servers", use: "my own: cluster reader, log search, database" }
-      - { name: "Own skills", use: "four Jira workflows: development, bug report, QA, platform ticket" }
 contactLead: "I'm open to side projects: websites, developer automation, AI-agent workflows. Write to me and I'll reply within a few days."
 heroAlt: "Marcell Almási at night on a cobbled square in front of a lit neo-Gothic building in Budapest, wearing a long black coat."
 portraitAlt: "Portrait of Marcell Almási: a bearded man with glasses in a dark coat and grey turtleneck, in a museum hall with frescoes, looking to the side."

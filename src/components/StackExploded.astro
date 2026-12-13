@@ -13,9 +13,10 @@ interface Props {
 }
 const { lang, id, groups } = Astro.props;
 
-// A rétegek alulról felfelé: adat és infra, szerver, felület, és legfölül az AI, ami mindegyiken átnyúlik.
-// A tartalom sorrendje (felület, szerver, adat, AI) adja a görgetési sorrendet; a lemez helye ettől független.
-const STACK_POS = [2, 1, 0, 3];
+// A rétegek felülről lefelé, ahogy az ábrán látszanak: legfölül az AI, ami mindegyiken átnyúlik, alatta a felület,
+// a szerver, és legalul az adat és az infra. A tartalom sorrendje adja a görgetési sorrendet is, így a görgetés
+// a legfelső lemezzel kezd, és lemezről lemezre halad lefelé (a pos a lemez magassága: 0 a legalsó).
+const STACK_POS = groups.map((_, k) => groups.length - 1 - k);
 // Görgetési idővonal a jelenet teljes áthaladására (cover 0–100%). A rögzített szakasz kb. 22–78%.
 const SLOTS: [number, number][] = [
   [10, 42],
@@ -24,7 +25,7 @@ const SLOTS: [number, number][] = [
   [64, 100],
 ];
 const plates = groups
-  .map((g, k) => ({ g, k, pos: STACK_POS[k] ?? k }))
+  .map((g, k) => ({ g, k, pos: STACK_POS[k] }))
   .sort((a, b) => a.pos - b.pos);
 ---
 
@@ -41,6 +42,8 @@ const plates = groups
             plates.map(({ g, k, pos }) => (
               <div
                 class:list={['plate', { last: k === groups.length - 1 }]}
+                data-layer={g.area}
+                data-pos={pos}
                 style={`--i:${pos};--a:${SLOTS[k][0]}%;--b:${SLOTS[k][1]}%`}
               >
                 <span class="face">

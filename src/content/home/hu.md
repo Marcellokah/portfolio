@@ -23,6 +23,11 @@ experience:
     points:
       - "DNS- és domainbeállítás, weboldal-testreszabás HTML-lel és CSS-sel; hibák feltárása a fejlesztőcsapattal."
 stack:
+  - area: "AI"
+    items:
+      - { name: "Claude Code", use: "napi fejlesztés, kapukkal és visszaolvasással" }
+      - { name: "MCP-szerverek", use: "saját: klaszterolvasó, log-kereső, adatbázis" }
+      - { name: "Saját skillek", use: "négy Jira-folyamat: fejlesztés, hibajegy, QA, platformjegy" }
   - area: "Frontend"
     items:
       - { name: "Vue", use: "a hatósági portál felülete és egyedi komponensei" }
@@ -43,11 +48,6 @@ stack:
       - { name: "MongoDB", use: "a low-code platform leírói: űrlapok, folyamatok" }
       - { name: "Kubernetes", use: "hibakeresés pod-logokban, saját olvasó MCP-vel" }
       - { name: "GitHub Actions", use: "PR-automatizálás, ennek az oldalnak a kapui" }
-  - area: "AI"
-    items:
-      - { name: "Claude Code", use: "napi fejlesztés, kapukkal és visszaolvasással" }
-      - { name: "MCP-szerverek", use: "saját: klaszterolvasó, log-kereső, adatbázis" }
-      - { name: "Saját skillek", use: "négy Jira-folyamat: fejlesztés, hibajegy, QA, platformjegy" }
 contactLead: "Mellékprojektekre nyitott vagyok: weboldalakra, fejlesztői automatizálásra, AI-ügynökös munkafolyamatokra. Írj, és pár napon belül válaszolok."
 heroAlt: "Marcell Almási éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
 portraitAlt: "Marcell Almási portréja: szemüveges, szakállas férfi sötét kabátban és szürke garbóban, egy múzeum freskós csarnokában, oldalra néz."

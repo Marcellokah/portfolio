@@ -285,6 +285,34 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 16,
+    date: '2026-12-13',
+    hu: {
+      title: 'Visszajelzés alapján: hero, mozgás, sorrend',
+      points: [
+        'A hero-ban a név alatt nagyban áll a szerep, a név mintájára kettéválva; a bemutatkozó bekezdés a következő szakaszra marad.',
+        'A tervrajz-gomb mellett helyőrző gomb a képregényes változatnak („hamarosan”), még nem működik, és ezt be is mondja.',
+        'Minden link és gomb kapott hover- és fókuszállapotot; az aláhúzások, színek és kis mozdulatok lágyan váltanak, csökkentett mozgásnál azonnal.',
+        'Az AI-asszisztens beszélgetésének üzenetei görgetésre egyenként érkeznek.',
+        'A stack rétegei felülről lefelé jönnek, az AI-jal kezdve, ahogy az ábrán egymás alatt állnak; teszt őrzi a sorrendet.',
+        'A munkahelyek asztalon egymásra csúszó kártyák: a következő felcsúszik az előzőre, a letakart visszahúzódik.',
+        'A lábléc lámpájának fénye elhalványulva indul, nincs éles vágás a szakasz határán.',
+      ],
+    },
+    en: {
+      title: 'From feedback: hero, motion, order',
+      points: [
+        'In the hero the role now stands large under the name, split in two like the name; the intro paragraph is left to the next section.',
+        'Next to the blueprint button, a placeholder for the comic version (“soon”); it does nothing yet and says so.',
+        'Every link and button has a hover and focus state; underlines, colours and small movements change smoothly, instantly with reduced motion.',
+        'The AI assistant’s conversation now arrives one message at a time as you scroll.',
+        'The stack layers come top to bottom, starting with AI, in the order the plates sit in the drawing; a test guards the order.',
+        'On desktop the workplaces are stacking cards: the next slides up over the previous one, which steps back.',
+        'The footer lamp’s light now fades in, with no hard edge where the section starts.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];
