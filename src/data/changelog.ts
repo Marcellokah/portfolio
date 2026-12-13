@@ -291,7 +291,7 @@ export const ROUNDS: Round[] = [
     hu: {
       title: 'Visszajelzés alapján: hero, mozgás, sorrend',
       points: [
-        'A hero-ban a név alatt nagyban áll a szerep, a név mintájára kettéválva; a bemutatkozó bekezdés a következő szakaszra marad.',
+        'A hero-ban a név alatt nagyban áll a szerep („Full-stack fejlesztő”), a név mintájára kettéválva; a bemutatkozó bekezdés a következő szakaszra marad.',
         'A tervrajz-gomb mellett helyőrző gomb a képregényes változatnak („hamarosan”), még nem működik, és ezt be is mondja.',
         'Minden link és gomb kapott hover- és fókuszállapotot; az aláhúzások, színek és kis mozdulatok lágyan váltanak, csökkentett mozgásnál azonnal.',
         'Az AI-asszisztens beszélgetésének üzenetei görgetésre egyenként érkeznek.',
@@ -303,7 +303,7 @@ export const ROUNDS: Round[] = [
     en: {
       title: 'From feedback: hero, motion, order',
       points: [
-        'In the hero the role now stands large under the name, split in two like the name; the intro paragraph is left to the next section.',
+        'In the hero the role (“Full-stack developer”) now stands large under the name, split in two like the name; the intro paragraph is left to the next section.',
         'Next to the blueprint button, a placeholder for the comic version (“soon”); it does nothing yet and says so.',
         'Every link and button has a hover and focus state; underlines, colours and small movements change smoothly, instantly with reduced motion.',
         'The AI assistant’s conversation now arrives one message at a time as you scroll.',

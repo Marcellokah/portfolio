@@ -22,7 +22,7 @@ for (const h of HOMES) {
       await page.goto(h.path);
       const hero = page.locator('[data-stage]');
       // A szerep a név alatt áll (a bemutatkozás a következő szakaszé).
-      await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő, Budapest' : 'Full-stack developer, Budapest');
+      await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő' : 'Full-stack developer');
       await expect(hero.locator('.lead')).toHaveCount(0);
       // A képregényes változat gombja még helyőrző: nem link, nem csinál semmit, és ezt be is mondja.
       const soon = hero.locator('button.soon');

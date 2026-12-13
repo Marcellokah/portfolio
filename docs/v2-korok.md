@@ -355,7 +355,7 @@ A Technika végig 10:
 
 A tulajdonos nyolc pontos visszajelzése a 15. kör után. A nyitott 10/10-kérdések addig parkolnak.
 
-1. **Hero.** A szerep („Full-stack fejlesztő, Budapest”) nagyban a név alá került. Asztalon a név mintájára kettéválik,
+1. **Hero.** A szerep („Full-stack fejlesztő”; a „Budapest” a tulajdonos kérésére kimaradt) nagyban a név alá került. Asztalon a név mintájára kettéválik,
    a két fele az alak két oldalán, és görgetéskor a névvel együtt nyílik szét. A bemutatkozó bekezdés kikerült, az a
    következő szakasz dolga. Mellékhatás: telefonon az alak sokkal nagyobb lett, ez a Mobil 9 egyik oka volt.
 2. **Képregény-helyőrző.** A tervrajz-gomb mellett „Képregényes változat · hamarosan” gomb. Nem link, és

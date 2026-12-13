@@ -13,8 +13,8 @@ interface Props {
   contactId: string;
 }
 const { lang, workId, contactId } = Astro.props;
-// A szerep a név alatt, a név mintájára kettéválva: az első fele a „Marcell”, a második az „Almási” alatt áll.
-const [roleA, roleB] = t(lang, 'hero.role').split(', ');
+// A szerep a név alatt, a név mintájára kettéválva: az első szava a „Marcell”, a második az „Almási” alatt áll.
+const [roleA, roleB] = t(lang, 'hero.title').split(' ');
 
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
   (await Promise.all(widths.map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 52 : 70 })).src} ${w}w`))).join(', ');
@@ -45,7 +45,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       <h1 id="name" class="name">
         <span class="first">Marcell</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">Almási</span>
       </h1>
-      <p class="role"><span class="r1">{roleA},</span> <span class="r2">{roleB}</span></p>
+      <p class="role"><span class="r1">{roleA}</span> <span class="r2">{roleB}</span></p>
     </div>
 
     <div class="figure">
