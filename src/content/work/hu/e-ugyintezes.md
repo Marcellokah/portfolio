@@ -10,6 +10,12 @@ order: 4
 featured: true
 confidential: true
 links: []
+flow:
+  - { step: "Kérelem", note: "Az ügyfél elektronikusan nyújtja be az ügyfélfelületen." }
+  - { step: "Munkalap", note: "A hivatal munkalapon dolgozza fel, a platform folyamatai szerint." }
+  - { step: "Döntés", note: "A döntésből nyilvántartási bejegyzés lesz." }
+  - { step: "Kiadmány", note: "A döntésből kiadmányozott dokumentum készül." }
+  - { step: "Visszaolvasás", note: "Minden módosítás után ellenőrzöm, amit a futó rendszer ténylegesen kiszolgál, és megnézem a logokat." }
 metrics: []
 ---
 

@@ -9,45 +9,20 @@
   }
   d.dataset.theme = t;
 
-
-  // Felkapcsoláskor (világos témára) az oldal úgy gyullad be, mint egy régi fénycső: rövid felvillanás,
-  // sötét, hosszabb felvillanás, sötét, aztán égve marad. Lekapcsoláskor egyetlen rövid utóvillanás van.
-  // Másodpercenként háromnál kevesebb villanás (WCAG 2.3.1); kevesebb mozgást kérőknek villanás nélkül.
-  // A cél mindig a "target": gyors újrakattintás sem ragad be.
-  var target = d.dataset.theme === 'light' ? 'light' : 'dark';
-  var timers = [];
-  // A háttérmozgás (ventilátor, eső) szüneteltethető; a választás megmarad.
-  try {
-    if (localStorage.getItem('motion') === 'off') d.classList.add('paused');
-  } catch (e) {}
-  window.__toggleMotion = function () {
-    var off = d.classList.toggle('paused');
-    try {
-      localStorage.setItem('motion', off ? 'off' : 'on');
-    } catch (e) {}
-  };
+  // Témaváltás: a régi és az új állapot egy rövid áttűnéssel cserélődik (View Transitions), ahol a böngésző
+  // tudja és a látogató nem kért kevesebb mozgást. Csak az átlátszóság változik, a kompozitoron.
   window.__toggleTheme = function () {
-    var prev = target;
-    target = prev === 'light' ? 'dark' : 'light';
+    var next = d.dataset.theme === 'light' ? 'dark' : 'light';
     try {
-      localStorage.setItem('theme', target);
+      localStorage.setItem('theme', next);
     } catch (e) {}
-    timers.forEach(clearTimeout);
-    timers = [];
-    d.dataset.theme = target;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var next = target;
-    var at = function (ms, theme) {
-      timers.push(setTimeout(function () { d.dataset.theme = theme; }, ms));
+    var apply = function () {
+      d.dataset.theme = next;
     };
-    if (next === 'light') {
-      at(60, prev);
-      at(420, next);
-      at(540, prev);
-      at(1150, next);
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(apply);
     } else {
-      at(140, prev);
-      at(230, next);
+      apply();
     }
   };
 })();

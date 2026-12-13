@@ -1,15 +1,12 @@
 ---
 import { getEntry, render } from 'astro:content';
+import { Picture } from 'astro:assets';
 import night from '../assets/photos/budapest-night.jpg';
 import portrait from '../assets/photos/about-doorway.jpg';
-import { siteUrl, type Lang } from '../config/site';
+import { SITE, siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
-import { getImage } from 'astro:assets';
-import clipArt from '../assets/ink/clip.png';
-import Dossier from './Dossier.astro';
 import Base from '../layouts/Base.astro';
 import { pageJsonLd } from '../lib/seo';
-import Portrait from './Portrait.astro';
 import Prose from './Prose.astro';
 
 interface Props {
@@ -20,8 +17,7 @@ const entry = (await getEntry('about', lang))!;
 const d = entry.data;
 const { Content } = await render(entry);
 const path = routePath(lang, 'about');
-const clip = (await getImage({ src: clipArt, width: 48, format: 'webp', quality: 70 })).src;
-const mail = 'almasimarcell@gmail.com';
+const mail = SITE.email;
 const fields = [
   [t(lang, 'about.name'), lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'],
   [t(lang, 'about.place'), 'Budapest'],
@@ -37,153 +33,173 @@ const fields = [
   alternatePaths={{ hu: routePath('hu', 'about'), en: routePath('en', 'about') }}
   ogImagePath={`/og/${lang}/about.png`}
   jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${path}`, name: d.title, lang, kind: 'AboutPage', description: d.description })}
+  current="about"
 >
-  <div class="wrap about">
-    <Dossier tab={t(lang, 'about.file')} stamp={t(lang, 'about.stamp')}>
-      <div class="cols">
-        <div class="text">
-          <h1>{d.title}</h1>
-          <dl class="fields">
-            {
-              fields.map(([k, v]) => (
-                <div>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))
-            }
-            <div>
-              <dt>{t(lang, 'about.contact')}</dt>
-              <dd><a href={`mailto:${mail}`}>{mail}</a></dd>
-            </div>
-          </dl>
-          <p class="lead">{d.lead}</p>
-          <div class="minutes"><Prose><Content /></Prose></div>
-        </div>
-        <div class="photos">
-          <div class="print">
-            <span class="clip" style={`background-image: url(${clip})`} aria-hidden="true" />
-            <Portrait src={portrait} alt={d.portraitAlt} eager sizes="(min-width: 64rem) 18rem, 45vw" />
+  <div class="about">
+    <section class="wrap intro page-top" aria-labelledby="about-h">
+      <div class="text">
+        <h1 id="about-h">{d.title}</h1>
+        <p class="lead">{d.lead}</p>
+        <dl class="facts">
+          {
+            fields.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt>{t(lang, 'about.contact')}</dt>
+            <dd><a href={`mailto:${mail}`}>{mail}</a></dd>
           </div>
-          <div class="print">
-            <span class="clip" style={`background-image: url(${clip})`} aria-hidden="true" />
-            <Portrait src={night} alt={d.nightAlt} sizes="(min-width: 64rem) 18rem, 45vw" />
-          </div>
-        </div>
+        </dl>
       </div>
-    </Dossier>
+      <figure class="portrait">
+        <span class="beam" aria-hidden="true"></span>
+        <Picture src={portrait} alt={d.portraitAlt} formats={['avif', 'webp']} widths={[320, 480, 640]} sizes="(min-width: 64rem) 30rem, 88vw" quality={45} loading="eager" fetchpriority="high" />
+      </figure>
+    </section>
+
+    <div class="wrap story">
+      <Prose><Content /></Prose>
+    </div>
+
+    <figure class="night">
+      <div class="frame">
+        <Picture src={night} alt={d.nightAlt} formats={['avif', 'webp']} widths={[640, 1000, 1440]} sizes="(min-width: 80rem) 76rem, 92vw" quality={55} loading="lazy" />
+      </div>
+    </figure>
   </div>
 </Base>
 
 <style>
-  .about {
-    padding-block: var(--space-6) var(--space-8);
+  .intro {
+    display: grid;
+    gap: var(--space-7);
+    align-items: center;
   }
   h1 {
-    margin: var(--space-5) 0 0;
     font-size: var(--step-4);
-    line-height: 1;
+    font-weight: 800;
+    font-stretch: 120%;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
   }
-  .fields {
-    margin: var(--space-5) 0 0;
-    padding: var(--space-3) 0;
-    border-block: 2px solid var(--k);
-    font-family: var(--font-type);
-    line-height: 1.6;
+  .lead {
+    max-width: 30ch;
+    margin-top: var(--space-5);
+    font-size: var(--step-2);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
-  .fields > div {
+  .facts {
+    margin-top: var(--space-7);
+    max-width: 34rem;
+    border-top: 1px solid var(--line);
+  }
+  .facts div {
     display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    column-gap: var(--space-4);
-    padding-block: 0.3rem;
-    border-bottom: 1px dashed var(--line);
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    min-height: 3rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
   }
-  .fields > div:last-child {
-    border-bottom: 0;
+  dt {
+    color: var(--muted);
   }
-  .fields dt {
-    font-weight: 700;
+  dd {
+    font-weight: 550;
   }
-  .fields dt::after {
-    content: ':';
-  }
-  .fields dd {
-    margin: 0;
-    min-width: 0;
-  }
-  .fields a {
+  dd a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-    margin-block: calc((1.6em - var(--target)) / 2);
+    overflow-wrap: anywhere;
   }
-  .lead {
-    max-width: var(--measure);
-    margin: var(--space-5) 0 0;
-    font-size: var(--step-1);
-  }
-  /* A fejezetek a lap számozott pontjai, mint az aktákon. */
-  .minutes {
-    counter-reset: sec;
-  }
-  .minutes :global(h2) {
-    counter-increment: sec;
-    padding-top: var(--space-4);
-    border-top: 2px solid var(--k);
-  }
-  .minutes :global(h2::before) {
-    content: counter(sec) '. ';
-    font-family: var(--font-type);
-  }
-  /* A fotók bizonyítékként, gemkapoccsal a laphoz tűzve, fekete-fehérben. */
-  .photos {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-5);
-    margin-top: var(--space-6);
-  }
-  .print {
+  .portrait {
     position: relative;
-    padding: 0.55rem;
-    background: var(--paper-slip);
-    border: 2px solid var(--k);
-    rotate: 1.2deg;
-    box-shadow: 0.35rem 0.4rem 0 rgba(11, 11, 11, 0.22);
+    max-width: 30rem;
+    justify-self: center;
   }
-  .print + .print {
-    rotate: -1.2deg;
+  .portrait :global(img) {
+    width: 100%;
+    border-radius: var(--r-l);
+    filter: grayscale(1);
   }
-  .print :global(.arch) {
-    border-radius: 0;
-  }
-  .print :global(img) {
-    filter: grayscale(1) contrast(1.06);
-  }
-  .clip {
+  /* A lámpa fénye itt is felülről esik: halvány meleg fény a kép tetején. */
+  .beam {
     position: absolute;
+    inset: 0;
     z-index: 1;
-    top: -1.5rem;
-    left: 14%;
-    width: 1.5rem;
-    aspect-ratio: 90 / 353;
-    background: center / contain no-repeat;
-    rotate: -4deg;
+    border-radius: var(--r-l);
+    background: radial-gradient(ellipse 60% 45% at 50% 0%, rgb(var(--glow-rgb) / 0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .story {
+    margin-top: var(--section);
+  }
+  .night {
+    margin-top: var(--section);
+    padding-inline: var(--gutter);
+  }
+  .frame {
+    max-width: var(--wrap);
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--r-l);
+    view-timeline: --night block;
+  }
+  .frame :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: 50% 60%;
   }
   @media (min-width: 64rem) {
-    .cols {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 17rem;
-      gap: var(--space-7);
-    }
-    .photos {
-      grid-template-columns: 1fr;
-      align-content: start;
-      margin-top: var(--space-8);
+    .intro {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 6vw, 6rem);
     }
   }
-  @media (max-width: 30rem) {
-    .fields > div {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 47.99rem) {
+    .frame :global(img) {
+      aspect-ratio: 4 / 5;
+    }
+  }
+  /* Maszkos feltárás: a keret a görgetéssel kitágul, a kép benne lassabban mozog (mélység). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .frame {
+        animation: widen linear both;
+        animation-timeline: --night;
+        animation-range: entry 0% cover 50%;
+      }
+      .frame :global(img) {
+        animation: settle linear both;
+        animation-timeline: --night;
+        animation-range: entry 0% exit 100%;
+      }
+    }
+  }
+  @keyframes widen {
+    from {
+      transform: scale(0.82);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.25) translateY(-4%);
+    }
+    to {
+      transform: scale(1.05) translateY(4%);
     }
   }
 </style>

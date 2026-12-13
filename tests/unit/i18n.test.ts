@@ -10,6 +10,8 @@ describe('routePath', () => {
     ['en', 'home', undefined, '/en'],
     ['en', 'about', undefined, '/en/about'],
     ['en', 'work', 'abc', '/en/work/abc'],
+    ['hu', 'changelog', undefined, '/valtozasok'],
+    ['en', 'changelog', undefined, '/en/changelog'],
   ] as const)('%s %s %s → %s', (lang, route, slug, expected) => {
     expect(routePath(lang, route, slug)).toBe(expected);
   });
@@ -31,6 +33,8 @@ describe('counterpart', () => {
     ['https://x/en/index.html', '/'],
     ['https://x/munkak/abc.html', '/en/work/abc'],
     ['https://x/en/about.html', '/rolam'],
+    ['https://x/valtozasok', '/en/changelog'],
+    ['https://x/en/changelog', '/valtozasok'],
   ])('%s → %s', (url, expected) => {
     expect(counterpart(new URL(url))).toBe(expected);
   });

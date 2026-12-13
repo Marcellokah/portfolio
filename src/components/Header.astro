@@ -1,209 +1,231 @@
 ---
-import headerSpySrc from '../scripts/header-spy.js?raw';
-import { minify } from '../lib/minify';
 import type { Lang } from '../config/site';
-import { counterpart, routePath, t } from '../i18n/utils';
+import { counterpart } from '../i18n/utils';
+import { routePath, t } from '../i18n/utils';
+import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
-  overlay?: boolean;
+  current?: 'about' | 'home' | 'work' | 'changelog';
 }
-const { lang, overlay = false } = Astro.props;
+const { lang, current } = Astro.props;
+const other: Lang = lang === 'hu' ? 'en' : 'hu';
 const home = routePath(lang, 'home');
-// Mindhárom menüpont a főoldal egy szakaszára visz; a teljes Rólam-oldal a szakasz gombjáról érhető el.
-const base = lang === 'hu' ? '/' : '/en';
-const other = lang === 'hu' ? 'en' : 'hu';
-const plate = lang === 'hu' ? 'Almási M. · fejlesztő' : 'M. Almási · developer';
-const drawers = [
-  { href: `${base}#${lang === 'hu' ? 'munkak' : 'work'}`, label: t(lang, 'nav.work') },
-  { href: `${base}#${lang === 'hu' ? 'rolam' : 'about'}`, label: t(lang, 'nav.about') },
-  { href: `${base}#${lang === 'hu' ? 'kapcsolat' : 'contact'}`, label: t(lang, 'nav.contact') },
+const workId = lang === 'hu' ? 'munkak' : 'work';
+const contactId = lang === 'hu' ? 'kapcsolat' : 'contact';
+const links = [
+  { href: home === '/' ? `/#${workId}` : `${home}#${workId}`, label: t(lang, 'nav.work'), cur: false },
+  { href: routePath(lang, 'about'), label: t(lang, 'nav.about'), cur: current === 'about' },
+  { href: `#${contactId}`, label: t(lang, 'nav.contact'), cur: false },
 ];
+const switchHref = counterpart(Astro.url);
 ---
 
-<header class:list={['site-header', { overlay }]}>
+<header class="site-header">
   <div class="bar">
-    {/* A főoldalon a név a hero-ban áll, ott nem ismételjük. */}
-    <nav class:list={[{ solo: overlay }]} aria-label={t(lang, 'nav.label')}>
-      <div class="glass">
-        {/* A névtábla az aloldalakon a főoldalra visz; a főoldalon a név a hero-ban áll, ott csak felirat. */}
+    <a class="brand" href={home}>
+      <span class="mark" aria-hidden="true">MA</span>
+      <span class="full">Marcell Almási</span>
+    </a>
+    <nav aria-label={t(lang, 'nav.label')}>
+      <ul role="list">
         {
-          overlay ? (
-            <span class="painted" aria-hidden="true">{plate}</span>
-          ) : (
-            <a class="painted" href={home}>{plate}</a>
-          )
+          links.map((l) => (
+            <li>
+              <a href={l.href} aria-current={l.cur ? 'page' : undefined} data-nav>
+                {l.label}
+              </a>
+            </li>
+          ))
         }
-        <ul>
-          {
-            drawers.map((d) => (
-              <li>
-                <a class="drawer" href={d.href} data-drawer>
-                  {d.label}
-                </a>
-              </li>
-            ))
-          }
-          <li class="lang">
-            <a class="drawer" href={counterpart(Astro.url)} hreflang={other} lang={other} data-lang-switch>
-              {t(lang, 'lang.switch')}
-            </a>
-          </li>
-        </ul>
-      </div>
+      </ul>
     </nav>
+    <div class="tools">
+      <a class="lang" href={switchHref} hreflang={other} lang={other} data-lang-switch>{t(lang, 'lang.switch')}</a>
+      <button type="button" class="theme" data-theme-toggle aria-pressed="false" hidden>
+        <Icon name="lamp" />
+        <span class="visually-hidden">{t(lang, 'theme.light')}</span>
+      </button>
+    </div>
   </div>
 </header>
 
-
-<script is:inline set:html={minify(headerSpySrc)} />
-
 <style>
   .site-header {
-    position: relative;
-    z-index: 10;
-    color: var(--text);
-  }
-  .site-header.overlay {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
-    color: var(--on-hero);
+    z-index: 20;
+    padding: 0.75rem var(--gutter) 0;
+    pointer-events: none;
   }
   .bar {
+    position: relative;
+    pointer-events: auto;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-5);
-    padding: var(--space-4) clamp(var(--space-4), 3vw, var(--space-7));
+    gap: var(--space-4);
+    max-width: var(--wrap);
+    margin-inline: auto;
+    padding: 0.25rem 0.375rem 0.25rem 1rem;
+    flex-wrap: wrap;
+  }
+  /* Az üveghatás egy álelemen ül: így a sáv nem lesz a telefonos, rögzített menü tartalmazó blokkja. */
+  .bar::before,
+  nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--line);
+    border-radius: inherit;
+    background: rgb(var(--bg-rgb) / 0.72);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+  }
+  .bar {
+    border-radius: 999px;
+  }
+  nav::before {
+    display: none;
+  }
+  a {
+    text-decoration: none;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--target);
+    min-width: var(--target);
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--btn);
+    color: var(--on-btn);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0;
   }
   nav {
     margin-left: auto;
   }
-  /* Az iroda ajtajának matt üvege, rá festett írógépbetűkkel: fölül a névtábla, alatta a menüpontok.
-     Rámutatásra egy alak árnyéka suhan át az üveg mögött. Az aktuális szakasz pontja alá van húzva. */
-  .glass {
-    position: relative;
-    padding: 0.85rem 1.4rem 0.6rem;
-    color: var(--text);
-    font-family: var(--font-type);
-    background:
-      repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 5px),
-      color-mix(in srgb, var(--bg) 62%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(0.6);
-    backdrop-filter: blur(10px) saturate(0.6);
-    box-shadow:
-      inset 0 0 0 3px color-mix(in srgb, var(--bg) 80%, var(--text)),
-      inset 0 0 0 5px var(--text),
-      0 0 0 2px var(--bg);
-    overflow: hidden;
-  }
-  .painted {
-    display: block;
-    text-align: center;
-    font-weight: 700;
-    font-size: 0.875rem;
-    letter-spacing: 0.04em;
-    padding-bottom: 0.35rem;
-    border-bottom: 1.5px solid currentColor;
-    text-shadow: 1px 1px 0 var(--bg);
-    color: inherit;
-    text-decoration: none;
-  }
-  a.painted {
-    min-height: var(--target);
-    display: grid;
-    place-items: center;
-    padding-bottom: 0.2rem;
-  }
-  a.painted:hover {
-    text-decoration: underline;
-  }
-  ul {
+  nav ul {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    align-items: center;
-    gap: 0.1rem 0.3rem;
+    gap: 0.25rem;
+    padding: 0;
     list-style: none;
-    margin: 0;
-    padding: 0.2rem 0 0;
   }
-  .drawer {
+  nav a,
+  .lang {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-    padding: 0 0.55rem;
-    color: var(--text);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-decoration: none;
+    min-width: var(--target);
+    justify-content: center;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--muted);
     white-space: nowrap;
-    text-shadow: 1px 1px 0 var(--bg), -1px 0 0 var(--bg);
+    hyphens: none;
+    transition: color 0.2s var(--ease);
   }
-  .drawer:hover,
-  .drawer[aria-current] {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
+  nav a:hover,
+  .lang:hover,
+  nav a[aria-current] {
+    color: var(--text);
   }
-  .drawer:focus-visible {
-    outline: 3px solid var(--text);
-    outline-offset: -3px;
+  nav a[aria-current] {
+    background: var(--surface-2);
   }
-  .lang .drawer {
-    font-weight: 400;
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
   }
-  .glass::after {
-    content: '';
-    position: absolute;
-    top: -20%;
-    bottom: -20%;
-    left: -40%;
-    width: 30%;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
-    filter: blur(6px);
-    pointer-events: none;
-    opacity: 0;
+  .theme {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
   }
-  :global(html.motion) .glass:hover::after {
-    animation: passer 1.8s ease-in-out;
+  .theme[hidden] {
+    display: none;
   }
-  @keyframes passer {
-    0% {
-      left: -40%;
-      opacity: 0;
-    }
-    15%,
-    85% {
-      opacity: 1;
-    }
-    100% {
-      left: 110%;
-      opacity: 0;
-    }
+  .theme svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
-  @media (forced-colors: active) {
-    .glass {
-      border: 2px solid CanvasText;
-    }
+  .theme[aria-pressed='true'] {
+    background: var(--surface-2);
   }
-  @media (min-width: 48rem) {
-    .bar {
-      align-items: flex-start;
-    }
-  }
+
+  /* Telefonon a menü alul, hüvelykujjnyi távolságra úszik; felül csak a név, a nyelv és a téma marad. */
   @media (max-width: 47.99rem) {
+    .full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .bar {
+      padding-left: 0.5rem;
+    }
     nav {
-      order: 3;
-      flex-basis: 100%;
+      position: fixed;
+      left: 50%;
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+      translate: -50% 0;
+      margin: 0;
+      padding: 0.25rem;
+      border-radius: 1.5rem;
+      white-space: nowrap;
+      width: max-content;
+      max-width: calc(100vw - 1.5rem);
     }
-    .glass {
-      padding: 0.55rem 0.4rem 0.3rem;
+    nav::before {
+      display: block;
     }
-    .drawer {
-      font-size: 0.9375rem;
-      padding: 0 0.4rem;
+    nav a {
+      padding: 0 0.85rem;
+    }
+    .tools {
+      margin-left: auto;
+    }
+  }
+  /* Alacsony nézetben (pl. 400%-os nagyítás) a rögzített sávok sok tartalmat takarnának: a fejléc
+     a lap tetején marad és elgördül, a menü a sávba tördelődik. */
+  @media (max-height: 30rem) {
+    .site-header {
+      position: absolute;
+    }
+    .bar {
+      flex-wrap: wrap;
+      border-radius: var(--r-m);
+    }
+    nav {
+      position: static;
+      translate: none;
+    }
+    nav::before {
+      display: none;
     }
   }
 </style>

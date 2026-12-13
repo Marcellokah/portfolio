@@ -1,11 +1,11 @@
 import type { Lang } from '../config/site';
 import { ui, type UiKey } from './ui';
 
-export type Route = 'home' | 'about' | 'work';
+export type Route = 'home' | 'about' | 'work' | 'changelog';
 
 const SEGMENT: Record<Lang, Record<Exclude<Route, 'home'>, string>> = {
-  hu: { about: 'rolam', work: 'munkak' },
-  en: { about: 'about', work: 'work' },
+  hu: { about: 'rolam', work: 'munkak', changelog: 'valtozasok' },
+  en: { about: 'about', work: 'work', changelog: 'changelog' },
 };
 
 function cleanPath(pathname: string): string {
@@ -35,6 +35,7 @@ export function counterpart(url: URL): string {
   if (rest === '') return routePath(to, 'home');
   const [first, ...tail] = rest.slice(1).split('/');
   if (first === SEGMENT[from].about) return routePath(to, 'about');
+  if (first === SEGMENT[from].changelog) return routePath(to, 'changelog');
   if (first === SEGMENT[from].work) return routePath(to, 'work', tail.join('/'));
   return `${to === 'en' ? '/en' : ''}/${[first, ...tail].join('/')}`;
 }

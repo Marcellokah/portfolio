@@ -6,7 +6,7 @@ const expectedCounterpart = (path: string): string => {
   const isEn = /^\/en(\/|$)/.test(u.pathname);
   const rest = (isEn ? u.pathname.replace(/^\/en/, '') : u.pathname).replace(/\/+$/, '');
   if (rest === '') return isEn ? '/' : '/en';
-  const map: Record<string, string> = isEn ? { about: 'rolam', work: 'munkak' } : { rolam: 'about', munkak: 'work' };
+  const map: Record<string, string> = isEn ? { about: 'rolam', work: 'munkak', changelog: 'valtozasok' } : { rolam: 'about', munkak: 'work', valtozasok: 'changelog' };
   const [first, ...tail] = rest.slice(1).split('/');
   const seg = map[first] ?? first;
   return `${isEn ? '' : '/en'}/${[seg, ...tail].join('/')}`;

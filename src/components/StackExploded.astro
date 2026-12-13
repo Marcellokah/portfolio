@@ -1,0 +1,336 @@
+---
+import type { Lang } from '../config/site';
+import { t } from '../i18n/utils';
+
+interface Group {
+  area: string;
+  items: { name: string; use: string }[];
+}
+interface Props {
+  lang: Lang;
+  id: string;
+  groups: Group[];
+}
+const { lang, id, groups } = Astro.props;
+
+// A rétegek alulról felfelé: adat és infra, szerver, felület, és legfölül az AI, ami mindegyiken átnyúlik.
+// A tartalom sorrendje (felület, szerver, adat, AI) adja a görgetési sorrendet; a lemez helye ettől független.
+const STACK_POS = [2, 1, 0, 3];
+// Görgetési idővonal a jelenet teljes áthaladására (cover 0–100%). A rögzített szakasz kb. 22–78%.
+const SLOTS: [number, number][] = [
+  [10, 42],
+  [40, 54],
+  [52, 66],
+  [64, 100],
+];
+const plates = groups
+  .map((g, k) => ({ g, k, pos: STACK_POS[k] ?? k }))
+  .sort((a, b) => a.pos - b.pos);
+---
+
+<section class="stack" id={id} aria-labelledby="stack-h">
+  <div class="wrap head">
+    <h2 id="stack-h" class="title">{t(lang, 'home.stack')}</h2>
+    <p class="intro">{t(lang, 'home.stackLead')}</p>
+  </div>
+  <div class="scene">
+    <div class="pin wrap">
+      <div class="plates" aria-hidden="true">
+        <div class="iso">
+          {
+            plates.map(({ g, k, pos }) => (
+              <div class="plate" style={`--i:${pos};--a:${SLOTS[k][0]}%;--b:${SLOTS[k][1]}%`}>
+                <span class="face">
+                  <span class="tags">
+                    {g.items.map((it) => (
+                      <span>{it.name}</span>
+                    ))}
+                  </span>
+                </span>
+                <span class="lit" />
+                <span class="callout">
+                  <span class="area">{g.area}</span>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <ol class="layers" role="list">
+        {
+          groups.map((g, k) => (
+            <li class:list={['layer', { last: k === groups.length - 1 }]} style={`--a:${SLOTS[k][0]}%;--b:${SLOTS[k][1]}%`}>
+              <h3>{g.area}</h3>
+              <ul role="list">
+                {g.items.map((it) => (
+                  <li>
+                    <span class="tool">{it.name}</span>
+                    <span class="use">{it.use}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    overflow-x: clip;
+    padding-top: var(--section);
+    scroll-margin-top: 4rem;
+  }
+  .intro {
+    max-width: 46ch;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .pin {
+    display: grid;
+    gap: var(--space-7);
+    padding-top: var(--space-7);
+  }
+
+  /* A robbantott ábra: négy lemez izometrikus nézetben, egymás fölött. */
+  .plates {
+    --p: clamp(11rem, 52vw, 20rem);
+    --gap: clamp(2.4rem, 8vw, 4.25rem);
+    display: grid;
+    place-items: center;
+    height: calc(var(--p) * 0.78 + var(--gap) * 2.7 + 2rem);
+    perspective: 1600px;
+    overflow: clip;
+  }
+  .iso {
+    position: relative;
+    width: var(--p);
+    height: var(--p);
+    transform: translate(-14%, calc(var(--gap) * 1.2)) rotateX(60deg) rotateZ(-30deg);
+    transform-style: preserve-3d;
+  }
+  .plate {
+    position: absolute;
+    inset: 0;
+    transform: translateZ(calc(var(--i) * var(--gap)));
+    transform-style: preserve-3d;
+  }
+  .face,
+  .lit {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-m);
+  }
+  .face {
+    display: flex;
+    align-items: flex-end;
+    padding: 8%;
+    border: 1px solid var(--line-strong);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 12.5% 12.5%,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 12.5% 12.5%,
+      linear-gradient(135deg, var(--surface-2), var(--surface) 70%);
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.35);
+    overflow: hidden;
+  }
+  /* A réteg neve a lemez jobb szélén, a nézőnek szembefordítva (a lemez forgatásának inverze). */
+  .callout {
+    position: absolute;
+    left: 104%;
+    top: 66%;
+    transform-origin: 0 0;
+    transform: rotateZ(30deg) rotateX(-60deg);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+  .callout::before {
+    content: '';
+    width: clamp(1rem, 3vw, 2.25rem);
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .area {
+    font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1.0625rem);
+    font-weight: 700;
+    font-stretch: 110%;
+    letter-spacing: -0.01em;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--p) * 0.02);
+  }
+  .tags span {
+    padding: 0.2em 0.6em;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: calc(var(--p) * 0.05);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .lit {
+    border: 1px solid rgb(var(--glow-rgb) / 0.9);
+    box-shadow:
+      0 0 2.5rem rgb(var(--glow-rgb) / calc(0.35 * var(--light-strength))),
+      inset 0 0 3rem rgb(var(--glow-rgb) / calc(0.18 * var(--light-strength)));
+    opacity: 0;
+  }
+
+  /* A rétegek listája: mire használtam az egyes eszközöket. */
+  .layers {
+    display: grid;
+    gap: var(--space-7) var(--space-6);
+    padding: 0;
+    list-style: none;
+  }
+  .layer h3 {
+    font-size: var(--step-2);
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+  }
+  .layer ul {
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .layer ul li {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    gap: 0.25rem var(--space-4);
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--step--1);
+    line-height: 1.45;
+  }
+  .tool {
+    font-weight: 650;
+  }
+  .use {
+    color: var(--muted);
+  }
+  @media (min-width: 48rem) {
+    .layers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .pin {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: center;
+    }
+    .plates {
+      --p: clamp(15rem, 22vw, 21rem);
+      --gap: clamp(3rem, 5.4vw, 4.75rem);
+    }
+    .layers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .scene {
+        height: 380svh;
+        view-timeline: --scene block;
+        view-timeline-inset: 0;
+      }
+      .pin {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        align-content: center;
+        gap: var(--space-5);
+        padding-top: 4.5rem;
+        padding-bottom: 5.5rem;
+      }
+      .plates {
+        --p: clamp(10rem, min(52vw, 30svh), 20rem);
+        --gap: clamp(1.8rem, min(8vw, 5.5svh), 4.25rem);
+      }
+      .layers {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .layer {
+        grid-area: 1 / 1;
+        animation: slot linear both;
+        animation-timeline: --scene;
+        animation-range: cover var(--a) cover var(--b);
+      }
+      .layer.last {
+        animation-name: slot-last;
+      }
+      .plate {
+        animation: explode linear both;
+        animation-timeline: --scene;
+        animation-range: cover 12% cover 30%;
+      }
+      .lit {
+        animation: glow linear both;
+        animation-timeline: --scene;
+        animation-range: cover var(--a) cover var(--b);
+      }
+      @media (min-width: 64rem) {
+        .pin {
+          padding-bottom: 2rem;
+        }
+        .plates {
+          --p: clamp(15rem, min(22vw, 40svh), 21rem);
+          --gap: clamp(3rem, min(5.4vw, 8svh), 4.75rem);
+        }
+      }
+    }
+  }
+  @keyframes explode {
+    from {
+      transform: translateZ(calc(var(--i) * 0.6rem));
+    }
+    to {
+      transform: translateZ(calc(var(--i) * var(--gap)));
+    }
+  }
+  @keyframes slot {
+    0% {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    12%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+    }
+  }
+  @keyframes slot-last {
+    0% {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    20%,
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+  }
+</style>

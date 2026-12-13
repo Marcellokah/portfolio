@@ -1,0 +1,237 @@
+---
+import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
+import type { Lang } from '../config/site';
+import { routePath, t } from '../i18n/utils';
+import { keepShortHyphens } from '../lib/text';
+import { slugOf, type WorkEntry } from '../lib/work';
+import Device from './Device.astro';
+import Flow from './Flow.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  entries: WorkEntry[];
+}
+const { lang, id, entries } = Astro.props;
+const featured = entries.filter((e) => e.data.featured);
+const archive = entries.filter((e) => !e.data.featured);
+// Ahol van valódi mobil képernyőkép is, ott a laptop elé egy telefon kerül.
+const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> }> = {
+  'spartancode-hu': {
+    src: phoneShot,
+    alt: {
+      hu: 'A spartancode.hu főoldala világos témában, mobilnézetben.',
+      en: 'The spartancode.hu home page in the light theme, on mobile.',
+    },
+  },
+};
+---
+
+<section class="work" id={id} aria-labelledby="work-h">
+  <div class="wrap">
+    <h2 id="work-h" class="title">{t(lang, 'home.work')}</h2>
+    <p class="intro">{t(lang, 'home.workLead')}</p>
+
+    <ol class="chapters" role="list" data-work-list>
+      {
+        featured.map((e, i) => {
+          const d = e.data;
+          const slug = slugOf(e);
+          const href = routePath(lang, 'work', slug);
+          const phone = PHONES[slug];
+          return (
+            <li class:list={['chapter', { flip: i % 2 === 1 }]} data-order={d.order} data-row>
+              <div class="text">
+                <p class="meta">
+                  <span class="mono">{d.period}</span>
+                  <span class:list={['status', d.status]}>{t(lang, `status.${d.status}`)}</span>
+                </p>
+                <h3>
+                  <a href={href}>{keepShortHyphens(d.title)}</a>
+                </h3>
+                <p class="summary">{keepShortHyphens(d.summary)}</p>
+                <ul class="chips" aria-label={t(lang, 'spec.stack')}>
+                  {d.stack.map((s) => (
+                    <li>{s}</li>
+                  ))}
+                </ul>
+                <span class="btn open" aria-hidden="true">
+                  {t(lang, 'work.open')}
+                  <Icon name="arrow" />
+                </span>
+              </div>
+              <div class="visual" data-evidence={d.cover && !d.confidential ? 'shot' : 'flow'}>
+                {d.cover && !d.confidential ? (
+                  <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone?.src} phoneAlt={phone?.alt[lang]} />
+                ) : d.flow ? (
+                  <Flow steps={d.flow} caption={t(lang, 'work.flow')} />
+                ) : null}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+
+    {
+      archive.length > 0 && (
+        <div class="archive">
+          <h3 class="kicker">{t(lang, 'home.archive')}</h3>
+          <ul role="list">
+            {archive.map((e) => (
+              <li data-order={e.data.order}>
+                <a href={routePath(lang, 'work', slugOf(e))}>
+                  <span class="a-title">{e.data.title}</span>
+                  <span class="mono muted">{e.data.period}</span>
+                  <Icon name="arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-top: var(--section);
+    scroll-margin-top: 4rem;
+  }
+  .intro {
+    max-width: 52ch;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .chapters {
+    display: grid;
+    gap: clamp(5rem, 3rem + 8vw, 10rem);
+    margin-top: clamp(3rem, 2rem + 5vw, 6rem);
+    padding: 0;
+    list-style: none;
+  }
+  .chapter {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.875rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+  .status::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .status.live::before {
+    background: var(--spark);
+    box-shadow: 0 0 0.6em var(--spark);
+  }
+  .status.in-progress::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--text);
+  }
+  h3 {
+    margin-top: var(--space-4);
+    font-size: var(--step-3);
+    font-weight: 750;
+    font-stretch: 108%;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  h3 a {
+    display: inline-block;
+    min-height: var(--target);
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  /* Az egész fejezet kattintható a cím linkjén át. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .summary {
+    margin-top: var(--space-4);
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: var(--step-0);
+  }
+  .chips {
+    margin-top: var(--space-5);
+  }
+  .open {
+    margin-top: var(--space-6);
+  }
+  .chapter:hover .open {
+    background: var(--btn);
+    color: var(--on-btn);
+    border-color: var(--btn);
+  }
+  .visual {
+    min-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .chapter {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+    .chapter.flip .text {
+      order: 2;
+    }
+  }
+
+  .archive {
+    margin-top: clamp(5rem, 3rem + 6vw, 8rem);
+    max-width: 48rem;
+  }
+  .archive ul {
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .archive a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 3.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .a-title {
+    font-weight: 600;
+    margin-right: auto;
+  }
+  .archive svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    transition: transform 0.25s var(--ease);
+  }
+  .archive a:hover svg {
+    transform: translateX(0.25rem);
+  }
+</style>

@@ -1,11 +1,14 @@
 ---
 import { render } from 'astro:content';
-import { getImage, Picture } from 'astro:assets';
-import clipArt from '../assets/ink/clip.png';
+import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
+import Device from '../components/Device.astro';
+import Flow from '../components/Flow.astro';
+import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
 import { siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
 import { pageJsonLd } from '../lib/seo';
+import { keepShortHyphens } from '../lib/text';
 import { getWork, slugOf, type WorkEntry } from '../lib/work';
 import Base from './Base.astro';
 
@@ -24,9 +27,7 @@ const path = routePath(lang, 'work', slug);
 const firstMeasured = d.metrics.map((m) => m.measuredAt).sort((a, b) => +a - +b)[0];
 const { Content } = await render(entry);
 const back = lang === 'hu' ? '/#munkak' : '/en#work';
-const clip = (await getImage({ src: clipArt, width: 48, format: 'webp', quality: 70 })).src;
-const fileNo = String(i + 1).padStart(2, '0');
-const fields = [
+const fields: [string, string][] = [
   [t(lang, 'spec.role'), d.role],
   [t(lang, 'spec.period'), d.period],
   [t(lang, 'spec.team'), d.team],
@@ -34,6 +35,8 @@ const fields = [
   [t(lang, 'spec.status'), t(lang, `status.${d.status}`)],
 ];
 const day = (x: Date) => x.toISOString().slice(0, 10);
+const phone = slug === 'spartancode-hu' ? phoneShot : undefined;
+const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában, mobilnézetben.' : 'The spartancode.hu home page in the light theme, on mobile.';
 ---
 
 <Base
@@ -52,124 +55,120 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
     description: d.summary,
     datePublished: firstMeasured?.toISOString().slice(0, 10),
   })}
+  current="work"
 >
-  <article class="wrap case" data-confidential={String(d.confidential)} data-dossier>
-    <p class="crumb"><a href={back} data-back>← {t(lang, 'work.back')}</a></p>
-    <div class="file" data-open-file>
-      <div class="inside">
-        <div class="stick">
-          <div class="meta">
-            <p class="file-no"><span>{t(lang, 'work.file')} {fileNo}</span><span class="more"> · {d.period}</span></p>
-            <span class="stamp" aria-hidden="true">{t(lang, `status.${d.status}`)}</span>
-          </div>
-            {
-              d.cover && !d.confidential && (
-                <figure class="photo">
-                  <span class="clip" style={`background-image: url(${clip})`} aria-hidden="true" />
-                  <Picture src={d.cover} alt={d.coverAlt ?? ''} formats={['avif', 'webp']} widths={[480, 960, 1440]} sizes="(min-width: 64rem) 30rem, 92vw" />
-                </figure>
-              )
-            }
-            {
-              d.metrics.length > 0 && (
-                <section aria-labelledby="metrics-h" class="block">
-                  <h2 id="metrics-h" class="kicker">{t(lang, 'work.metrics')}</h2>
-                  <ol class="exhibits">
-                    {d.metrics.map((m) => (
-                      <li data-metric>
-                        <span class="value">{m.value}</span>
-                        <span class="label">{m.label}</span>
-                        <span class="src" data-metric-source>
-                          {t(lang, 'metric.source')}: {m.source} · <time datetime={day(m.measuredAt)}>{day(m.measuredAt)}</time>
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )
-            }
-        </div>
-      </div>
-      <div class="page">
-            <h1>{d.title}</h1>
-            <p class="summary">{d.summary}</p>
-            <dl class="fields" data-spec-header>
-              {
-                d.confidential && (
-                  <div>
-                    <dt>{t(lang, 'work.client')}</dt>
-                    <dd>
-                      <span class="bar" aria-hidden="true" />
-                      <span class="visually-hidden">{t(lang, 'work.redacted')}</span>
-                    </dd>
-                  </div>
-                )
-              }
-              {
-                fields.map(([k, v]) => (
-                  <div>
-                    <dt>{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-            {
-              d.confidential && (
-                <p class="note" data-confidential-note>
-                  <b>{t(lang, 'work.note')}</b> {t(lang, 'work.confidential')}
-                </p>
-              )
-            }
-            {
-              d.flow && (
-                <figure class="block flow" data-flow>
-                  <figcaption class="kicker">{t(lang, 'work.flow')}</figcaption>
-                  <ol>
-                    {d.flow.map((f) => (
-                      <li>
-                        <span class="step">{f.step}</span>
-                        <span class="desc">{f.note}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </figure>
-              )
-            }
-            <div class="block minutes">
-              <Prose><Content /></Prose>
+  <article class="case" data-confidential={String(d.confidential)}>
+    <header class="wrap head page-top">
+      <a class="back" href={back} data-back><Icon name="back" />{t(lang, 'work.back')}</a>
+      <p class="meta">
+        <span class:list={['status', d.status]}>{t(lang, `status.${d.status}`)}</span>
+        <span class="mono">{d.period}</span>
+      </p>
+      <h1>{keepShortHyphens(d.title)}</h1>
+      <p class="summary">{keepShortHyphens(d.summary)}</p>
+      <dl class="spec" data-spec-header>
+        {
+          d.confidential && (
+            <div>
+              <dt>{t(lang, 'work.client')}</dt>
+              <dd>
+                <span class="redact" aria-hidden="true" />
+                <span class="visually-hidden">{t(lang, 'work.redacted')}</span>
+              </dd>
             </div>
-            {
-              d.links.length > 0 && (
-                <section aria-labelledby="links-h" class="block">
-                  <h2 id="links-h" class="kicker">{t(lang, 'work.links')}</h2>
-                  <ul class="links">
-                    {d.links.map((l) => (
-                      <li>
-                        <a href={l.href}>{l.label}</a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )
-            }
-      </div>
+          )
+        }
+        {
+          fields.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </header>
+
+    <div class="wrap visual">
+      {
+        d.cover && !d.confidential ? (
+          <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone} phoneAlt={phoneAlt} eager />
+        ) : d.flow ? (
+          <Flow steps={d.flow} caption={t(lang, 'work.flow')} notes />
+        ) : null
+      }
+      {
+        d.confidential && (
+          <p class="note" data-confidential-note>
+            {t(lang, 'work.confidential')}
+          </p>
+        )
+      }
     </div>
 
-    <nav class="pager" aria-label={t(lang, 'work.pager')}>
+    <div class="wrap body">
+      <div class="col">
+        {
+          d.metrics.length > 0 && (
+            <section aria-labelledby="metrics-h" class="metrics">
+              <h2 id="metrics-h" class="kicker">{t(lang, 'work.metrics')}</h2>
+              <ol role="list">
+                {d.metrics.map((m) => (
+                  <li data-metric>
+                    <span class="value">{m.value}</span>
+                    <span class="label">{m.label}</span>
+                    <span class="src" data-metric-source>
+                      {t(lang, 'metric.source')}: {m.source}, <time datetime={day(m.measuredAt)}>{day(m.measuredAt)}</time>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+        {
+          d.links.length > 0 && (
+            <section aria-labelledby="links-h" class="links">
+              <h2 id="links-h" class="kicker">{t(lang, 'work.links')}</h2>
+              <ul role="list">
+                {d.links.map((l) => (
+                  <li>
+                    <a class="btn" href={l.href}>
+                      {l.label}
+                      <Icon name="out" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </div>
+      <Prose><Content /></Prose>
+    </div>
+
+    <nav class="wrap pager" aria-label={t(lang, 'work.pager')}>
       {
-        prev && (
+        prev ? (
           <a rel="prev" href={routePath(lang, 'work', slugOf(prev))}>
-            <span class="k">← {t(lang, 'work.prev')}</span>
-            <span>{prev.data.title}</span>
+            <span class="dir">
+              <Icon name="back" />
+              {t(lang, 'work.prev')}
+            </span>
+            <span class="pt">{prev.data.title}</span>
           </a>
+        ) : (
+          <span />
         )
       }
       {
         next && (
-          <a rel="next" class="next" href={routePath(lang, 'work', slugOf(next))}>
-            <span class="k">{t(lang, 'work.next')} →</span>
-            <span>{next.data.title}</span>
+          <a rel="next" href={routePath(lang, 'work', slugOf(next))} class="next">
+            <span class="dir">
+              {t(lang, 'work.next')}
+              <Icon name="arrow" />
+            </span>
+            <span class="pt">{next.data.title}</span>
           </a>
         )
       }
@@ -178,472 +177,199 @@ const day = (x: Date) => x.toISOString().slice(0, 10);
 </Base>
 
 <style>
-  .case {
-    padding-block: var(--space-5) var(--space-8);
-  }
-  .crumb {
-    max-width: 76rem;
-    margin: 0 auto var(--space-4);
-    font-family: var(--font-type);
-    font-weight: 700;
-  }
-  .crumb a {
+  .back {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: var(--target);
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
   }
-  /* Kinyitott akta. Asztalon két oldal: balra a mappa belső borítója (címke, pecsét, gemkapcsos fotó, bizonyítékok;
-     görgetéskor a helyén marad), jobbra a gépelt jelentés. Telefonon és táblagépen a két doboz feloldódik
-     (display: contents), és minden egyetlen gépelt lapra kerül: címke, cím és mezők, fotó és bizonyítékok, a többi. */
-  .file {
-    --k: #0b0b0b;
-    --paper: var(--paper-slip);
-    --back: var(--paper-board);
-    --text: #0b0b0b;
-    --muted: #2f2f2d;
-    --dim: #3d3d3a;
-    --line: rgba(11, 11, 11, 0.35);
-    --surface: var(--paper-slip);
-    --accent: #0b0b0b;
-    --focus: #0b0b0b;
-    container-type: inline-size;
-    position: relative;
-    max-width: 60rem;
-    margin-inline: auto;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(var(--space-5), 5vw, var(--space-8));
+  .back:hover {
     color: var(--text);
-    background:
-      repeating-linear-gradient(-58deg, transparent 0 7px, rgba(11, 11, 11, 0.025) 7px 8px),
-      var(--paper);
-    border: 2px solid var(--k);
-    border-radius: 3px 6px 5px 4px / 4px 5px 6px 5px;
-    box-shadow:
-      0.35rem 0.35rem 0 -2px var(--paper-card),
-      0.35rem 0.35rem 0 0 var(--k),
-      0 1.5rem 3rem rgba(0, 0, 0, 0.45);
   }
-  .inside,
-  .stick,
-  .page {
-    display: contents;
+  .back :global(svg),
+  .dir :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
   }
   .meta {
-    order: 0;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: var(--space-6);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .status {
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-3) var(--space-4);
+    gap: 0.45em;
   }
-  .page > h1,
-  .page > .summary,
-  .page > .fields,
-  .page > .note {
-    order: 1;
+  .status::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--muted);
   }
-  .stick > .photo,
-  .stick > section {
-    order: 2;
+  .status.live::before {
+    background: var(--spark);
+    box-shadow: 0 0 0.6em var(--spark);
   }
-  .page > .flow,
-  .page > .minutes,
-  .page > section {
-    order: 3;
-  }
-  .file-no {
-    margin: 0;
-    padding: 0.15rem 0.6rem;
-    background: var(--paper-slip);
-    border: 1.5px solid var(--k);
-    font-family: var(--font-type);
-    font-weight: 700;
-    rotate: -0.5deg;
-  }
-  .stamp {
-    padding: 0.2rem 0.7rem;
-    border: 3px double var(--k);
-    border-radius: 4px;
-    font-family: var(--font-type);
-    font-weight: 700;
-    font-size: 0.9375rem;
-    rotate: 4deg;
-    opacity: 0.85;
-  }
-  @media (max-width: 30rem) {
-    .more {
-      display: none;
-    }
-  }
-  @media (min-width: 64rem) {
-    .file {
-      max-width: 76rem;
-      display: grid;
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-      padding: 0;
-      background: none;
-      border: 0;
-      box-shadow: none;
-    }
-    /* Belső borító: a karton belseje, jobbra a gerinc hajtásával. */
-    .inside {
-      display: block;
-      padding: var(--space-7) var(--space-6);
-      background:
-        linear-gradient(90deg, transparent calc(100% - 1.5rem), rgba(11, 11, 11, 0.22)),
-        repeating-linear-gradient(-58deg, transparent 0 7px, rgba(11, 11, 11, 0.04) 7px 8px),
-        var(--back);
-      border: 2px solid var(--k);
-      border-right: 0;
-      border-radius: 6px 0 0 8px / 8px 0 0 6px;
-      box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.45);
-    }
-    .stick {
-      position: sticky;
-      top: var(--space-6);
-      display: flex;
-      flex-direction: column;
-    }
-    /* A gépelt jelentés: a gerincnél a borítóra fekszik. */
-    .page {
-      container-type: inline-size;
-      display: block;
-      padding: var(--space-7) var(--space-7) var(--space-8);
-      background:
-        linear-gradient(90deg, rgba(11, 11, 11, 0.12), transparent 1.25rem),
-        var(--paper);
-      border: 2px solid var(--k);
-      border-radius: 0 8px 6px 0 / 0 6px 8px 0;
-      box-shadow:
-        0.35rem 0.35rem 0 -2px var(--paper-card),
-        0.35rem 0.35rem 0 0 var(--k),
-        0 1.5rem 3rem rgba(0, 0, 0, 0.45);
-    }
-    .page > h1 {
-      margin-top: 0;
-      font-size: min(var(--step-4), 9.5cqi);
-    }
-  }
-  @media (forced-colors: active) {
-    .file,
-    .inside,
-    .page {
-      forced-color-adjust: none;
-    }
+  .status.in-progress::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--text);
   }
   h1 {
-    margin: var(--space-6) 0 0;
+    max-width: 20ch;
+    margin-top: var(--space-4);
     font-size: var(--step-4);
-    line-height: 1;
-    max-width: 16ch;
-    hyphens: manual;
-    text-wrap: balance;
+    font-weight: 800;
+    font-stretch: 114%;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
   }
   .summary {
-    margin: var(--space-4) 0 0;
-    max-width: var(--measure);
-    font-size: var(--step-1);
+    max-width: 54ch;
+    margin-top: var(--space-5);
     color: var(--muted);
-  }
-  /* Gépelt űrlapmezők, mint a főoldal ügyjelentésén. */
-  .fields {
-    margin: var(--space-6) 0 0;
-    padding: var(--space-4) 0;
-    border-block: 2px solid var(--k);
-    font-family: var(--font-type);
-    line-height: 1.6;
-  }
-  .fields > div {
-    display: grid;
-    grid-template-columns: 8rem minmax(0, 1fr);
-    column-gap: var(--space-4);
-    padding-block: 0.3rem;
-    border-bottom: 1px dashed var(--line);
-  }
-  .fields > div:last-child {
-    border-bottom: 0;
-  }
-  .fields dt {
-    font-weight: 700;
-  }
-  .fields dt::after {
-    content: ':';
-  }
-  .fields dd {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .bar {
-    display: inline-block;
-    width: min(12rem, 100%);
-    height: 1.05rem;
-    vertical-align: -0.15rem;
-    background: var(--k);
-    rotate: -0.6deg;
-  }
-  .note {
-    margin: var(--space-4) 0 0;
-    font-family: var(--font-type);
-    font-size: 0.9375rem;
-  }
-  .photo {
-    position: relative;
-    margin: var(--space-7) auto 0;
-    max-width: 52rem;
-    padding: 0.7rem;
-    background: var(--paper-slip);
-    border: 2px solid var(--k);
-    rotate: -0.8deg;
-    box-shadow: 0.4rem 0.45rem 0 rgba(11, 11, 11, 0.22);
-  }
-  .photo :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    filter: grayscale(1) contrast(1.05);
-    transition: filter 0.6s var(--ease-out);
-  }
-  .photo:hover :global(img) {
-    filter: none;
-  }
-  .clip {
-    position: absolute;
-    z-index: 1;
-    top: -1.6rem;
-    left: 10%;
-    width: 1.6rem;
-    aspect-ratio: 90 / 353;
-    background: center / contain no-repeat;
-    rotate: -4deg;
-  }
-  .block {
-    margin-top: var(--space-7);
-  }
-  .kicker {
-    margin: 0 0 var(--space-4);
-    font-size: var(--step-2);
-  }
-  /* Tárgyi bizonyítékok: gépelt, számozott lista, a forrás és a mérés napja minden tételnél. */
-  .exhibits {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    counter-reset: ex;
-    display: grid;
-    gap: var(--space-4);
-  }
-  .exhibits li {
-    counter-increment: ex;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-4);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px dashed var(--line);
-  }
-  .exhibits li::before {
-    content: counter(ex) '.';
-    grid-row: span 3;
-    font-family: var(--font-type);
-    font-weight: 700;
-  }
-  .value {
-    font-family: var(--font-type);
-    font-weight: 700;
-    font-size: var(--step-2);
-    line-height: 1.1;
-  }
-  .label {
-    margin-top: var(--space-1);
-  }
-  .src {
-    margin-top: var(--space-1);
-    font-size: var(--step--1);
-    color: var(--dim);
-  }
-  /* Folyamatábra szövegből: számozott, nyíllal összekötött gépelt cédulák. Telefonon egymás alatt,
-     széles nézetben három oszlopban, kígyóvonalban (a második sor jobbról balra); a sorszám vezet. */
-  .flow {
-    margin-inline: 0;
-  }
-  .flow ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    counter-reset: fl;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-    overflow-wrap: anywhere;
-  }
-  .flow li {
-    counter-increment: fl;
-    position: relative;
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-4);
-    background: var(--paper-slip);
-    border: 2px solid var(--k);
-    box-shadow: 0.25rem 0.3rem 0 rgba(11, 11, 11, 0.2);
-  }
-  .step {
-    font-family: var(--font-type);
-    font-weight: 700;
-  }
-  .step::before {
-    content: counter(fl) '. ';
-  }
-  .desc {
-    font-size: var(--step--1);
+    font-size: var(--step-1);
     line-height: 1.45;
   }
-  .flow figcaption {
-    font-weight: 800;
-    line-height: 1.1;
-  }
-  .flow li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    left: 1.5rem;
-    top: 100%;
-    width: 2px;
-    height: var(--space-6);
-    background: var(--k);
-  }
-  @container (min-width: 36rem) {
-    .flow ol {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--space-6);
-    }
-    .flow li:not(:last-child)::after {
-      left: 100%;
-      top: 50%;
-      width: var(--space-6);
-      height: 2px;
-    }
-    .flow li:nth-child(3)::after {
-      left: auto;
-      right: 1.5rem;
-      top: 100%;
-      width: 2px;
-      height: var(--space-6);
-    }
-    .flow li:nth-child(4) {
-      grid-area: 2 / 3;
-    }
-    .flow li:nth-child(5) {
-      grid-area: 2 / 2;
-    }
-    .flow li:nth-child(6) {
-      grid-area: 2 / 1;
-    }
-    .flow li:nth-child(4)::after,
-    .flow li:nth-child(5)::after {
-      left: auto;
-      right: 100%;
-    }
-  }
-  /* A jegyzőkönyv pontjai: a fejezetcímek elé gépelt sorszám kerül. */
-  .minutes {
-    counter-reset: sec;
-  }
-  .minutes :global(h2) {
-    counter-increment: sec;
-    padding-top: var(--space-4);
-    border-top: 2px solid var(--k);
-  }
-  .minutes :global(h2::before) {
-    content: counter(sec) '. ';
-    font-family: var(--font-type);
-  }
-  .minutes :global(pre) {
-    background: var(--paper-slip) !important;
-    border: 1.5px solid var(--k);
-    border-radius: 0;
-    font-family: var(--font-type);
-  }
-  .links {
-    padding-left: 1.25em;
-    font-family: var(--font-type);
-    font-weight: 700;
-  }
-  .links a {
-    display: inline-flex;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    align-items: center;
-    min-height: var(--target);
-  }
-  :focus-visible {
-    border-radius: 0;
-  }
-  /* Lapozó: két felragasztott címke a következő és az előző aktára. */
-  .pager {
+  .spec {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    overflow-wrap: anywhere;
-    max-width: 60rem;
-    margin: var(--space-7) auto 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    margin-top: var(--space-7);
+    border-top: 1px solid var(--line);
   }
-  .pager a {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-4) var(--space-5);
-    background: var(--paper-slip);
-    border: 2px solid #0b0b0b;
-    color: #0b0b0b;
-    font-weight: 700;
-    text-decoration: none;
-    rotate: -0.6deg;
-    box-shadow: 0.3rem 0.35rem 0 rgba(0, 0, 0, 0.35);
-    transition: rotate 0.3s var(--ease-out);
+  .spec div {
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: 1px solid var(--line);
   }
-  .pager a:nth-child(2) {
-    rotate: 0.5deg;
+  dt {
+    color: var(--muted);
+    font-size: var(--step--2);
+    font-weight: 500;
   }
-  .pager a:hover {
-    rotate: 0deg;
-    text-decoration: underline;
-  }
-  .pager a:focus-visible {
-    outline-color: var(--focus);
-    border-radius: 0;
-  }
-  .k {
-    font-family: var(--font-type);
+  dd {
+    margin-top: 0.25rem;
     font-size: var(--step--1);
-    color: #2f2f2d;
+    font-weight: 550;
   }
-  @media (min-width: 48rem) {
-    .pager {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .next {
-      grid-column: 2;
-      text-align: right;
-    }
+  .redact {
+    display: block;
+    width: 7rem;
+    height: 1em;
+    margin-top: 0.25em;
+    border-radius: 0.2rem;
+    background: var(--text);
   }
-  @media (max-width: 30rem) {
-    .fields > div {
+  .visual {
+    margin-top: clamp(3rem, 2rem + 5vw, 6rem);
+  }
+  .visual :global(.flow) {
+    max-width: 48rem;
+  }
+  .note {
+    max-width: 60ch;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .body {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: clamp(3rem, 2rem + 5vw, 6rem);
+  }
+  .col {
+    display: grid;
+    gap: var(--space-7);
+    align-content: start;
+  }
+  .col:empty {
+    display: none;
+  }
+  .metrics ol,
+  .links ul {
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+  .metrics li {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .value {
+    font-size: var(--step-3);
+    font-weight: 800;
+    font-stretch: 116%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .label {
+    font-size: var(--step--1);
+  }
+  .src {
+    color: var(--muted);
+    font-size: var(--step--2);
+  }
+  .links ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .body {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+    .col {
+      position: sticky;
+      top: 6rem;
+    }
+    .body:has(.col:empty) {
       grid-template-columns: minmax(0, 1fr);
     }
-    h1 {
-      margin-top: var(--space-4);
-    }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .pager a,
-    .photo :global(img) {
-      transition: none;
-    }
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-4);
+    margin-top: clamp(4rem, 3rem + 5vw, 8rem);
   }
-  @media (forced-colors: active) {
-    .bar,
-    .pager a {
-      forced-color-adjust: none;
-    }
+  .pager a {
+    display: grid;
+    gap: 0.5rem;
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--r-m);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease);
+  }
+  .pager a:hover {
+    border-color: var(--line-strong);
+  }
+  .pager .next {
+    text-align: right;
+    justify-items: end;
+  }
+  .dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .pt {
+    font-size: var(--step-1);
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
   }
 </style>

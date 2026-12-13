@@ -6,8 +6,8 @@ const casePages = allPages().filter((p) => /^\/(en\/work|munkak)\//.test(p));
 
 async function workOrder(page: import('@playwright/test').Page, en: boolean): Promise<string[]> {
   await page.goto(en ? '/en' : '/');
-  const rows = await page.locator('[data-work-list] > li').evaluateAll((els) =>
-    els.map((e) => ({ order: Number(e.getAttribute('data-order')), href: e.querySelector('h3 a')!.getAttribute('href')! })),
+  const rows = await page.locator('main [data-order]').evaluateAll((els) =>
+    els.map((e) => ({ order: Number(e.getAttribute('data-order')), href: e.querySelector('a')!.getAttribute('href')! })),
   );
   return rows.sort((a, b) => a.order - b.order).map((r) => r.href);
 }
@@ -30,9 +30,7 @@ for (const path of casePages) {
     const order = await workOrder(page, en);
     await page.goto(path);
     await expect(page.locator('h1')).toHaveCount(1);
-    // Az esettanulmány a kinyitott akta: fül és borító nélkül, a cím a gépelt jelentés lapján.
-    await expect(page.locator('article [data-open-file] .page h1')).toHaveCount(1);
-    await expect(page.locator('article .tab, article .folder, main .tile')).toHaveCount(0);
+    await expect(page.locator('article header h1')).toHaveCount(1);
     const fields = en ? ['Role', 'Period', 'Team', 'Stack', 'Status'] : ['Szerep', 'Időszak', 'Csapat', 'Stack', 'Státusz'];
     for (const f of fields) await expect(page.locator('[data-spec-header] dt', { hasText: f })).toHaveCount(1);
     for (const cell of await page.locator('[data-metric]').all()) {
@@ -52,6 +50,10 @@ for (const path of casePages) {
     if ((await page.locator('article[data-confidential="true"]').count()) > 0) {
       await expect(page.locator('main img')).toHaveCount(0);
       await expect(page.locator('[data-confidential-note]')).toBeVisible();
+      await expect(page.locator('[data-spec-header] dt', { hasText: en ? 'Client' : 'Megrendelő' })).toHaveCount(1);
+      await expect(page.locator('figure[data-flow] li .desc').first()).not.toBeEmpty();
+    } else {
+      await expect(page.locator('main .device img').first()).toHaveAttribute('loading', 'eager');
     }
   });
 }
@@ -64,9 +66,7 @@ for (const [path, lang] of [['/rolam', 'hu'], ['/en/about', 'en']] as const) {
     const alts = await page.locator('main img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? ''));
     expect(alts).toHaveLength(2);
     for (const a of alts) expect(a.length).toBeGreaterThan(20);
-    // Személyi lap: ugyanaz az akta, gépelt mezőkkel és az elérhetőség linkjével.
-    await expect(page.locator('main .folder .sheet')).toHaveCount(1);
-    await expect(page.locator('main .fields a[href^="mailto:"]')).toHaveCount(1);
+    await expect(page.locator('main .facts a[href^="mailto:"]')).toHaveCount(1);
     const graph = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => JSON.parse(t)['@graph']);
     const about = graph.find((n: { '@type': string }) => n['@type'] === 'AboutPage');
     expect(about?.mainEntity?.['@id']).toMatch(/\/#person$/);
@@ -85,20 +85,25 @@ for (const path of ['/munkak/ai-infrastruktura', '/en/work/ai-infrastruktura']) 
   });
 }
 
-test('kinyitott akta: asztalon két oldal egymás mellett, telefonon egyetlen lap', async ({ page }, info) => {
+test('esettanulmány: asztalon a mérések oldalt, a szöveg mellett; telefonon egymás alatt', async ({ page }, info) => {
   await page.goto('/munkak/spartancode-hu');
-  const inside = await page.locator('[data-open-file] .inside').boundingBox();
-  const sheet = await page.locator('[data-open-file] .page').boundingBox();
-  if (info.project.name === 'w1440') {
-    expect(inside!.x + inside!.width).toBeLessThanOrEqual(sheet!.x + 1);
-    expect(Math.abs(inside!.y - sheet!.y)).toBeLessThan(2);
-  } else if (info.project.name === 'w375') {
-    const file = await page.locator('[data-open-file]').boundingBox();
-    expect(file!.width).toBeGreaterThan(300);
-    await expect(page.locator('[data-open-file] .inside')).toHaveCSS('display', 'contents');
-    await expect(page.locator('[data-open-file] .page')).toHaveCSS('display', 'contents');
-  }
+  const col = (await page.locator('.body .col').boundingBox())!;
+  const prose = (await page.locator('.body .prose').boundingBox())!;
+  if (info.project.name === 'w1440') expect(col.x + col.width).toBeLessThanOrEqual(prose.x);
+  else expect(prose.y).toBeGreaterThanOrEqual(col.y + col.height - 1);
 });
+
+for (const [path, lang] of [['/valtozasok', 'hu'], ['/en/changelog', 'en']] as const) {
+  test(`változásnapló ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const rounds = page.locator('[data-rounds] > li');
+    expect(await rounds.count()).toBeGreaterThan(0);
+    const nums = await rounds.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-round'))));
+    expect(nums).toEqual([...nums].sort((a, b) => b - a));
+    await expect(rounds.first().locator('h2')).not.toBeEmpty();
+  });
+}
 
 test('a 404-oldalak mindkét nyelvre linkelnek', async ({ page }) => {
   for (const p of ['/404', '/en/404']) {

@@ -1,0 +1,80 @@
+---
+import type { Lang } from '../config/site';
+import { routePath, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Lamp from './Lamp.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const other: Lang = lang === 'hu' ? 'en' : 'hu';
+---
+
+<Base
+  lang={lang}
+  title={t(lang, 'notFound.title')}
+  description={t(lang, 'notFound.description')}
+  canonicalPath={lang === 'hu' ? '/404' : '/en/404'}
+  alternatePaths={{ hu: '/404', en: '/en/404' }}
+  ogImagePath={`/og/${lang}/index.png`}
+  jsonLd={[]}
+  noindex
+>
+  <div class="wrap nf page-top">
+    <Lamp id="nf-lamp" class="off" cord={110} />
+    <h1>{t(lang, 'notFound.title')}</h1>
+    <p>{t(lang, 'notFound.lead')}</p>
+    <ul class="links" role="list">
+      <li><a class="btn primary" href={routePath(lang, 'home')}><Icon name="back" />{t(lang, 'notFound.home')}</a></li>
+      <li><a class="btn" href={routePath(other, 'home')} hreflang={other} lang={other}>{t(lang, 'notFound.other')}</a></li>
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 0;
+  }
+  .nf > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .nf :global(.off) {
+    width: clamp(7rem, 18vw, 10rem);
+    height: auto;
+    margin-bottom: var(--space-6);
+  }
+  /* Itt a lámpa nem ég: a búra szája sötét. */
+  .nf :global(.off .lamp-mouth) {
+    fill: var(--surface-2);
+  }
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    max-width: 14ch;
+  }
+  p {
+    max-width: 40ch;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: var(--space-7);
+    padding: 0;
+    list-style: none;
+  }
+</style>

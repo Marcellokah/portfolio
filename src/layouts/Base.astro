@@ -1,5 +1,7 @@
 ---
+import { getEntry } from 'astro:content';
 import baseHeadSrc from '../scripts/base-head.js?raw';
+import themeSrc from '../scripts/theme-toggle.js?raw';
 import { minify } from '../lib/minify';
 import type { Lang } from '../config/site';
 import SkipLink from '../components/SkipLink.astro';
@@ -19,18 +21,21 @@ export interface Props {
   ogImagePath: string;
   jsonLd: object[];
   noindex?: boolean;
-  overlayHeader?: boolean;
+  current?: 'home' | 'about' | 'work' | 'changelog';
 }
 
-const { lang, overlayHeader = false } = Astro.props;
+const { lang, current } = Astro.props;
+const home = (await getEntry('home', lang))!.data;
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
     <script is:inline set:html={minify(baseHeadSrc)} />
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -39,10 +44,11 @@ const { lang, overlayHeader = false } = Astro.props;
   </head>
   <body>
     <SkipLink label={t(lang, 'skip')} />
-    <Header lang={lang} overlay={overlayHeader} />
+    <Header lang={lang} current={current} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <ContactFooter lang={lang} />
+    <ContactFooter lang={lang} lead={home.contactLead} />
+    <script is:inline set:html={minify(themeSrc)} />
   </body>
 </html>

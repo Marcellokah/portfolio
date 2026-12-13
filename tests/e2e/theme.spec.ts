@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const toggle = 'button[data-theme-toggle]';
+const toggle = 'header button[data-theme-toggle]';
 
 test('default-dark: ha a böngésző nem jelez preferenciát, sötét az első paintnél', async ({ page }) => {
   await page.addInitScript(() => {
@@ -38,7 +38,8 @@ test.describe('JS nélkül', () => {
   test.use({ javaScriptEnabled: false });
   test('theme-no-js: a kapcsoló rejtett, a szöveg kontrasztja ≥ 7:1', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator(toggle)).toBeHidden();
+    await expect(page.locator('button[data-theme-toggle]')).toHaveCount(2);
+    for (const b of await page.locator('button[data-theme-toggle]').all()) await expect(b).toBeHidden();
     const ratio = await page.evaluate(() => {
       const parse = (c: string) => (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number);
       const lum = ([r, g, b]: number[]) =>

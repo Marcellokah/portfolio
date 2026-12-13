@@ -14,11 +14,12 @@ const FONTS = [
   { name: 'Archivo Ext', data: font('archivo-latin-ext-800.ttf'), weight: 800 as const, style: 'normal' as const },
 ];
 
-const C = { bg: '#050505', glow: '#19191b', text: '#f2f2f0', muted: '#ababa8', ink: '#f2f2f0', onInk: '#050505' };
+const C = { bg: '#000000', glow: 'rgba(255, 246, 229, 0.16)', text: '#f5f5f7', muted: '#ababb0', ink: '#f5f5f7', onInk: '#000000' };
 
 let portrait: string | undefined;
 async function portraitDataUrl(): Promise<string> {
-  portrait ??= `data:image/png;base64,${(await sharp('src/assets/photos/hero-museum-tall.jpg').resize(405, 630, { fit: 'cover', position: 'top' }).png().toBuffer()).toString('base64')}`;
+  // A hero tusrajzos alakja, átlátszó háttérrel, a lámpa fényében (v2).
+  portrait ??= `data:image/png;base64,${(await sharp('src/assets/photos/hero-figure.png').resize({ height: 590 }).png().toBuffer()).toString('base64')}`;
   return portrait;
 }
 
@@ -43,7 +44,8 @@ export async function renderOg(o: OgInput): Promise<Buffer> {
   ]);
   const children: Node[] = [text];
   if (o.withPortrait) {
-    children.push({ type: 'img', props: { src: await portraitDataUrl(), width: 405, height: 630, style: { position: 'absolute', right: 0, bottom: 0 } } });
+    children.push(h('div', { position: 'absolute', right: 40, top: 0, width: 420, height: 630, backgroundImage: `radial-gradient(ellipse 50% 70% at 50% 0%, ${C.glow}, transparent 75%)` }));
+    children.push({ type: 'img', props: { src: await portraitDataUrl(), width: 222, height: 590, style: { position: 'absolute', right: 139, bottom: 0 } } });
   }
   const root = h(
     'div',
@@ -56,7 +58,6 @@ export async function renderOg(o: OgInput): Promise<Buffer> {
       padding: 72,
       backgroundColor: C.bg,
       position: 'relative',
-      backgroundImage: `radial-gradient(circle at 78% 55%, ${C.glow}, transparent 45%)`,
     },
     children,
   );

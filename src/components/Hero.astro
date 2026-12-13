@@ -1,0 +1,479 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import figure from '../assets/photos/hero-figure.png';
+import type { Lang } from '../config/site';
+import { t } from '../i18n/utils';
+import Icon from './Icon.astro';
+import Lamp from './Lamp.astro';
+
+interface Props {
+  lang: Lang;
+  lead: string;
+  workId: string;
+  contactId: string;
+}
+const { lang, lead, workId, contactId } = Astro.props;
+
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await Promise.all(widths.map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 52 : 70 })).src} ${w}w`))).join(', ');
+const fig = {
+  avif: await set(figure, [240, 340, 453], 'avif'),
+  webp: await set(figure, [240, 340, 453], 'webp'),
+  fallback: (await getImage({ src: figure, width: 340, format: 'webp', quality: 72 })).src,
+};
+const sizes = '(min-width: 64rem) 19vw, 34vw';
+---
+
+<section class="stage" aria-labelledby="name" data-stage>
+  <div class="pin">
+    <div class="beam" aria-hidden="true"><span class="cone"></span></div>
+    <div class="lamp">
+      <div class="lamp-move">
+        <Lamp id="hero-lamp" cord={150} />
+        <div class="cord">
+          <span class="string" aria-hidden="true"></span>
+          <button type="button" class="bead" data-theme-toggle data-cord aria-pressed="false" hidden>
+            <span class="visually-hidden">{t(lang, 'theme.cord')}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <h1 id="name" class="name">
+      <span class="first">Marcell</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">Almási</span>
+    </h1>
+
+    <div class="figure">
+      <span class="floor" aria-hidden="true"></span>
+      <picture>
+        <source type="image/avif" srcset={fig.avif} sizes={sizes} />
+        <source type="image/webp" srcset={fig.webp} sizes={sizes} />
+        <img src={fig.fallback} alt={t(lang, 'hero.altFigure')} width="453" height="1205" loading="eager" fetchpriority="high" decoding="async" data-lead />
+      </picture>
+    </div>
+
+    <div class="intro">
+      <div class="who">
+        <p class="role">{t(lang, 'hero.role')}</p>
+        <p class="lead">{lead}</p>
+      </div>
+      <div class="ctas">
+        <a class="btn primary" href={`#${workId}`}>{t(lang, 'hero.work')}<Icon name="down" /></a>
+        <a class="btn" href={`#${contactId}`}>{t(lang, 'hero.contact')}</a>
+      </div>
+    </div>
+
+    <div class="iris" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .stage {
+    position: relative;
+    overflow-x: clip;
+    --fig-h: min(74svh, 50vw);
+    --lamp-w: clamp(8.5rem, 11vw, 12rem);
+  }
+  .pin {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  /* A lámpa felülről lóg be; a zsinórja a búra jobb széléről lóg le, a gyöngy a témaváltó. */
+  .lamp {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--lamp-w);
+    translate: -50% 0;
+    z-index: 3;
+  }
+  .lamp :global(.lamp-svg) {
+    width: 100%;
+    height: auto;
+  }
+  .cord {
+    position: absolute;
+    left: 79%;
+    top: 92%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    translate: -50% 0;
+  }
+  .string {
+    width: 1px;
+    height: clamp(2.5rem, 7svh, 4.5rem);
+    background: var(--line-strong);
+  }
+  .bead {
+    position: relative;
+    width: var(--target);
+    height: var(--target);
+    margin-top: -0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .bead[hidden] {
+    display: none;
+  }
+  .bead::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0.75rem;
+    width: 0.625rem;
+    height: 1.375rem;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--shade-3), var(--shade-1) 35%, var(--shade-2) 70%, var(--shade-3));
+    box-shadow: 0 0 0 1px var(--line-strong);
+  }
+  .cord:global(.tug) {
+    animation: tug 0.5s var(--ease);
+  }
+  @keyframes tug {
+    35% {
+      transform: translateY(0.9rem);
+    }
+  }
+
+  /* A fénykúp: a búra szájától lefelé, egyre halványabban. Statikus festés, csak az átlátszósága mozog. */
+  .beam {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--light-strength);
+  }
+  .cone {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--lamp-w) * 1.08);
+    width: min(140vw, 90rem);
+    height: 110svh;
+    translate: -50% 0;
+    background:
+      radial-gradient(ellipse 16% 34% at 50% 0%, rgb(var(--glow-rgb) / 0.22), transparent 70%),
+      conic-gradient(
+        from 180deg at 50% -14%,
+        rgb(var(--glow-rgb) / 0.2) 0deg,
+        rgb(var(--glow-rgb) / 0.12) 20deg,
+        transparent 36deg,
+        transparent 324deg,
+        rgb(var(--glow-rgb) / 0.12) 340deg,
+        rgb(var(--glow-rgb) / 0.2) 360deg
+      );
+    -webkit-mask-image: linear-gradient(#000 30%, transparent 92%);
+    mask-image: linear-gradient(#000 30%, transparent 92%);
+    transform-origin: 50% 0;
+  }
+
+  /* A név: széles, nehéz betű, felülről világosabb, ahogy a lámpa megvilágítja. */
+  .name {
+    position: relative;
+    z-index: 1;
+    font-size: clamp(3.4rem, 0.6rem + 15vw, 7.5rem);
+    font-weight: 800;
+    font-stretch: 112%;
+    letter-spacing: -0.05em;
+    line-height: 0.86;
+    text-align: center;
+    color: var(--text);
+  }
+  .name span {
+    display: block;
+    background: linear-gradient(180deg, var(--name-top) 35%, var(--name-bottom));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .name .gap {
+    display: none;
+  }
+
+  .figure {
+    position: relative;
+    z-index: 2;
+  }
+  .figure img {
+    width: auto;
+    height: 100%;
+    margin-inline: auto;
+  }
+  .floor {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 260%;
+    height: 9%;
+    translate: -50% 40%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--glow-rgb) / calc(0.16 * var(--light-strength))), transparent);
+    z-index: -1;
+  }
+
+  .intro {
+    position: relative;
+    z-index: 3;
+  }
+  .role {
+    font-size: var(--step-1);
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    margin-top: 0.35rem;
+    max-width: 38ch;
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .iris {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 40%, transparent 0 15vmin, rgb(var(--bg-rgb) / 0.86) 30vmin, rgb(var(--bg-rgb)) 46vmin);
+    transform-origin: 50% 40%;
+  }
+
+  /* Telefon és tablet: a lámpa, alatta a név, a fénybe álló alak, majd a bemutatkozás. */
+  @media (max-width: 63.99rem) {
+    .pin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 var(--gutter) calc(6rem + env(safe-area-inset-bottom));
+    }
+    .name {
+      font-size: clamp(3rem, 1rem + 11vw, 6.5rem);
+    }
+    .stage {
+      --lamp-w: clamp(6.5rem, 26vw, 9.5rem);
+    }
+    .lamp {
+      position: relative;
+      left: auto;
+      translate: none;
+      flex: none;
+      margin-bottom: clamp(0.5rem, 2svh, 1.25rem);
+    }
+    .figure {
+      flex: 1 1 0;
+      min-height: 13rem;
+      margin-top: var(--space-4);
+    }
+    .string {
+      height: 1.25rem;
+    }
+    .intro {
+      width: 100%;
+      margin-top: var(--space-5);
+    }
+    .ctas {
+      margin-top: var(--space-4);
+    }
+  }
+  /* Telefonon a hero gombjai helyett az alsó menü visz a munkákhoz és a kapcsolathoz. */
+  @media (max-width: 47.99rem) {
+    .ctas {
+      display: none;
+    }
+    .role {
+      font-size: var(--step-0);
+    }
+    .lead {
+      font-size: 0.875rem;
+    }
+  }
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-6);
+    }
+  }
+
+  /* Asztal: a név két szava az alak két oldalán áll, az alak középen a fényben. */
+  @media (min-width: 64rem) {
+    .pin {
+      height: 100svh;
+      min-height: 40rem;
+    }
+    .name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 42%;
+      display: grid;
+      grid-template-columns: 1fr calc(var(--fig-h) * 0.3) 1fr;
+      align-items: center;
+      font-size: clamp(5rem, 9vw, 9.5rem);
+      font-stretch: 122%;
+      translate: 0 -50%;
+    }
+    .name .first {
+      text-align: right;
+    }
+    .name .last {
+      text-align: left;
+    }
+    .name .gap {
+      display: block;
+    }
+    .figure {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      height: var(--fig-h);
+      translate: -50% 0;
+    }
+    .intro {
+      position: absolute;
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: clamp(1.5rem, 4svh, 3rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: calc(var(--fig-h) * 0.42);
+    }
+    .who {
+      flex: 1 1 0;
+    }
+    .ctas {
+      flex: 1 1 0;
+      justify-content: flex-end;
+    }
+  }
+
+  /* Mozgás: csak ha kérhető, van hozzá elég magas nézet, és a böngésző görgetésre vezérli az animációt. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .stage {
+        height: 210svh;
+        view-timeline: --stage block;
+        view-timeline-inset: 0;
+      }
+      .pin {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        min-height: 0;
+      }
+      .stage :is(.first, .last, .figure img, .intro, .iris, .cone, .lamp-move) {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --stage;
+        animation-range: contain 0% contain 100%;
+      }
+      .stage .first {
+        animation-name: split-l;
+      }
+      .stage .last {
+        animation-name: split-r;
+      }
+      .stage .figure img {
+        animation-name: push;
+        transform-origin: 50% 30%;
+      }
+      .stage .intro {
+        animation-name: drop;
+        animation-range: contain 0% contain 35%;
+      }
+      .stage .iris {
+        animation-name: iris;
+        animation-range: contain 30% contain 100%;
+      }
+      .stage .cone {
+        animation-name: narrow;
+      }
+      .stage .lamp-move {
+        animation-name: lift;
+      }
+      .beam {
+        animation: switch-on 1.6s var(--ease) both;
+      }
+    }
+  }
+  @keyframes split-l {
+    to {
+      transform: translate3d(-12vw, -4svh, 0) scale(0.94);
+      opacity: 0;
+    }
+  }
+  @keyframes split-r {
+    to {
+      transform: translate3d(12vw, -4svh, 0) scale(0.94);
+      opacity: 0;
+    }
+  }
+  @keyframes push {
+    to {
+      transform: scale(1.18) translateY(4%);
+    }
+  }
+  @keyframes drop {
+    to {
+      transform: translateY(2.5rem);
+      opacity: 0;
+    }
+  }
+  @keyframes iris {
+    from {
+      transform: scale(3);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes narrow {
+    to {
+      transform: scaleX(0.6);
+      opacity: 0.55;
+    }
+  }
+  @keyframes lift {
+    to {
+      transform: translateY(-3svh);
+    }
+  }
+  /* Betöltéskor a lámpa egyszer, röviden felgyullad (két villanás, másodpercenként háromnál kevesebb). */
+  @keyframes switch-on {
+    0% {
+      opacity: 0;
+    }
+    12% {
+      opacity: calc(var(--light-strength) * 0.7);
+    }
+    20% {
+      opacity: 0.05;
+    }
+    45% {
+      opacity: var(--light-strength);
+    }
+    100% {
+      opacity: var(--light-strength);
+    }
+  }
+</style>

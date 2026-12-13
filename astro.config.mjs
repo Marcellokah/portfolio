@@ -19,6 +19,10 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   markdown: { syntaxHighlight: false },
+  // A Lightning CSS-tömörítő az `animation-timeline`-t beolvasztja az `animation` rövidítésbe, ahol az
+  // érvénytelen, és a böngésző az egész deklarációt eldobja (a görgetésre vezérelt animáció nem fut).
+  // Az esbuild nem vonja össze őket.
+  vite: { build: { cssMinify: 'esbuild' } },
   integrations: [
     sitemap({
       filter: (page) => !/\/404(\.html)?$/.test(page),

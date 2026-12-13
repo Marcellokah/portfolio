@@ -1,274 +1,204 @@
 ---
-import { Picture } from 'astro:assets';
-import typewriter from '../assets/ink/typewriter.png';
-import source from '../scripts/contact-footer.js?raw';
-import { minify } from '../lib/minify';
-import { getEntry } from 'astro:content';
+import copySrc from '../scripts/copy.js?raw';
 import { SITE, type Lang } from '../config/site';
-import { t } from '../i18n/utils';
-import ThemeToggle from './ThemeToggle.astro';
-import MotionToggle from './MotionToggle.astro';
-import ToTop from './ToTop.astro';
+import { LATEST } from '../data/changelog';
+import { routePath, t } from '../i18n/utils';
+import { minify } from '../lib/minify';
+import Icon from './Icon.astro';
+import Lamp from './Lamp.astro';
 
 interface Props {
   lang: Lang;
+  lead: string;
 }
-const { lang } = Astro.props;
-const home = (await getEntry('home', lang))!.data;
+const { lang, lead } = Astro.props;
 const id = lang === 'hu' ? 'kapcsolat' : 'contact';
+const mail = SITE.email;
 const profiles = [
-  { label: 'LinkedIn', href: SITE.profiles.linkedin },
-  { label: 'GitHub', href: SITE.profiles.github },
-  { label: 'Instagram', href: SITE.profiles.instagram },
+  { href: SITE.profiles.linkedin, label: 'LinkedIn', icon: 'linkedin' as const },
+  { href: SITE.profiles.github, label: 'GitHub', icon: 'github' as const },
+  { href: SITE.profiles.instagram, label: 'Instagram', icon: 'instagram' as const },
 ];
-// A hamutálas „vissza a tetejére” gomb egyelőre rejtve van (a tulajdonos döntése, 2026-12-12).
-const showToTop = false;
-// A szkript külön fájlban él; build közben tömörítve, sorba ágyazva kerül az oldalba.
-const script = minify(source);
-// A Gemini-tusrajz kivágva; a billentyűsapkák középpontja a képen (%-ban), mérve a sapkák fényes foltjából.
-const keyPos = [[20.2,58.8],[26.2,59.7],[32.0,59.7],[38.1,59.7],[44.2,59.9],[50.2,59.7],[56.2,59.7],[62.3,59.7],[68.3,59.9],[74.3,59.7],[80.2,59.7],[86.5,58.9],[22.7,66.7],[28.8,66.7],[34.8,66.7],[40.9,66.8],[47.1,66.8],[53.1,66.8],[59.2,66.8],[65.3,66.8],[71.4,66.8],[77.4,66.8],[83.4,66.7],[90.6,69.7],[17.7,73.5],[23.6,73.6],[29.8,73.6],[35.9,73.6],[42.2,73.6],[48.4,73.6],[54.6,73.6],[60.8,73.8],[66.9,73.6],[73.2,73.6],[79.3,73.6],[85.4,73.6],[18.9,81.0],[26.2,80.4],[32.6,80.6],[39.0,80.6],[45.2,80.6],[51.5,80.6],[57.6,80.6],[63.9,80.6],[70.2,80.6],[76.4,80.6],[82.5,80.6],[89.6,80.9]];
+const round = `v2 · ${LATEST.round}. ${t(lang, 'changelog.round')} · ${LATEST.date}`;
+const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST.date}`;
 ---
 
-<footer class="cta on-ink" id={id} aria-labelledby="contact-h" data-foot>
-  <div class="inner">
-    <div class="typewriter" data-typewriter data-view>
-      <div class="sheet">
-        <h2 id="contact-h" data-type>{t(lang, 'footer.title')}</h2>
-        <p class="lead" data-type>{home.contactLead}</p>
-        <p class="call"><a href={`mailto:${SITE.email}`} data-type>{t(lang, 'footer.cta')}</a></p>
-        <p class="addr">
-          <span data-type>{SITE.email}</span>
-          <button type="button" class="copy" data-copy={SITE.email} data-done={t(lang, 'footer.copied')} aria-label={t(lang, 'footer.copy')} hidden>
-            <svg class="i-copy" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="1.5" /><path d="M5 15V5.5A1.5 1.5 0 0 1 6.5 4H15" /></svg>
-            <svg class="i-done" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" /></svg>
-          </button>
-        </p>
-      </div>
-      <div class="machine" aria-hidden="true">
-        <Picture src={typewriter} alt="" formats={['avif', 'webp']} widths={[480, 779]} sizes="(min-width: 48rem) 44rem, 100vw" loading="lazy" decoding="async" />
-        {keyPos.map(([x, y]) => <i data-key style={`left:${x}%;top:${y}%`} />)}
-      </div>
+<footer class="contact" id={id} aria-labelledby="contact-h">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="wrap inner">
+    <Lamp id="foot-lamp" class="lamp" cord={70} />
+    <h2 id="contact-h" class="title">{t(lang, 'footer.title')}</h2>
+    <p class="lead">{lead}</p>
+    <div class="actions">
+      <a class="btn primary big" href={`mailto:${mail}`}><Icon name="mail" />{t(lang, 'footer.cta')}</a>
+      <button type="button" class="btn big" data-copy={mail} data-done={t(lang, 'footer.copied')} hidden>
+        <Icon name="copy" /><span data-copy-label>{t(lang, 'footer.copy')}</span>
+      </button>
     </div>
-    <div class="bottom">
-      <p class="note">{t(lang, 'footer.reply')}</p>
-      <div class="switches">
-        <MotionToggle label={t(lang, 'motion.pause')} />
-        <ThemeToggle label={t(lang, 'theme.light')} />
-      </div>
-      <nav aria-label={t(lang, 'footer.socials')}>
-        <ul>
-          {
-            profiles.map((p) => (
-              <li>
-                <a href={p.href} rel="me">
-                  {p.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+    <p class="addr"><span class="mono">{mail}</span> <span class="muted">{t(lang, 'footer.reply')}</span></p>
+    <ul class="profiles" role="list" aria-label={t(lang, 'footer.socials')}>
+      {
+        profiles.map((p) => (
+          <li>
+            <a href={p.href} rel="me">
+              <Icon name={p.icon} />
+              {p.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="base">
+      <p>© 2026 {lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
+      <p>
+        <a href={routePath(lang, 'changelog')} data-version>
+          <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
+        </a>
+      </p>
     </div>
   </div>
-  {showToTop && <ToTop label={t(lang, 'top.back')} />}
+  <span class="copied visually-hidden" role="status" data-copy-status></span>
 </footer>
 
-<script is:inline set:html={script} />
+<script is:inline set:html={minify(copySrc)} />
 
 <style>
-  .cta {
-    background: var(--ink);
+  .contact {
     position: relative;
-    color: var(--on-ink);
-    margin-top: var(--space-9);
-    --text: var(--on-ink);
-    --muted: var(--on-ink-muted);
-    --line: #2e2e30;
-    --focus: var(--stone);
+    margin-top: var(--section);
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+    overflow: clip;
     scroll-margin-top: 0;
-    overflow-x: clip;
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: min(140vw, 70rem);
+    height: 46rem;
+    translate: -50% 0;
+    background:
+      radial-gradient(ellipse 18% 40% at 50% 14%, rgb(var(--glow-rgb) / 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 80% at 50% 10%, rgb(var(--glow-rgb) / 0.09), transparent 72%);
+    opacity: var(--light-strength);
+    pointer-events: none;
   }
   .inner {
-    max-width: var(--wrap);
-    margin-inline: auto;
-    padding: clamp(var(--space-8), 10vw, var(--space-9)) var(--gutter) var(--space-7);
-  }
-  /* Írógép tusrajzként (fekete test, fehér kontúr), a hengerébe fűzött lapon a felhívás gépelve. A lap a henger
-     mögül jön elő; telefonon a gép közelebbről látszik (a két széle kilóg), hogy a lap kiférjen. */
-  .typewriter {
-    --v: 1;
-    --mw: max(100cqi, 30rem);
-    container-type: inline-size;
     position: relative;
-    max-width: 44rem;
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
-  .sheet {
-    --k: #0b0b0b;
-    --text: #0b0b0b;
-    --muted: #2f2f2d;
-    --focus: #0b0b0b;
-    position: relative;
-    z-index: 1;
-    box-sizing: border-box;
-    width: min(100cqi, var(--mw) * 0.66);
-    padding: clamp(var(--space-5), 5cqi, var(--space-7)) clamp(var(--space-4), 5cqi, var(--space-7)) calc(var(--mw) * 0.15);
-    color: var(--k);
-    font-family: var(--font-type);
-    background:
-      linear-gradient(transparent calc(100% - 3rem), rgba(11, 11, 11, 0.18)),
-      var(--paper-slip);
-    box-shadow: 0 -0.2rem 1.4rem rgba(0, 0, 0, 0.45);
-    overflow-wrap: anywhere;
+  .inner > * {
+    max-width: 100%;
+    min-width: 0;
   }
-  :global(.motion) .sheet {
-    translate: 0 calc((1 - var(--v)) * 4rem);
+  .contact :global(.lamp) {
+    width: clamp(6.5rem, 16vw, 9rem);
+    height: auto;
+    margin-bottom: var(--space-6);
   }
-  h2 {
-    margin: 0;
-    font-size: clamp(1.5rem, 6.4cqi, 2.4rem);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+  .title {
+    max-width: 14ch;
   }
   .lead {
-    margin: var(--space-4) 0 0;
-    line-height: 1.6;
+    max-width: 48ch;
+    margin-top: var(--space-5);
     color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
   }
-  .call {
-    margin: var(--space-5) 0 0;
-    font-size: clamp(1.25rem, 5cqi, 1.6rem);
-    font-weight: 700;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: var(--space-7);
   }
-  .call a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--target);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+  .big {
+    min-height: 3.25rem;
+    padding-inline: 1.6rem;
+    font-size: var(--step-0);
   }
   .addr {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin: var(--space-2) 0 0;
-    font-weight: 700;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
   }
-  .copy {
-    display: inline-grid;
-    place-items: center;
-    width: var(--target);
-    height: var(--target);
-    padding: 0;
-    color: var(--k);
-    background: transparent;
-    border: 2px solid var(--k);
-    border-radius: 0;
-    cursor: pointer;
-  }
-  /* A másolás gomb a cím legépelése után jelenik meg. */
-  :global(.motion) [data-typewriter]:not(.typed) .copy {
-    visibility: hidden;
-  }
-  .copy[hidden] {
-    display: none;
-  }
-  .copy .i-done,
-  .copy.done .i-copy {
-    display: none;
-  }
-  .copy.done .i-done {
-    display: block;
-  }
-  .machine {
-    position: relative;
-    z-index: 2;
-    width: var(--mw);
-    margin: calc(var(--mw) * -0.12) calc((100cqi - var(--mw)) / 2) 0;
-  }
-  .machine :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* A fekete gép a fekete asztalon: egy lámpafény-folt rajzolja ki a körvonalát. */
-  .machine::before {
-    content: '';
-    position: absolute;
-    inset: -8% -12% -14%;
-    z-index: -1;
-    background: radial-gradient(closest-side, rgba(242, 242, 240, 0.2), rgba(242, 242, 240, 0.06) 60%, transparent);
-    pointer-events: none;
-  }
-  /* Leütött billentyű: a sapka lesüllyed (sötét folt), a pereme megvillan. */
-  [data-key] {
-    position: absolute;
-    width: 4.9%;
-    aspect-ratio: 1.6;
-    translate: -50% -50%;
-    border-radius: 50%;
-    opacity: 0;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.35) 80%, transparent);
-    transition: opacity 0.18s ease-out, translate 0.18s ease-out;
-  }
-  [data-key].down {
-    opacity: 1;
-    translate: -50% -38%;
-    transition: none;
-  }
-  /* Gépelés: a még le nem ütött betű helye megvan, csak nem látszik (nincs újratördelés). */
-  .sheet :global([data-ch]) {
-    opacity: 0;
-  }
-  .sheet :global([data-ch].on) {
-    opacity: 1;
-  }
-  @media (forced-colors: active) {
-    .sheet {
-      forced-color-adjust: auto;
-      border: 2px solid CanvasText;
-    }
-    .machine {
-      display: none;
-    }
-  }
-  .switches {
+  .profiles {
     display: flex;
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: var(--space-7);
+    padding: 0;
+    list-style: none;
   }
-  .bottom {
+  .profiles a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--target);
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .profiles a:hover {
+    border-color: var(--line-strong);
+  }
+  .profiles svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .base {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: end;
-    gap: var(--space-5);
-    margin-top: var(--space-8);
-  }
-  .note {
-    margin: 0;
-    font-family: var(--font-type);
+    gap: var(--space-3) var(--space-5);
+    width: 100%;
+    margin-top: clamp(4rem, 3rem + 5vw, 7rem);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
     color: var(--muted);
+    font-size: var(--step--1);
   }
-  nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  nav a {
+  .base a {
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-    text-decoration: none;
   }
-  nav a:hover {
-    text-decoration: underline;
+  @media (max-width: 47.99rem) {
+    .contact {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .base {
+      justify-content: center;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .glow {
+        animation: lamp-on linear both;
+        animation-timeline: view();
+        animation-range: entry 20% entry 90%;
+      }
+    }
+  }
+  @keyframes lamp-on {
+    from {
+      opacity: 0;
+      transform: scaleX(0.5);
+    }
+    to {
+      opacity: var(--light-strength);
+      transform: none;
+    }
   }
 </style>

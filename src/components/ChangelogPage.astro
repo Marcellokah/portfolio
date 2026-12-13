@@ -1,0 +1,107 @@
+---
+import { siteUrl, type Lang } from '../config/site';
+import { ROUNDS } from '../data/changelog';
+import { routePath, t } from '../i18n/utils';
+import Base from '../layouts/Base.astro';
+import { pageJsonLd } from '../lib/seo';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const path = routePath(lang, 'changelog');
+const title = t(lang, 'changelog.title');
+const description = t(lang, 'changelog.description');
+const rounds = [...ROUNDS].reverse();
+---
+
+<Base
+  lang={lang}
+  title={`${title} – Marcell Almási`}
+  description={description}
+  canonicalPath={path}
+  alternatePaths={{ hu: routePath('hu', 'changelog'), en: routePath('en', 'changelog') }}
+  ogImagePath={`/og/${lang}/index.png`}
+  jsonLd={pageJsonLd({ siteUrl: siteUrl(), url: `${siteUrl()}${path}`, name: title, lang, kind: 'WebPage', description })}
+  current="changelog"
+>
+  <div class="wrap log page-top">
+    <h1>{title}</h1>
+    <p class="lead">{t(lang, 'changelog.lead')}</p>
+    <ol class="rounds" role="list" data-rounds>
+      {
+        rounds.map((r) => (
+          <li data-round={r.round}>
+            <p class="when">
+              <span class="badge">{lang === 'hu' ? `${r.round}. ${t(lang, 'changelog.round')}` : `${t(lang, 'changelog.round')} ${r.round}`}</span>
+              <time class="mono" datetime={r.date}>{r.date}</time>
+            </p>
+            <h2>{r[lang].title}</h2>
+            <ul role="list">
+              {r[lang].points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--step-4);
+    font-weight: 800;
+    font-stretch: 118%;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .lead {
+    max-width: 52ch;
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .rounds {
+    margin-top: var(--space-8);
+    padding: 0;
+    list-style: none;
+    max-width: 52rem;
+  }
+  .rounds > li {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .badge {
+    padding: 0.15em 0.75em;
+    border-radius: 999px;
+    background: var(--btn);
+    color: var(--on-btn);
+    font-weight: 650;
+  }
+  h2 {
+    margin-top: var(--space-4);
+    font-size: var(--step-2);
+    font-weight: 750;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+  }
+  .rounds ul {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 64ch;
+    margin-top: var(--space-4);
+    padding-left: 1.1em;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  text: string;
+  moreHref: string;
+  moreLabel: string;
+}
+const { text, moreHref, moreLabel } = Astro.props;
+// Szavanként világosodik fel görgetésre. A szavak külön elemek, de szóközzel elválasztva, így a felolvasó
+// egyetlen folyó mondatot kap.
+const words = text.split(/\s+/);
+---
+
+<section class="statement wrap">
+  <p class="say" data-scrub>
+    {words.map((w, i) => <Fragment><span class="w">{w}</span>{i < words.length - 1 ? ' ' : ''}</Fragment>)}
+  </p>
+  <a class="btn more" href={moreHref}>{moreLabel}<Icon name="arrow" /></a>
+</section>
+
+<style>
+  .statement {
+    padding-block: var(--section);
+  }
+  .say {
+    max-width: 30ch;
+    font-size: var(--step-3);
+    font-weight: 650;
+    font-stretch: 106%;
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    hyphens: manual;
+  }
+  .more {
+    margin-top: var(--space-7);
+  }
+  /* A szó csak a nézetbe lépve halványodik el és világosodik fel; addig (és oldalbetöltéskor) teljes
+     kontrasztú, így a betöltéskori ellenőrzés és a nem görgető olvasó is a kész szöveget látja. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .w {
+        animation: lit linear forwards;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+    }
+  }
+  @keyframes lit {
+    from {
+      opacity: 0.16;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
