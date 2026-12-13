@@ -159,6 +159,22 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 9,
+    date: '2026-12-13',
+    hu: {
+      title: 'Rólam: kép a történet mellett',
+      points: [
+        'Asztalon a Rólam-oldal története mellett az éjszakai kép végig a nézetben marad, és lassan mozog a keretében, amíg a szöveg elgördül mellette. Eddig a kép a szöveg után, üres oldalsáv mellett jött.',
+      ],
+    },
+    en: {
+      title: 'About: the picture beside the story',
+      points: [
+        'On desktop the night photo on the About page stays in view beside the story and moves slowly inside its frame while the text scrolls past. Before, it came after the text, next to an empty column.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

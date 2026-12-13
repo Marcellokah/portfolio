@@ -63,13 +63,12 @@ const fields = [
 
     <div class="wrap story">
       <Prose><Content /></Prose>
+      <figure class="night">
+        <div class="frame">
+          <Picture src={night} alt={d.nightAlt} formats={['avif', 'webp']} widths={[640, 1000, 1440]} sizes="(min-width: 64rem) 40vw, 92vw" quality={55} loading="lazy" />
+        </div>
+      </figure>
     </div>
-
-    <figure class="night">
-      <div class="frame">
-        <Picture src={night} alt={d.nightAlt} formats={['avif', 'webp']} widths={[640, 1000, 1440]} sizes="(min-width: 80rem) 76rem, 92vw" quality={55} loading="lazy" />
-      </div>
-    </figure>
   </div>
 </Base>
 
@@ -145,11 +144,8 @@ const fields = [
   }
   .night {
     margin-top: var(--section);
-    padding-inline: var(--gutter);
   }
   .frame {
-    max-width: var(--wrap);
-    margin-inline: auto;
     overflow: hidden;
     border-radius: var(--r-l);
     view-timeline: --night block;
@@ -164,6 +160,23 @@ const fields = [
     .intro {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: clamp(3rem, 6vw, 6rem);
+    }
+    /* Asztalon a történet mellett az éjszakai kép végig a nézetben marad: a szöveg elgördül mellette. */
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+    .night {
+      position: sticky;
+      top: 6rem;
+      margin-top: 0;
+    }
+    .frame :global(img) {
+      aspect-ratio: auto;
+      height: min(calc(100svh - 8rem), 46rem);
+      object-position: 50% 70%;
     }
   }
   @media (max-width: 47.99rem) {
@@ -183,6 +196,16 @@ const fields = [
         animation: settle linear both;
         animation-timeline: --night;
         animation-range: entry 0% exit 100%;
+      }
+      /* Asztalon a kép rögzül: a keret nem tágul, csak a kép mozog lassan benne. */
+      @media (min-width: 64rem) {
+        .frame {
+          animation: none;
+        }
+        .frame :global(img) {
+          animation-timeline: view();
+          animation-range: cover 0% cover 100%;
+        }
       }
     }
   }
