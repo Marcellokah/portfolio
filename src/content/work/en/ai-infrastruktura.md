@@ -10,12 +10,13 @@ order: 1
 featured: true
 confidential: true
 links: []
+diagram: pipeline
 flow:
   - { step: "Ticket", note: "The task in Jira: description, estimate, acceptance case." }
   - { step: "Agent and skill", note: "Claude Code with the ticket type's own skill, so every machine runs the same steps." }
   - { step: "Reading", note: "Read-only MCP servers: cluster, logs, database. Large output stays in a subagent." }
-  - { step: "Writing with approval", note: "Through the platform's own endpoint; a backup before, a read-back after." }
-  - { step: "Gates", note: "Validators and a log check. The gate decides, not a self-review." }
+  - { step: "Writing with approval", gate: true, note: "Through the platform's own endpoint; a backup before, a read-back after." }
+  - { step: "Gates", gate: true, note: "Validators and a log check. The gate decides, not a self-review." }
   - { step: "PR", note: "From a labelled issue the author's machine opens a PR, another machine reviews it, merging stays manual." }
 metrics:
   - value: "4"

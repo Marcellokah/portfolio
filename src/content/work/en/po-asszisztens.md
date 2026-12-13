@@ -10,11 +10,12 @@ order: 5
 featured: true
 confidential: true
 links: []
+diagram: chat
 flow:
   - { step: "Question", note: "The product owner asks in plain language." }
   - { step: "Sources", note: "Jira, Confluence and the system's own data." }
   - { step: "Draft", note: "A status report, a change-request classification or a ticket draft with a duplicate search." }
-  - { step: "Approval", note: "The product owner reviews it; nothing reaches Jira without approval." }
+  - { step: "Approval", gate: true, note: "The product owner reviews it; nothing reaches Jira without approval." }
   - { step: "Jira", note: "A label or a new ticket, linked to the related tickets." }
 metrics: []
 ---

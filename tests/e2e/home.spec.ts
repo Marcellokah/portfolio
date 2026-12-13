@@ -178,11 +178,45 @@ test('görgetésre vezérelt jelenetek: a hero rögzül, a név kettéválik, a 
   await expect.poll(visibleLayer).toEqual([false, false, false, true]);
 });
 
+test('a munkák fejezetenként rögzülnek: a fejezet közepén a bizonyíték teljesen látszik, a fókuszált link a nézetben marad', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
+  await page.goto('/');
+  const supported = await page.evaluate(() => CSS.supports('animation-timeline: view()'));
+  test.skip(!supported, 'a böngésző nem tud görgetésre vezérelt animációt');
+  const chapters = page.locator('[data-work-list] > .chapter');
+  const n = await chapters.count();
+  for (let i = 0; i < n; i++) {
+    const ch = chapters.nth(i);
+    await expect(ch.locator('.visual')).toHaveCSS('position', 'sticky');
+    await ch.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + scrollY;
+      scrollTo(0, top - innerHeight + ((el as HTMLElement).offsetHeight + innerHeight) * 0.5);
+    });
+    const ev = ch.locator('.visual > *').first();
+    await expect.poll(() => ev.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1);
+    const box = await ev.boundingBox();
+    expect(box!.y, `${i + 1}. fejezet bizonyítéka a nézetben`).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(900);
+  }
+  // Tabbal előre, majd vissza lépkedve a fókuszált fejezetcím mindig a nézetbe kerül (a görgetés sima, ezért várunk).
+  await page.locator('.statement .more').focus();
+  const inView = () =>
+    page.evaluate(() => {
+      const r = document.activeElement!.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+  for (const key of ['Tab', 'Tab', 'Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect.poll(inView, { timeout: 4000 }).toBe(true);
+  }
+});
+
 test('csökkentett mozgásnál semmi sem rögzül, és minden réteg egyszerre látszik', async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
   await page.goto('http://localhost:' + (process.env.PORT ?? '4321') + '/');
   await expect(page.locator('[data-stage] .pin')).not.toHaveCSS('position', 'sticky');
   await expect(page.locator('.stack .pin')).not.toHaveCSS('position', 'sticky');
+  await expect(page.locator('[data-work-list] .visual').first()).not.toHaveCSS('position', 'sticky');
   for (const l of await page.locator('.layers > .layer').all()) {
     await l.scrollIntoViewIfNeeded();
     await expect(l).toBeVisible();

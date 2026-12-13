@@ -10,11 +10,12 @@ order: 5
 featured: true
 confidential: true
 links: []
+diagram: chat
 flow:
   - { step: "Kérdés", note: "A termékgazda köznyelven kérdez." }
   - { step: "Források", note: "A Jira, a Confluence és a rendszer saját adatai." }
   - { step: "Tervezet", note: "Státuszriport, change request-besorolás vagy jegytervezet duplikátum-kereséssel." }
-  - { step: "Jóváhagyás", note: "A termékgazda átnézi; jóváhagyás nélkül semmi nem kerül a Jirába." }
+  - { step: "Jóváhagyás", gate: true, note: "A termékgazda átnézi; jóváhagyás nélkül semmi nem kerül a Jirába." }
   - { step: "Jira", note: "Címkézés vagy új jegy, a kapcsolódó jegyek linkelésével." }
 metrics: []
 ---

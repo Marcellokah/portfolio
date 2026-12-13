@@ -85,6 +85,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 5,
+    date: '2026-12-13',
+    hu: {
+      title: 'A munkák mint jelenetek',
+      points: [
+        'Asztalon minden munka egy rögzített jelenet: a szöveg és a bizonyíték a nézet közepén áll, amíg a fejezet tart, a bizonyíték alulról érkezik és fölfelé adja át a helyét.',
+        'A titkos munkák saját rajzot kaptak a valós lépéseikből: az AI-infrastruktúra futó munkafolyamat-ablakot kapuk jelölésével, az e-ügyintézés sávos folyamatot (ki melyik felületen lép), a termékgazda-asszisztens beszélgetést jóváhagyási kártyával.',
+        'A tükrözött fejezetekben a bizonyíték kapja a szélesebb oszlopot.',
+      ],
+    },
+    en: {
+      title: 'Work as scenes',
+      points: [
+        'On desktop each piece of work is a pinned scene: text and evidence stay in the middle of the view for the length of the chapter; the evidence arrives from below and hands over upwards.',
+        'The confidential work got its own drawing from its real steps: the AI infrastructure a running workflow window with its gates marked, the e-services portal a swimlane flow (who acts on which interface), the product-owner assistant a conversation with an approval card.',
+        'In mirrored chapters the evidence gets the wider column.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

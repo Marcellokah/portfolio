@@ -10,12 +10,13 @@ order: 4
 featured: true
 confidential: true
 links: []
+diagram: lanes
 flow:
-  - { step: "Application", note: "The client submits it electronically in the public interface." }
-  - { step: "Worksheet", note: "The office processes it on a worksheet, following the platform's workflows." }
-  - { step: "Decision", note: "The decision becomes a register entry." }
-  - { step: "Issued document", note: "The decision produces an officially issued document." }
-  - { step: "Read-back", note: "After every change I check what the running system actually serves, and read the logs." }
+  - { step: "Application", lane: "Public interface", note: "The client submits it electronically in the public interface." }
+  - { step: "Worksheet", lane: "Office interface", note: "The office processes it on a worksheet, following the platform's workflows." }
+  - { step: "Decision", lane: "Office interface", note: "The decision becomes a register entry." }
+  - { step: "Issued document", lane: "Office interface", note: "The decision produces an officially issued document." }
+  - { step: "Read-back", lane: "Development", gate: true, note: "After every change I check what the running system actually serves, and read the logs." }
 metrics: []
 ---
 

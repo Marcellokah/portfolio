@@ -5,7 +5,7 @@ import { routePath, t } from '../i18n/utils';
 import { keepShortHyphens } from '../lib/text';
 import { slugOf, type WorkEntry } from '../lib/work';
 import Device from './Device.astro';
-import Flow from './Flow.astro';
+import Diagram from './Diagram.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -65,7 +65,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
                 {d.cover && !d.confidential ? (
                   <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone?.src} phoneAlt={phone?.alt[lang]} />
                 ) : d.flow ? (
-                  <Flow steps={d.flow} caption={t(lang, 'work.flow')} />
+                  <Diagram lang={lang} steps={d.flow} variant={d.diagram} caption={t(lang, 'work.flow')} />
                 ) : null}
               </div>
             </li>
@@ -199,6 +199,9 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: clamp(3rem, 6vw, 6rem);
     }
+    .chapter.flip {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
     .chapter.flip .text {
       order: 2;
     }
@@ -207,6 +210,73 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     h3 {
       font-size: clamp(2rem, 1rem + 2.1vw, 2.75rem);
       overflow-wrap: break-word;
+    }
+  }
+
+  /* Asztalon, ha van hozzá elég magas nézet: minden munka egy rögzített jelenet. A szöveg és a bizonyíték a
+     nézet közepén áll, amíg a fejezet tart; a bizonyíték alulról, kicsit kisebbről érkezik, és fölfelé, halványulva
+     adja át a helyét a következőnek. A szöveg nem halványul (a fókuszba kerülő link mindig látszik). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) and (min-height: 44rem) {
+      .chapters {
+        gap: 0;
+      }
+      .chapter {
+        min-height: 165svh;
+        align-items: start;
+        view-timeline: --ch block;
+        view-timeline-inset: 0;
+      }
+      .chapter > .text,
+      .chapter > .visual {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 100svh;
+        padding-block: 5rem 2rem;
+      }
+      .chapter > .text {
+        align-items: flex-start;
+      }
+      .chapter > .visual > :global(*) {
+        animation: show linear both;
+        animation-timeline: --ch;
+        animation-range: cover 0% cover 100%;
+      }
+      .chapter > .text > * {
+        animation: drift linear both;
+        animation-timeline: --ch;
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+  @keyframes show {
+    0% {
+      opacity: 0;
+      transform: translateY(10svh) scale(0.9);
+    }
+    24%,
+    76% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-6svh) scale(0.96);
+    }
+  }
+  @keyframes drift {
+    0% {
+      transform: translateY(6svh);
+    }
+    24%,
+    76% {
+      transform: none;
+    }
+    100% {
+      transform: translateY(-4svh);
     }
   }
 

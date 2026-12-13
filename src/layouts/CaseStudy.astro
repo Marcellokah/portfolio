@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
 import Device from '../components/Device.astro';
-import Flow from '../components/Flow.astro';
+import Diagram from '../components/Diagram.astro';
 import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
 import { siteUrl, type Lang } from '../config/site';
@@ -94,7 +94,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
         d.cover && !d.confidential ? (
           <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone} phoneAlt={phoneAlt} eager />
         ) : d.flow ? (
-          <Flow steps={d.flow} caption={t(lang, 'work.flow')} notes />
+          <Diagram lang={lang} steps={d.flow} variant={d.diagram} caption={t(lang, 'work.flow')} notes />
         ) : null
       }
       {

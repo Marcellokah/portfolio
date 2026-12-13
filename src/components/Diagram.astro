@@ -1,0 +1,563 @@
+---
+// Egy titkos munka menete, kódból rajzolva. Képernyőkép nem mutatható, ezért minden munka a saját
+// felépítéséhez illő rajzot kapja, a tartalomban rögzített, valós lépésekből (kitalált adat nincs):
+//  - pipeline: egy futó munkafolyamat naplója, a kapuk külön jelölve (AI-fejlesztői infrastruktúra);
+//  - lanes: sávos folyamat, ki melyik felületen lép (e-ügyintézés);
+//  - chat: beszélgetés, jóváhagyási kártyával (termékgazda-asszisztens);
+//  - flow: egyszerű függőleges lánc (alapértelmezés).
+// A felolvasó mindegyiknél ugyanazt kapja: egy számozott listát a lépésekről (sáv, kapu, leírás).
+import type { Lang } from '../config/site';
+import { t } from '../i18n/utils';
+import Icon from './Icon.astro';
+
+interface Step {
+  step: string;
+  note: string;
+  lane?: string;
+  gate?: boolean;
+}
+interface Props {
+  lang: Lang;
+  steps: Step[];
+  caption: string;
+  variant?: 'flow' | 'pipeline' | 'lanes' | 'chat';
+  notes?: boolean;
+}
+const { lang, steps, caption, variant = 'flow', notes = false } = Astro.props;
+const n = steps.length;
+const gate = t(lang, 'work.gate');
+
+// Sávos ábra: a sávok az első előfordulás sorrendjében, a lépések oszloponként.
+const lanes = [...new Set(steps.map((s) => s.lane ?? ''))];
+const rowOf = (s: Step) => lanes.indexOf(s.lane ?? '');
+// Lépcsős összekötő vonal a csomópontok között (0–100-as koordinátákban, a doboz méretére nyújtva).
+const pt = (k: number) => ({ x: ((k + 0.5) / n) * 100, y: ((rowOf(steps[k]) + 0.5) / lanes.length) * 100 });
+const path = steps
+  .map((_, k) => {
+    const p = pt(k);
+    if (k === 0) return `M${p.x} ${p.y}`;
+    const prev = pt(k - 1);
+    const mid = (prev.x + p.x) / 2;
+    return `H${mid} V${p.y} H${p.x}`;
+  })
+  .join(' ');
+const stacked = variant === 'lanes' && notes;
+---
+
+<figure
+  class:list={['dg', variant, { notes, stacked }]}
+  data-flow
+  data-diagram={variant}
+  style={`--n:${n};--lanes:${lanes.length}`}
+>
+  <figcaption>{caption}</figcaption>
+
+  {
+    variant === 'lanes' ? (
+      <div class="board">
+        <ul class="lane-names" role="list" aria-hidden="true">
+          {lanes.map((l) => (
+            <li>{l}</li>
+          ))}
+        </ul>
+        <div class="track">
+          <svg class="wire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d={path} />
+          </svg>
+          <ol role="list">
+            {steps.map((s, k) => (
+              <li class:list={{ gate: s.gate }} style={`--k:${k};--r:${rowOf(s)}`}>
+                <span class="node" aria-hidden="true">
+                  <span class="ring" />
+                </span>
+                <span class="lane">{s.lane}: </span>
+                <span class="step">{s.step}</span>
+                {s.gate && <span class="visually-hidden"> ({gate})</span>}
+                {notes && <span class="desc">{s.note}</span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    ) : variant === 'chat' ? (
+      <ol role="list">
+        {steps.map((s, k) => (
+          <li
+            class:list={{ me: k === 0, gate: s.gate, end: k === n - 1 && k > 0 }}
+            style={`--k:${k}`}
+          >
+            <span class="step">{s.step}</span>
+            {s.gate && <span class="visually-hidden"> ({gate})</span>}
+            <span class="desc">{s.note}</span>
+            {s.gate && (
+              <span class="approve" aria-hidden="true">
+                <Icon name="check" />
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ol role="list">
+        {steps.map((s, k) => (
+          <li class:list={{ gate: s.gate }} style={`--k:${k}`}>
+            <span class="node" aria-hidden="true">
+              <span class="ring" />
+            </span>
+            <span class="step">{s.step}</span>
+            {s.gate && <span class="tag">{gate}</span>}
+            {notes && <span class="desc">{s.note}</span>}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</figure>
+
+<style>
+  .dg {
+    position: relative;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-l);
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgb(var(--glow-rgb) / calc(0.07 * var(--light-strength))), transparent 60%),
+      var(--surface);
+    view-timeline: --flow block;
+  }
+  figcaption {
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+  ol {
+    position: relative;
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+  .step {
+    font-weight: 650;
+    font-size: var(--step-0);
+    letter-spacing: -0.01em;
+  }
+  .desc {
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+  .node {
+    position: relative;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .ring {
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--spark);
+    box-shadow: 0 0 1rem var(--spark);
+  }
+  .gate .node {
+    border-radius: 0.3rem;
+    rotate: 45deg;
+  }
+  .gate .ring {
+    border-radius: 0.15rem;
+  }
+
+  /* ---- Függőleges lánc és pipeline: közös váz ---- */
+  .flow ol::before,
+  .pipeline ol::before {
+    content: '';
+    position: absolute;
+    left: 0.6875rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .flow li,
+  .pipeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    align-items: center;
+    padding-block: 0.55rem;
+  }
+  .flow .desc,
+  .pipeline .desc {
+    grid-column: 2 / -1;
+    margin-top: 0.2rem;
+  }
+  .notes:is(.flow, .pipeline) li {
+    align-items: start;
+    padding-block: 0.75rem;
+  }
+  .tag {
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  /* ---- Pipeline: egy futó munkafolyamat ablaka, monospace naplósorokkal ---- */
+  .pipeline {
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+  .pipeline figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  /* Az ablak három gombja: tiszta díszítés. */
+  .pipeline figcaption::before {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+    box-shadow:
+      1rem 0 0 var(--line-strong),
+      2rem 0 0 var(--line-strong);
+    margin-right: 2rem;
+  }
+  .pipeline ol {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.75rem);
+  }
+  .pipeline ol::before {
+    left: calc(clamp(1rem, 3vw, 1.75rem) + 0.6875rem);
+  }
+  .pipeline .step {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .pipeline .step::before {
+    content: '$ ';
+    color: var(--muted);
+  }
+  .pipeline .gate .step::before {
+    content: '▸ ';
+  }
+
+  /* ---- Sávos folyamat ---- */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    margin-top: var(--space-5);
+    border-block: 1px solid var(--line);
+  }
+  .lane-names {
+    display: grid;
+    grid-template-rows: repeat(var(--lanes), 5.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lane-names li {
+    display: flex;
+    align-items: center;
+    padding-right: var(--space-4);
+    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .lane-names li + li,
+  .track {
+    border-top: 0;
+  }
+  .track {
+    position: relative;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(5.5rem - 1px),
+      var(--line) calc(5.5rem - 1px) 5.5rem
+    );
+  }
+  .lanes:not(.stacked) .lane-names li:not(:last-child) {
+    border-bottom: 1px solid var(--line);
+  }
+  .wire {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .wire path {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .lanes ol {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--lanes), 5.5rem);
+    margin: 0;
+  }
+  .lanes li {
+    grid-column: calc(var(--k) + 1);
+    grid-row: calc(var(--r) + 1);
+    position: relative;
+    text-align: center;
+  }
+  /* A csomópont pontosan a sáv közepén ül (a vonal oda fut), a felirat alatta. */
+  .lanes li .node {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    background: var(--surface);
+  }
+  .lanes li.gate .node {
+    rotate: 45deg;
+  }
+  .lanes li .step {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + 1rem);
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    hyphens: manual;
+    overflow-wrap: normal;
+  }
+  .lanes .lane {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* Keskeny helyen és az esettanulmány részletes nézetében: lista, a sáv címkeként. */
+  @media (max-width: 47.99rem) {
+    .lanes .board {
+      display: block;
+      border: 0;
+    }
+  }
+  .stacked .board {
+    display: block;
+    border: 0;
+  }
+  @media (max-width: 47.99rem) {
+    .lanes :is(.lane-names, .wire) {
+      display: none;
+    }
+    .lanes .track {
+      background: none;
+    }
+    .lanes ol {
+      display: block;
+    }
+    .lanes ol::before {
+      content: '';
+      position: absolute;
+      left: 0.6875rem;
+      top: 0.75rem;
+      bottom: 0.75rem;
+      width: 1px;
+      background: var(--line-strong);
+    }
+    .lanes li {
+      display: grid;
+      grid-template-columns: 1.375rem minmax(0, 1fr);
+      column-gap: var(--space-4);
+      align-items: center;
+      justify-items: start;
+      padding-block: 0.55rem;
+      text-align: left;
+    }
+    .lanes li .node {
+      position: relative;
+      left: auto;
+      top: auto;
+      translate: none;
+      grid-row: 1 / span 2;
+      margin: 0;
+    }
+    .lanes li .step {
+      position: static;
+      font-size: var(--step-0);
+    }
+    .lanes .lane {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  }
+  .stacked :is(.lane-names, .wire) {
+    display: none;
+  }
+  .stacked .track {
+    background: none;
+  }
+  .stacked ol {
+    display: block;
+    margin-top: 0;
+  }
+  .stacked ol::before {
+    content: '';
+    position: absolute;
+    left: 0.6875rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .stacked li {
+    display: grid;
+    grid-template-columns: 1.375rem minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: start;
+    justify-items: start;
+    padding-block: 0.75rem;
+    text-align: left;
+  }
+  .stacked li .node {
+    position: relative;
+    left: auto;
+    top: auto;
+    translate: none;
+    grid-row: 1 / span 3;
+    margin: 0.1rem 0 0;
+  }
+  .stacked li .step {
+    position: static;
+    font-size: var(--step-0);
+  }
+  .stacked .lane {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .stacked .desc {
+    grid-column: 2;
+  }
+
+  /* ---- Beszélgetés ---- */
+  .chat ol {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .chat li {
+    display: grid;
+    gap: 0.2rem;
+    max-width: 86%;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
+    background: var(--surface-2);
+    transform-origin: 0 100%;
+  }
+  .chat li.me {
+    justify-self: end;
+    border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+    background: var(--btn);
+    color: var(--on-btn);
+    transform-origin: 100% 100%;
+  }
+  .chat li.me .desc {
+    color: inherit;
+  }
+  .chat .step {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .chat .desc {
+    color: var(--text);
+    font-size: var(--step--1);
+  }
+  .chat li.gate {
+    position: relative;
+    padding-right: 3.4rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .approve {
+    position: absolute;
+    right: 0.7rem;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    translate: 0 -50%;
+    border-radius: 50%;
+    background: var(--btn);
+    color: var(--on-btn);
+  }
+  .approve :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .chat li.end {
+    justify-self: center;
+    max-width: 100%;
+    border-style: dashed;
+    border-radius: var(--r-m);
+    background: transparent;
+    text-align: center;
+    transform-origin: 50% 50%;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+      .ring {
+        animation: node-on linear both;
+        animation-timeline: --flow;
+        animation-range: cover calc(18% + var(--k) * (42% / var(--n))) cover calc(24% + var(--k) * (42% / var(--n)));
+      }
+      .chat li {
+        animation: bubble linear both;
+        animation-timeline: --flow;
+        animation-range: cover calc(10% + var(--k) * (36% / var(--n))) cover calc(20% + var(--k) * (36% / var(--n)));
+      }
+    }
+  }
+  @keyframes node-on {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes bubble {
+    from {
+      transform: translateY(0.75rem) scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>
