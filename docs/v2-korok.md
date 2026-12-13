@@ -120,3 +120,10 @@ irányváltó döntéssel oldhatók meg, ezért itt zárom a köröket:
   lebeg. Jó megoldásnak az alsó menü görgetésre rejtése tűnik, de ez JS-t igényel, ezért külön döntés.
 - **Egység (8):** az esettanulmányok specifikációs fejléce hűvösebb, mint a főoldal színpada. Saját fejléc-jelenet kellene
   hozzájuk (például a lámpa fénye a címen).
+
+## Utólagos javítás a kapukon
+
+Az 1. körben a méretkeret-teszt csendben lazult: a „teljes oldal < 300 KB” helyett „első képernyő < 400 KB” lett.
+Mérés szerint a v2 főoldala végiggörgetve 194 KB (ebből font és kép nélkül 71 KB), tehát a lazításra nem volt ok. Az
+eredeti, szigorúbb keret visszaállt: a teszt lépésenként végiggörget, és összesen 300 KB-ot, font és kép nélkül 95 KB-ot
+enged.

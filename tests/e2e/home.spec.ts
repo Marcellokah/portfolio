@@ -112,7 +112,7 @@ for (const h of HOMES) {
   });
 }
 
-test('a főoldal átvitt mérete < 400 KB, font és kép nélkül < 95 KB', async ({ browser }) => {
+test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 95 KB', async ({ browser }) => {
   for (const h of HOMES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -123,9 +123,17 @@ test('a főoldal átvitt mérete < 400 KB, font és kép nélkül < 95 KB', asyn
       } catch {}
     });
     await page.goto(h.path, { waitUntil: 'networkidle' });
+    // Lépésenként végiggörgetve, hogy minden lusta kép is betöltődjön (az egyszeri ugrás átugorná őket).
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
+        scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    });
+    await page.waitForLoadState('networkidle');
     const total = sizes.reduce((s, r) => s + r.bytes, 0);
     const core = sizes.filter((r) => !['font', 'image'].includes(r.type)).reduce((s, r) => s + r.bytes, 0);
-    expect(total, `${h.path} első képernyő összesen`).toBeLessThan(400 * 1024);
+    expect(total, `${h.path} összesen`).toBeLessThan(300 * 1024);
     expect(core, `${h.path} font és kép nélkül`).toBeLessThan(95 * 1024);
     await ctx.close();
   }
