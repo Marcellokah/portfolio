@@ -37,3 +37,30 @@ for (const path of ['/', '/en', '/munkak/ai-infrastruktura', '/rolam']) {
     }
   });
 }
+
+// Asztalon és tableten egy címben sem törhet szó a sor végén (2. kör: „termékgazdákna-k”). Kötőjelnél törhet.
+for (const path of allPages()) {
+  test(`no-broken-heading-words ${path}`, async ({ page }, info) => {
+    test.skip(!['w768', 'w1440'].includes(info.project.name), 'telefonon a végszükség-törés megengedett');
+    await page.goto(path);
+    const broken = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const h of document.querySelectorAll('h1, h2, h3')) {
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          const text = n.textContent ?? '';
+          const re = /[^\s\-‐–—⁠­]+/g;
+          for (let m = re.exec(text); m; m = re.exec(text)) {
+            const r = document.createRange();
+            r.setStart(n, m.index);
+            r.setEnd(n, m.index + m[0].length);
+            const tops = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top)));
+            if (tops.size > 1) out.push(m[0]);
+          }
+        }
+      }
+      return out;
+    });
+    expect(broken, 'tört szavak a címekben').toEqual([]);
+  });
+}

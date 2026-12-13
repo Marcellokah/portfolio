@@ -156,6 +156,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     font-stretch: 108%;
     letter-spacing: -0.035em;
     line-height: 1.02;
+    text-wrap: balance;
   }
   h3 a {
     display: inline-block;
@@ -200,6 +201,12 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     }
     .chapter.flip .text {
       order: 2;
+    }
+    /* Asztalon a hosszú magyar összetett szó („termékgazdáknak”) ne törjön szó közben: a cím mérete
+       igazodik az oszlophoz, és a szó nem szűkítheti az oszlopot. Telefonon marad a végszükség-törés. */
+    h3 {
+      font-size: clamp(2rem, 1rem + 2.1vw, 2.75rem);
+      overflow-wrap: break-word;
     }
   }
 

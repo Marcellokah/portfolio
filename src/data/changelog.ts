@@ -51,6 +51,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 3,
+    date: '2026-12-13',
+    hu: {
+      title: 'Tördelés',
+      points: [
+        'A munkák címei asztalon nem törnek szó közben (a „termékgazdáknak” egyben marad), a sorok kiegyensúlyozottak.',
+        'Új automatikus teszt: tableten és asztalon egyetlen címben sem törhet szó a sor végén.',
+      ],
+    },
+    en: {
+      title: 'Line breaking',
+      points: [
+        'Work titles no longer break mid-word on desktop, and their lines are balanced.',
+        'A new automated test: on tablet and desktop, no heading may break a word at the end of a line.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

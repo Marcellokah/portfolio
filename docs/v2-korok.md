@@ -18,7 +18,8 @@ Szempontok:
 | Kör | Egyediség | Egység | Full-stack | Vizuál/mozgás | Mobil | Technika |
 | --- | --------- | ------ | ---------- | ------------- | ----- | -------- |
 | 1   | 7         | 7      | 7          | 6             | 6     | 9        |
-| 2   | –         | –      | –          | –             | –     | –        |
+| 2   | 7         | 8      | 7          | 7             | 7     | 9        |
+| 3   | –         | –      | –          | –             | –     | –        |
 
 ## 1. kör · 2026-12-13 · `4a0858c`
 
@@ -48,3 +49,30 @@ Mérések: `verify.sh` zöld (74 unit, 767 e2e, titoktartási kapu tiszta); CI z
 
 A 2. körre átvitt hibák: világos fénykúp, stack-fókusz, mobil feliratok és alacsony nézet, menü takarása, 404 dupla
 lámpa, halvány szókigyulladás, hosszú hero.
+
+## 2. kör · 2026-12-13 · `5704a22`
+
+Mi készült: világos témában is látható, meleg fénykúp egy sötétebb „szobában”; a stack-ábrán csak a tárgyalt réteg
+világít (a díszítő feliratok álelemként, hogy a tompított lemez ne legyen olvasandó szöveg); telefonon kiférő feliratok,
+alacsony nézeten rögzítés nélküli stack; erősebb szókigyulladás; rövidebb hero (210 → 180 svh); a lábléc nem bújik az
+alsó menü alá; a 404-en egy lámpa.
+
+Mérések: `verify.sh` zöld (74 unit, 767 e2e); Lighthouse mobil `/` 100/100/100/100 (LCP 1,6 s). A `/404` SEO-pontja 66,
+mert szándékosan noindex – ez nem hiba, a 404 nem indexelhető. Élőben megjelent: „v2 · 2. kör”.
+
+Közben elkapott hiba: a lábléc stílusába szúrt médialekérdezés kettévágta a `.contact` szabályt, elveszett az
+`overflow: clip`, és 320 px-en 384 px széles lett minden oldal. A meglévő túlcsordulás-tesztek megfogták, javítva.
+
+Értékelés:
+
+- **Egyediség – 7.** Változatlan: a hero és a lámpa saját, a munkák szekciójának ritmusa ismerős.
+- **Egység – 8.** A lámpa mindkét témában ugyanazt jelenti, a 404 tiszta. Nem 9: az esettanulmányok fejléce
+  (táblázatos specifikáció) hűvösebb, mint a főoldal színpada.
+- **Full-stack – 7.** Változatlan tartalom; a stack-fókusz olvashatóbbá teszi a rétegeket, de a titkos munkák
+  folyamatábrái továbbra is hasonlók.
+- **Vizuál/mozgás – 7.** Világos témában a lámpa végre működik, a stack-jelenet érthető. Lehúzza: asztalon a
+  „termékgazdáknak” szó közben tört („termékgazdákna / k”), és a stack-jelenet után hosszú üres sáv marad.
+- **Mobil – 7.** A menü nem takar, a feliratok kiférnek, 320×640-en a stack olvasható.
+- **Technika – 9.** Minden kapu zöld; de a címtörési hibát egyetlen teszt sem fogta.
+
+A 3. körre: címtörés javítása és teszttel rögzítése.
