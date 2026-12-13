@@ -217,6 +217,25 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     }
   }
 
+  /* Telefonon és tableten nincs rögzítés: a bizonyíték a nézetbe érve kicsit kisebbről, alulról áll a helyére. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+      .visual > :global(*) {
+        animation: arrive linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(3rem) scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+
   /* Asztalon, ha van hozzá elég magas nézet: a munkák egy helyben egymásba tűnő jelenetsor. Minden fejezet
      260svh magas, és 140svh-val ráfut az előzőre; a tartalma (szöveg + bizonyíték) rögzül a nézet közepén.
      A saját idővonalán (cover 0–100% = 360svh görgetés) 22–28% között jelenik meg és rögzül, 48–54% között

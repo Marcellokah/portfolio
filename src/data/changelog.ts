@@ -175,6 +175,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 10,
+    date: '2026-12-13',
+    hu: {
+      title: 'Világos stack, élőbb telefonos munkák',
+      points: [
+        'Világos témában a stack lemezei erősebb keretet és mélyebb árnyékot kaptak, így nem olvadnak bele a háttérbe.',
+        'Telefonon és tableten a munkák bizonyítéka a nézetbe érve alulról, kicsit kisebbről áll a helyére.',
+      ],
+    },
+    en: {
+      title: 'A clearer light stack, livelier work on phones',
+      points: [
+        'In the light theme the stack plates got a stronger edge and a deeper shadow, so they no longer melt into the background.',
+        'On phones and tablets each piece of work’s evidence settles into place from slightly below and slightly smaller as it enters the view.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];
