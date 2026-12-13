@@ -209,7 +209,21 @@ main:focus {
 
 /* Fejléc alatti első blokk: a fix fejléc ne takarja. */
 .page-top {
+  position: relative;
+  isolation: isolate;
   padding-top: clamp(6.5rem, 5rem + 6vw, 10rem);
+}
+/* Az aloldalak teteje ugyanabban a fényben áll, mint a főoldal színpada: felülről, középről érkező halvány kúp. */
+.page-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(40rem, 90svh);
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 22% 55% at 50% 0%, rgb(var(--glow-rgb) / calc(0.1 * var(--cone-a))), transparent 72%),
+    radial-gradient(ellipse 50% 80% at 50% 0%, rgb(var(--glow-rgb) / calc(0.05 * var(--cone-a))), transparent 75%);
 }
 
 @media (prefers-reduced-motion: reduce) {

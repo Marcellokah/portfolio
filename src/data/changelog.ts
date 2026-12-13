@@ -69,6 +69,22 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 4,
+    date: '2026-12-13',
+    hu: {
+      title: 'Közös fény az aloldalakon',
+      points: [
+        'Az esettanulmányok, a Rólam, a Változásnapló és a 404 teteje ugyanabban a felülről érkező, halvány fényben áll, mint a főoldal színpada.',
+      ],
+    },
+    en: {
+      title: 'Shared light on the inner pages',
+      points: [
+        'The tops of the case studies, About, Changelog and 404 stand in the same faint light from above as the home stage.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

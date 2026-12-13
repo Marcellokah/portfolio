@@ -19,7 +19,8 @@ Szempontok:
 | --- | --------- | ------ | ---------- | ------------- | ----- | -------- |
 | 1   | 7         | 7      | 7          | 6             | 6     | 9        |
 | 2   | 7         | 8      | 7          | 7             | 7     | 9        |
-| 3   | –         | –      | –          | –             | –     | –        |
+| 3   | 7         | 8      | 7          | 7             | 7     | 10       |
+| 4   | 7         | 8      | 7          | 7             | 7     | 10       |
 
 ## 1. kör · 2026-12-13 · `4a0858c`
 
@@ -76,3 +77,46 @@ Közben elkapott hiba: a lábléc stílusába szúrt médialekérdezés kettév�
 - **Technika – 9.** Minden kapu zöld; de a címtörési hibát egyetlen teszt sem fogta.
 
 A 3. körre: címtörés javítása és teszttel rögzítése.
+
+## 3. kör · 2026-12-13 · `07585d2`
+
+Mi készült: asztalon a munkák címei az oszlophoz igazodó méretűek és kiegyensúlyozott sorúak, hosszú szó nem törik
+közben (telefonon a 32 px-es alapbetűs tesztért a végszükség-törés marad). Új e2e teszt (`no-broken-heading-words`,
+768 és 1440 px, minden oldal): Range-alapon ellenőrzi, hogy egy szó se kerüljön két sorba; a régi CSS-sel visszaállítva
+megbukik a „termékgazdáknak” szón, tehát valóban fogja a hibát.
+
+Mérések: `verify.sh` zöld (74 unit, 807 e2e); a 2. kör CI-ja zöld
+([49136264558](https://github.com/Marcellokah/portfolio/actions/runs/49136264558)).
+
+Értékelés: a látható hiba eltűnt, de egyik design-szempont sem lépett szintet. **Technika – 10**: minden kötelező kapu
+zöld (Lighthouse 100 minden mért oldalon, mobil és asztali profilon; axe AAA két témában; 320 px, 400 %, 32 px-es
+alapbetű, JS nélkül, reduced motion), és az eddig talált összes hibát teszt őrzi.
+
+## 4. kör · 2026-12-13
+
+Mi készült: az aloldalak teteje ugyanabban a felülről érkező, halvány fényben áll, mint a főoldal színpada (`.page-top`
+álelem, a fénykúp tokenjeivel; világos témában is látszik).
+
+Mérések: `verify.sh` zöld (807 e2e); Lighthouse mobil 100/100/100/100: `/`, `/rolam`, `/valtozasok`,
+`/munkak/spartancode-hu`, `/en/work/ai-infrastruktura`; asztali `/rolam` 100.
+
+Értékelés: finom, helyes lépés, de az **Egység** a szigorú mérce szerint 8 marad: a fény csak telefonon, sötét témában
+feltűnő, asztalon alig. A pontszámok a 3. körhöz képest nem javultak.
+
+## Lezárás: mi kellene a 10-hez
+
+A 3. és a 4. kör után a design-szempontok nem javultak érdemben. A maradék hiányok nem csiszolással, hanem tartalmi vagy
+irányváltó döntéssel oldhatók meg, ezért itt zárom a köröket:
+
+- **Egyediség (7) és Vizuál/mozgás (7):** a munkák szekciója a hero és a stack után a legsablonosabb rész. Egy
+  Apple-szintű megoldáshoz (például egymásra csúszó, rögzített munkakártyák vagy munkánként saját jelenet) új
+  mozgástervre és akadálymentességi tervre van szükség (rögzített kártyák alá bújó fókusz, WCAG 2.4.11). Ez egy teljes
+  kör munkája, nem javítás.
+- **Full-stack (7):** a titkos munkák (e-ügyintézés, AI-infrastruktúra, PO-asszisztens) csak folyamatábrával mutathatók,
+  mert a megrendelő nem nevezhető meg, és képernyőkép sem tehető ki. Erősebb bizonyítékhoz valós, kiadható anyag kell
+  (anonimizált architektúraábra, kódrészlet, nyilvános repó), és ezt csak a tulajdonos hagyhatja jóvá. Kitalált metrika
+  nem kerülhet fel.
+- **Mobil (7):** a stack-jelenet után telefonon hosszú üres sáv marad, és az alsó menü görgetés közben a tartalom fölött
+  lebeg. Jó megoldásnak az alsó menü görgetésre rejtése tűnik, de ez JS-t igényel, ezért külön döntés.
+- **Egység (8):** az esettanulmányok specifikációs fejléce hűvösebb, mint a főoldal színpada. Saját fejléc-jelenet kellene
+  hozzájuk (például a lámpa fénye a címen).
