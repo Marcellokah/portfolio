@@ -315,6 +315,12 @@ const plates = groups
       .plate.last :is(.face, .callout) {
         animation-name: focus-last;
       }
+      /* Amíg a lemezek egymáson fekszenek, a rétegnevek egymásra csúsznának: csak a szétnyílás közben jönnek elő. */
+      .callout > .area {
+        animation: callout-in linear both;
+        animation-timeline: --scene;
+        animation-range: cover 18% cover 30%;
+      }
       @media (min-width: 64rem) {
         .pin {
           padding-bottom: 2rem;
@@ -324,6 +330,11 @@ const plates = groups
           --gap: clamp(3rem, min(6vw, 8.5svh), 5.5rem);
         }
       }
+    }
+  }
+  @keyframes callout-in {
+    from {
+      opacity: 0;
     }
   }
   @keyframes explode {

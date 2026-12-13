@@ -376,3 +376,11 @@ test('telefonon a munkák és a pálya lapozható kártyasor; 22rem alatt és ta
     })
     .toBe(true);
 });
+
+test('a hero alakja nem lóg rá a bemutatkozásra', async ({ page }, info) => {
+  test.skip(info.project.name === 'w1440', 'asztalon az alak középen, a szöveg mellette áll');
+  await page.goto('/');
+  const img = (await page.locator('[data-stage] .figure img').boundingBox())!;
+  const intro = (await page.locator('[data-stage] .intro').boundingBox())!;
+  expect(img.y + img.height).toBeLessThanOrEqual(intro.y + 1);
+});

@@ -251,6 +251,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 14,
+    date: '2026-12-13',
+    hu: {
+      title: 'Telefonos csiszolás: alak és stack',
+      points: [
+        'Telefonon és tableten a hero alakja pontosan a név és a bemutatkozás közti helyet kapja, így a lába nem lóg rá a szövegre.',
+        'A stack-jelenetben a rétegnevek csak a lemezek szétnyílása közben jelennek meg, így előtte nem csúsznak egymásra.',
+      ],
+    },
+    en: {
+      title: 'Phone polish: the figure and the stack',
+      points: [
+        'On phones and tablets the hero figure gets exactly the space between the name and the intro, so its feet no longer overlap the text.',
+        'In the stack scene the layer names only appear while the plates open, so they no longer pile up before that.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

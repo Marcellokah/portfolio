@@ -307,10 +307,23 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       flex: none;
       margin-bottom: clamp(0.5rem, 2svh, 1.25rem);
     }
+    /* Az alak pontosan a név és a bemutatkozás közti helyet kapja: a kép a doboz magasságához igazodik
+       (abszolút, a doboz magassága határozott), így a lába sosem lóg rá a szövegre. */
     .figure {
       flex: 1 1 0;
+      align-self: stretch;
       min-height: 13rem;
       margin-top: var(--space-4);
+    }
+    .figure img {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      height: 100%;
+      translate: -50% 0;
+    }
+    .floor {
+      width: min(100%, 24rem);
     }
     .string {
       height: 1.25rem;
