@@ -18,6 +18,22 @@
     { passive: true },
   );
 
+  // 1b. Telefonos kártyasorok: Tabbal egy félig kilógó kártyára lépve a böngésző nem lapoz oda; itt a sáv a
+  // fókuszt kapó kártyát a helyére görgeti. Csak akkor, ha a sáv valóban oldalra görgethető.
+  [].forEach.call(document.querySelectorAll('[data-work-list], .career .log'), function (rail) {
+    rail.addEventListener('focusin', function (e) {
+      if (rail.scrollWidth <= rail.clientWidth + 1) return;
+      var card = e.target.closest('[data-work-list] > li, .log > li');
+      if (!card) return;
+      var to =
+        rail.scrollLeft +
+        card.getBoundingClientRect().left -
+        rail.getBoundingClientRect().left -
+        (parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0);
+      rail.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  });
+
   // 2. Átvilágítás: a lámpa tervrajzzá „világítja át” az oldalt. Minden komponens keretet és nevet kap, mellette
   // az élőben megszámolt elemszámát; a panel a build valós adatait mutatja. Bekapcsoláskor egy fénysáv söpör végig.
   var btns = [].slice.call(document.querySelectorAll('[data-xray-toggle]'));

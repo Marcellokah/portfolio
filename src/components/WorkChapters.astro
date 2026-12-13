@@ -28,12 +28,12 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
 };
 ---
 
-<section class="work" id={id} aria-labelledby="work-h" data-c="WorkChapters">
+<section class="work rail-scope" id={id} aria-labelledby="work-h" data-c="WorkChapters">
   <div class="wrap">
     <h2 id="work-h" class="title">{t(lang, 'home.work')}</h2>
     <p class="intro">{t(lang, 'home.workLead')}</p>
 
-    <ol class="chapters" role="list" data-work-list>
+    <ol class="chapters rail" role="list" data-work-list>
       {
         featured.map((e, i) => {
           const d = e.data;
@@ -74,6 +74,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
         })
       }
     </ol>
+    <div class="rail-bar" aria-hidden="true"><span></span></div>
 
     {
       archive.length > 0 && (
@@ -95,6 +96,70 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     }
   </div>
 </section>
+
+<style is:global>
+/* Telefonos kártyasor (munkák, pálya): 22–48rem között oldalra lapozható, beakadó sor, a következő kártya széle
+     kilátszik, alatta fénycsík mutatja a helyet. Csak CSS. 22rem (352 px) alatt – kis telefon, 400%-os nagyítás –
+     függőleges lista marad, hogy semmi ne kívánjon két irányú görgetést. A sáv és a csík közös szülője a
+     timeline-scope-ot adja (.rail-scope). A pálya (Timeline) is ezt használja; csak a főoldalon van, ezért itt él. A komponensek saját lista-szabályait (padding, margó)
+     felül kell írnia, ezért a szelektor erősebb. */
+  .rail-bar {
+    display: none;
+  }
+  @media (min-width: 22rem) and (max-width: 47.99rem) {
+    .rail-scope {
+      timeline-scope: --rail;
+    }
+    html .rail-scope .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: min(84%, 24rem);
+      align-items: start;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter) 1.25rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+      scroll-timeline: --rail inline;
+    }
+    html .rail-scope .rail::-webkit-scrollbar {
+      display: none;
+    }
+    html .rail-scope .rail > * {
+      scroll-snap-align: start;
+    }
+    .rail-bar {
+      display: block;
+      height: 2px;
+      margin-top: 0.5rem;
+      background: var(--line-strong);
+      overflow: hidden;
+    }
+    .rail-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--spark);
+      transform-origin: 0 50%;
+      transform: scaleX(0.2);
+    }
+    @supports (animation-timeline: scroll()) {
+      .rail-bar > span {
+        animation: rail-fill linear both;
+        animation-timeline: --rail;
+      }
+    }
+  }
+  @keyframes rail-fill {
+    from {
+      transform: scaleX(0.2);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>
 
 <style>
   .work {
@@ -217,9 +282,58 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     }
   }
 
-  /* Telefonon és tableten nincs rögzítés: a bizonyíték a nézetbe érve kicsit kisebbről, alulról áll a helyére. */
+  /* Telefonon (22–48rem) saját koreográfia: oldalra lapozható, beakadó (scroll-snap) kártyasor, a következő
+     kártya széle kilátszik. Csak CSS, JavaScript nélkül is ugyanígy működik. 22rem (352 px) alatt (kis telefon,
+     400%-os nagyítás) egyszerű függőleges lista marad, hogy semmi ne kívánjon két irányú görgetést. */
+  @media (min-width: 22rem) and (max-width: 47.99rem) {
+    .chapters {
+      gap: 0.875rem;
+    }
+    .chapter {
+      gap: var(--space-5);
+      align-content: start;
+      padding: 1rem 1rem 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 1.5rem;
+      background: var(--surface);
+    }
+    .chapter > .visual {
+      order: -1;
+    }
+    .chapter h3 {
+      font-size: var(--step-2);
+    }
+    .chapter .open {
+      margin-top: var(--space-5);
+    }
+  }
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 22rem) and (max-width: 47.99rem) {
+      /* A középen álló kártya bizonyítéka teljes méretű, a szélen kilógóé kicsit kisebb (csak transform; a
+         linkek mérete nem változik). */
+      .chapter > .visual {
+        animation: rail-card linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+  @keyframes rail-card {
+    0% {
+      transform: scale(0.88);
+    }
+    40%,
+    60% {
+      transform: none;
+    }
+    100% {
+      transform: scale(0.88);
+    }
+  }
+
+  /* Tableten (és 22rem alatt) nincs rögzítés: a bizonyíték a nézetbe érve kicsit kisebbről, alulról áll a helyére. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (max-width: 21.99rem),
+      (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (max-width: 63.99rem) {
       .visual > :global(*) {
         animation: arrive linear both;
         animation-timeline: view();

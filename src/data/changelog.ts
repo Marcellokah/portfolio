@@ -213,6 +213,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 12,
+    date: '2026-12-13',
+    hu: {
+      title: 'Telefonra tervezett munkák és pálya',
+      points: [
+        'Telefonon a munkák oldalra lapozható, beakadó kártyasorban állnak, elöl a bizonyítékkal; a következő kártya széle kilátszik, alul egy fénycsík mutatja, hol tartasz.',
+        'A pálya ugyanígy lapozható: kártyánként egy állomás, felül vízszintes idővonallal. Csak CSS, JavaScript nélkül is így működik; 352 px alatt (és 400%-os nagyításnál) függőleges lista marad.',
+        'A CSS mostantól az oldalba ágyazva érkezik: három renderelést blokkoló kéréssel kevesebb (esettanulmány LCP mobilprofilon 1,5 s → 1,2 s).',
+      ],
+    },
+    en: {
+      title: 'Work and career designed for phones',
+      points: [
+        'On phones the work sits in a sideways, snapping card row with the evidence first; the edge of the next card peeks in, and a line of light shows where you are.',
+        'The career swipes the same way: one stop per card, with a horizontal timeline on top. Pure CSS, so it works without JavaScript; below 352 px (and at 400% zoom) it stays a vertical list.',
+        'All CSS is now inlined into each page: three fewer render-blocking requests (case-study LCP 1.5 s → 1.2 s on the mobile profile).',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

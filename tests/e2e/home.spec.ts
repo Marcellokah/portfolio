@@ -344,3 +344,35 @@ test.describe('JavaScript nélkül', () => {
     await expect(page.locator('footer a[href^="mailto:"]')).toBeVisible();
   });
 });
+
+test('telefonon a munkák és a pálya lapozható kártyasor; 22rem alatt és tableten függőleges lista', async ({ page }, info) => {
+  await page.goto('/');
+  const rails = ['[data-work-list]', '.career .log'];
+  const rail = info.project.name === 'w375';
+  for (const sel of rails) {
+    const el = page.locator(sel);
+    const m = await el.evaluate((e) => ({
+      snap: getComputedStyle(e).scrollSnapType,
+      over: e.scrollWidth > e.clientWidth + 1,
+    }));
+    expect(m.over, sel).toBe(rail);
+    expect(m.snap.startsWith('x'), sel).toBe(rail);
+  }
+  if (!rail) return;
+  // A kártyasor billentyűvel is bejárható: a következő munka linkjére lépve a sáv odagörget.
+  const list = page.locator('[data-work-list]');
+  const second = list.locator('h3 a').nth(1);
+  await list.locator('h3 a').first().focus();
+  await page.keyboard.press('Tab');
+  await expect(second).toBeFocused();
+  await expect
+    .poll(() => list.evaluate((e) => e.scrollLeft))
+    .toBeGreaterThan(100);
+  // A görgetés sima: megvárjuk, míg a link teljesen a nézetbe ér.
+  await expect
+    .poll(async () => {
+      const b = (await second.boundingBox())!;
+      return b.x >= 0 && b.x + b.width <= page.viewportSize()!.width;
+    })
+    .toBe(true);
+});

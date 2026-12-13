@@ -11,9 +11,10 @@ interface Props {
 const { lang, id, items } = Astro.props;
 ---
 
-<section class="career wrap" id={id} aria-labelledby="exp-h" data-c="Timeline">
+<section class="career wrap rail-scope" id={id} aria-labelledby="exp-h" data-c="Timeline">
   <h2 id="exp-h" class="title">{t(lang, 'home.experience')}</h2>
-  <ol class="log" role="list">
+  {/* Telefonon a lista oldalra görgethető sáv: billentyűvel is fókuszálható, hogy nyilakkal lapozható legyen. */}
+  <ol class="log rail" role="list" tabindex="0" aria-labelledby="exp-h">
     {
       items.map((it) => (
         <li>
@@ -30,6 +31,7 @@ const { lang, id, items } = Astro.props;
       ))
     }
   </ol>
+  <div class="rail-bar" aria-hidden="true"><span></span></div>
 </section>
 
 <style>
@@ -135,8 +137,44 @@ const { lang, id, items } = Astro.props;
       margin-top: 0;
     }
   }
+  /* Telefonon (22–48rem) saját koreográfia: oldalra lapozható, beakadó (scroll-snap) pálya: kártyánként egy állomás, felül vízszintes idővonallal, a következő
+     kártya széle kilátszik. Csak CSS, JavaScript nélkül is ugyanígy működik. 22rem (352 px) alatt (kis telefon,
+     400%-os nagyítás) egyszerű függőleges lista marad, hogy semmi ne kívánjon két irányú görgetést. */
+  @media (min-width: 22rem) and (max-width: 47.99rem) {
+    .log {
+      padding-top: 0;
+    }
+    .log::before,
+    .log::after {
+      content: none;
+    }
+    /* Állomásonként egy szakasz a vízszintes idővonalból, a pötty a szakasz elején. */
+    .log > li {
+      padding: 2.25rem 1.25rem 0 0;
+    }
+    .log > li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0.4375rem;
+      height: 1px;
+      background: var(--line-strong);
+    }
+    .log > li:last-child::before {
+      right: 50%;
+    }
+    .dot {
+      left: 0;
+      top: 0;
+    }
+    .log:focus-visible {
+      outline-offset: -2px;
+    }
+  }
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (max-width: 21.99rem),
+      (prefers-reduced-motion: no-preference) and (min-height: 34rem) and (min-width: 48rem) {
       .log::after {
         animation: fill linear both;
         animation-timeline: --log;

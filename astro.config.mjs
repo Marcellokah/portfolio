@@ -12,7 +12,8 @@ export default defineConfig({
   scopedStyleStrategy: 'class',
   site: SITE,
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // A CSS az oldalba ágyazva érkezik: a mobilprofilon három renderelést blokkoló kérés helyett egy sem.
+  build: { format: 'file', inlineStylesheets: 'always' },
   i18n: {
     defaultLocale: 'hu',
     locales: ['hu', 'en'],
