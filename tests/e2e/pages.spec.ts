@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { allPages } from './helpers';
+import { allPages, expectNoHorizontalOverflow, runAxe } from './helpers';
 
 const isEn = (p: string) => /^\/en(\/|$)/.test(p);
 const casePages = allPages().filter((p) => /^\/(en\/work|munkak)\//.test(p));
@@ -122,4 +122,49 @@ test('a 404-oldalak mindkét nyelvre linkelnek', async ({ page }) => {
     await expect(page.locator('main a[href="/"]')).toHaveCount(1);
     await expect(page.locator('main a[href="/en"]')).toHaveCount(1);
   }
+});
+
+// A portfólió esettanulmányában képlapozó mutatja az első változat (v1) képeit.
+for (const path of ['/munkak/portfolio', '/en/work/portfolio']) {
+  test(`képlapozó ${path}: nyolc kép alt-szöveggel, gombokkal és számlálóval lapozható`, async ({ page }) => {
+    await page.goto(path);
+    const g = page.locator('[data-gallery]');
+    const slides = g.locator('[data-gallery-track] > li');
+    await expect(slides).toHaveCount(8);
+    for (const img of await g.locator('img').all()) expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(10);
+    const prev = g.locator('[data-gallery-prev]');
+    const next = g.locator('[data-gallery-next]');
+    const count = g.locator('[data-gallery-count]');
+    await expect(prev).toHaveAccessibleName(path.startsWith('/en') ? 'Previous image' : 'Előző kép');
+    await expect(count).toHaveText('1 / 8');
+    await expect(prev).toHaveAttribute('aria-disabled', 'true');
+    await g.scrollIntoViewIfNeeded();
+    await next.click();
+    await expect(count).toHaveText('2 / 8');
+    // A második kép a sáv bal szélén áll.
+    await expect
+      .poll(async () => Math.abs(Math.round((await slides.nth(1).boundingBox())!.x - (await g.locator('[data-gallery-track]').boundingBox())!.x)))
+      .toBe(0);
+    await prev.click();
+    await expect(count).toHaveText('1 / 8');
+    for (let i = 2; i <= 8; i++) {
+      await next.click();
+      await expect(count).toHaveText(`${i} / 8`);
+    }
+    await expect(count).toHaveText('8 / 8');
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expectNoHorizontalOverflow(page);
+    await runAxe(page);
+  });
+}
+
+test.describe('képlapozó JavaScript nélkül', () => {
+  test.use({ javaScriptEnabled: false });
+  test('a sáv görgethető és fókuszálható, a gombok rejtve', async ({ page }) => {
+    await page.goto('/munkak/portfolio');
+    await expect(page.locator('[data-gallery-ctrl]')).toBeHidden();
+    const track = page.locator('[data-gallery-track]');
+    await expect(track).toHaveAttribute('tabindex', '0');
+    expect(await track.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+  });
 });

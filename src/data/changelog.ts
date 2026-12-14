@@ -539,6 +539,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 27,
+    date: '2026-12-14',
+    hu: {
+      title: 'Képlapozó az első változat képeivel',
+      points: [
+        'A portfólió esettanulmányában friss nyitókép van a mai oldalról, és egy lapozó nyolc képpel az első, képregényes noir változatról: nyitókép asztalon és mobilon, munkák, stack, pálya, kapcsolat és egy esettanulmány.',
+        'A lapozó gombjai és számlálója JavaScripttel jelennek meg; nélküle a sáv ujjal, görgetősávval vagy a nyilakkal lapozható. Minden képnek leíró alt-szövege és felirata van.',
+      ],
+    },
+    en: {
+      title: 'A carousel with screenshots of the first version',
+      points: [
+        'The portfolio case study has a fresh cover of today’s site and a carousel of eight screenshots of the first, comic-book noir version: the opening screen on desktop and mobile, the work, stack, career and contact sections, and a case study.',
+        'The carousel’s buttons and counter appear with JavaScript; without it the strip scrolls by swipe, scrollbar or arrow keys. Every image has descriptive alt text and a caption.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

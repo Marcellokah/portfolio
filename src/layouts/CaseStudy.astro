@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
 import Device from '../components/Device.astro';
 import Diagram from '../components/Diagram.astro';
+import Gallery from '../components/Gallery.astro';
 import Lamp from '../components/Lamp.astro';
 import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
@@ -151,6 +152,8 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
       </div>
       <Prose><Content /></Prose>
     </div>
+
+    {d.gallery && !d.confidential && <Gallery lang={lang} title={d.gallery.title} items={d.gallery.items} />}
 
     <nav class="wrap pager" aria-label={t(lang, 'work.pager')}>
       {

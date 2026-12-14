@@ -550,3 +550,8 @@ linkek a sávban tördelődnek. Az alak megkapta a menü helyét (álló telefon
 asztali, osztott elrendezés. Tesztek: menü-viselkedés, JS nélküli tartalék, alakméret és átfedés 8 telefonméreten.
 A /comic nézet a 25. körben kikerült, ezért ott nincs külön bőr.
 Asztalon a hero gombjai a --wrap sávhoz igazodnak (a tulajdonos észrevétele), teszt 1440/1920/2560 px-en.
+
+## 27. kör – képlapozó a v1 képeivel
+Friss portfolio-v2-desktop.png (scripts/capture-self.mjs). Új Gallery komponens (scroll-snap sáv, JS-sel előző/következő és
+számláló, aria-roledescription), a work-sémában gallery mező (titkos munkán tiltva). 8 v1-kép a v1 tagből buildelve; a régi
+bemutatkozó szöveget mutató Rólam-képek kimaradtak.

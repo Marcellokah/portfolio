@@ -35,10 +35,18 @@ export function makeWorkSchema<T extends z.ZodTypeAny>(image: () => T) {
           }),
         )
         .optional(),
+      // Képernyőkép-lapozó a belső oldalon (pl. egy korábbi változat képei).
+      gallery: z
+        .object({
+          title: z.string().min(1),
+          items: z.array(z.object({ src: image(), alt: z.string().min(1), caption: z.string().min(1) })).min(2),
+        })
+        .optional(),
       // A folyamat rajza: függőleges lista, futó pipeline, sávos folyamat vagy beszélgetés.
       diagram: z.enum(['flow', 'pipeline', 'lanes', 'chat']).optional(),
     })
     .refine((d) => !(d.confidential && d.cover), { message: 'Titkos esettanulmányon nem lehet kép.', path: ['cover'] })
+    .refine((d) => !(d.confidential && d.gallery), { message: 'Titkos esettanulmányon nem lehet kép.', path: ['gallery'] })
     .refine((d) => !d.cover || !!d.coverAlt, { message: 'A képhez alt-szöveg kell.', path: ['coverAlt'] });
 }
 

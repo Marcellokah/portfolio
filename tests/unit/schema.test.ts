@@ -27,6 +27,15 @@ describe('workSchema', () => {
     const r = schema.safeParse({ ...minimal, confidential: true, cover: { src: 'x' }, coverAlt: 'x' });
     expect(r.success).toBe(false);
   });
+  it('elutasítja a képlapozót titkos esettanulmányon', () => {
+    const items = [1, 2].map(() => ({ src: { src: 'x' }, alt: 'x', caption: 'x' }));
+    expect(schema.safeParse({ ...minimal, gallery: { title: 'x', items } }).success).toBe(true);
+    expect(schema.safeParse({ ...minimal, confidential: true, gallery: { title: 'x', items } }).success).toBe(false);
+  });
+  it('a képlapozó minden képéhez alt-szöveg kell', () => {
+    const items = [1, 2].map(() => ({ src: { src: 'x' }, alt: '', caption: 'x' }));
+    expect(schema.safeParse({ ...minimal, gallery: { title: 'x', items } }).success).toBe(false);
+  });
   it('elutasítja a képet alt-szöveg nélkül', () => {
     const r = schema.safeParse({ ...minimal, cover: { src: 'x' } });
     expect(r.success).toBe(false);

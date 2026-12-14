@@ -1,0 +1,236 @@
+---
+// Képernyőkép-lapozó egy esettanulmányhoz. A képek egyforma 16:10-es keretben, vízszintes, beugró (scroll-snap) sávban
+// állnak; a telefonos képek a keret közepén, teljes magasságukban. JavaScripttel előző/következő gomb és számláló
+// jár hozzá, nélküle a sáv ujjal, görgetősávval és a nyilakkal (fókuszban) lapozható.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Lang } from '../config/site';
+import { t } from '../i18n/utils';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  items: { src: ImageMetadata; alt: string; caption: string }[];
+}
+const { lang, title, items } = Astro.props;
+const n = items.length;
+---
+
+<section class="wrap gallery" aria-labelledby="gallery-h" aria-roledescription={t(lang, 'gallery.role')} data-gallery data-c="Gallery">
+  <div class="top">
+    <h2 id="gallery-h">{title}</h2>
+    <div class="ctrl" data-gallery-ctrl hidden>
+      <button type="button" class="nav" data-gallery-prev aria-controls="gallery-track" aria-disabled="true">
+        <Icon name="back" /><span class="visually-hidden">{t(lang, 'gallery.prev')}</span>
+      </button>
+      <span class="count mono" aria-live="polite" data-gallery-count>1 / {n}</span>
+      <button type="button" class="nav" data-gallery-next aria-controls="gallery-track">
+        <Icon name="arrow" /><span class="visually-hidden">{t(lang, 'gallery.next')}</span>
+      </button>
+    </div>
+  </div>
+  <ul class="track" id="gallery-track" role="list" tabindex="0" aria-label={title} data-gallery-track>
+    {
+      items.map((it, i) => {
+        const tall = it.src.height > it.src.width;
+        return (
+          <li aria-roledescription={t(lang, 'gallery.slide')} aria-label={`${i + 1} / ${n}`}>
+            <figure>
+              <div class:list={['frame', { tall }]}>
+                <Image
+                  src={it.src}
+                  alt={it.alt}
+                  widths={tall ? [240, 400, 600] : [480, 960, 1440, 2000]}
+                  sizes={tall ? '(min-width: 64rem) 20rem, 30vw' : '(min-width: 64rem) 64rem, 92vw'}
+                  format="webp"
+                  quality={78}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <figcaption>{it.caption}</figcaption>
+            </figure>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<script is:inline>
+  (function () {
+    [].forEach.call(document.querySelectorAll('[data-gallery]'), function (g) {
+      var track = g.querySelector('[data-gallery-track]');
+      var prev = g.querySelector('[data-gallery-prev]');
+      var next = g.querySelector('[data-gallery-next]');
+      var count = g.querySelector('[data-gallery-count]');
+      var n = track.children.length;
+      var still = matchMedia('(prefers-reduced-motion: reduce)');
+      var slides = [].slice.call(track.children);
+      var left = function (i) {
+        return slides[i].offsetLeft - slides[0].offsetLeft;
+      };
+      // Az a kép az aktuális, amelyiknek a bal széle a legközelebb van a sáv görgetett helyéhez.
+      var at = function () {
+        var best = 0;
+        slides.forEach(function (s, i) {
+          if (Math.abs(left(i) - track.scrollLeft) < Math.abs(left(best) - track.scrollLeft)) best = i;
+        });
+        return best;
+      };
+      var show = function (i) {
+        count.textContent = i + 1 + ' / ' + n;
+        prev.setAttribute('aria-disabled', String(i === 0));
+        next.setAttribute('aria-disabled', String(i === n - 1));
+      };
+      // A cél külön számon marad: gyors, egymás utáni kattintásnál nem a sima görgetés közbülső helyzetéből lép.
+      var cur = 0;
+      var settle = 0;
+      var busy = false;
+      var go = function (d) {
+        cur = Math.max(0, Math.min(n - 1, cur + d));
+        busy = Math.abs(left(cur) - track.scrollLeft) > 1;
+        track.scrollTo({ left: left(cur), behavior: still.matches ? 'auto' : 'smooth' });
+        show(cur);
+      };
+      g.classList.add('js');
+      g.querySelector('[data-gallery-ctrl]').hidden = false;
+      prev.addEventListener('click', function () {
+        go(-1);
+      });
+      next.addEventListener('click', function () {
+        go(1);
+      });
+      // Ujjal vagy billentyűvel lapozva a görgetés végén a valós helyzet lesz a cél; a gombos görgetés végén a cél marad.
+      var sync = function () {
+        if (busy) busy = false;
+        else cur = at();
+        show(cur);
+      };
+      track.addEventListener(
+        'scroll',
+        function () {
+          clearTimeout(settle);
+          settle = setTimeout(sync, 120);
+        },
+        { passive: true },
+      );
+      addEventListener('resize', sync);
+      sync();
+    });
+  })();
+</script>
+
+<style>
+  /* Asztalon a keret legfeljebb 64rem széles: egy kép a feliratával együtt egy képernyőn elfér. */
+  .gallery {
+    width: min(100% - 2 * var(--gutter), 64rem);
+    margin-top: clamp(4rem, 3rem + 5vw, 8rem);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+  }
+  h2 {
+    font-size: var(--step-2);
+    font-weight: 750;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+  }
+  .ctrl {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .ctrl[hidden] {
+    display: none;
+  }
+  .count {
+    min-width: 4.5ch;
+    color: var(--muted);
+    font-size: var(--step--1);
+    text-align: center;
+  }
+  .nav {
+    display: grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .nav:hover:not([aria-disabled='true']) {
+    border-color: var(--text);
+    background: var(--surface-2);
+  }
+  .nav[aria-disabled='true'] {
+    color: var(--muted);
+    border-color: var(--line);
+    cursor: default;
+  }
+  .track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+  }
+  /* JavaScripttel a gombok lapoznak, a görgetősáv elrejthető; nélküle látszik, hogy a sáv oldalra görgethető. */
+  .js .track {
+    scrollbar-width: none;
+  }
+  .js .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+  }
+  .track > li {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  figure {
+    margin: 0;
+  }
+  .frame {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-l);
+    background: var(--surface);
+  }
+  .frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .frame.tall :global(img) {
+    object-fit: contain;
+    object-position: center;
+  }
+  figcaption {
+    max-width: 60ch;
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+</style>
