@@ -50,6 +50,9 @@ for (const h of HOMES) {
       expect(await rows.count()).toBeGreaterThan(0);
       const orders = await page.locator('[data-work-list] [data-order]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-order'))));
       expect(orders).toEqual([...orders].sort((a, b) => a - b));
+      // A tulajdonos sorrendje: 2. a spartancode.hu, 4. ez a portfólió (a többi relatív sorrendje változatlan).
+      const slugs = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('href')!.split('/').pop()));
+      expect(slugs).toEqual(['ai-infrastruktura', 'spartancode-hu', 'e-ugyintezes', 'portfolio', 'po-asszisztens']);
       for (const href of await rows.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) {
         expect(href!.startsWith(h.workPrefix)).toBe(true);
         const res = await page.request.get(href!);
@@ -482,3 +485,58 @@ test('a lámpa húzókapcsolója: hoverre felirat jelzi, mire való, a neve vál
   await bead.hover();
   await expect.poll(() => hint.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
 });
+
+test('a zsinór rugós inga: húzáskor a búrán marad, lehúzva témát vált, puszta lengetésre nem', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const bead = page.locator('[data-cord]');
+  await expect(bead).toBeVisible();
+  const geo = () =>
+    page.evaluate(() => {
+      const c = document.querySelector('[data-stage] .cord')!;
+      const s = c.querySelector('.string')!.getBoundingClientRect();
+      const b = c.querySelector('[data-cord]')!.getBoundingClientRect();
+      const lamp = document.querySelector('[data-stage] .lamp-svg')!.getBoundingClientRect();
+      return { strTop: s.top, strBottom: s.bottom, beadTop: b.top, lampBottom: lamp.bottom };
+    });
+  const rest = await geo();
+  const box = (await bead.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  // Lehúzva: a zsinór megnyúlik, de a teteje a búránál marad, a fogantyú a végén.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y + 50, { steps: 8 });
+  const pulled = await geo();
+  expect(pulled.strBottom - pulled.strTop).toBeGreaterThan(rest.strBottom - rest.strTop + 20);
+  expect(Math.abs(pulled.strTop - rest.strTop)).toBeLessThan(3);
+  expect(pulled.strTop).toBeLessThan(pulled.lampBottom);
+  expect(pulled.beadTop).toBeLessThan(pulled.strBottom);
+  await page.mouse.up();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // Visszaleng és megnyugszik.
+  await expect.poll(async () => Math.abs((await geo()).strBottom - rest.strBottom), { timeout: 8000 }).toBeLessThan(1.5);
+  // Csak oldalra meglengetve: nincs váltás.
+  const b2 = (await bead.boundingBox())!;
+  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b2.x + b2.width / 2 + 30, b2.y + b2.height / 2 + 2, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+for (const h of [
+  { path: '/', reply: /pár napon belül/g },
+  { path: '/en', reply: /within a few days/g },
+]) {
+  test(`a kapcsolat ${h.path}: lámpa helyett a cím pontja a fényforrás, a válaszidő csak egyszer szerepel`, async ({ page }) => {
+    await page.goto(h.path);
+    const footer = page.locator('footer.contact');
+    await expect(footer.locator('.lamp-svg')).toHaveCount(0);
+    await expect(footer.locator('h2 [data-signal]')).toHaveText('.');
+    const text = (await footer.textContent()) ?? '';
+    expect(text.match(h.reply)?.length).toBe(1);
+  });
+}

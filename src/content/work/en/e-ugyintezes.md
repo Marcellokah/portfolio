@@ -6,7 +6,7 @@ period: "2026 – ongoing"
 team: "a development team of three"
 stack: ["Vue", "Node.js", "MariaDB", "MongoDB", "Kubernetes", "low-code platform"]
 status: "in-progress"
-order: 4
+order: 3
 featured: true
 confidential: true
 links: []

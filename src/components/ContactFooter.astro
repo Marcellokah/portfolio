@@ -5,13 +5,12 @@ import { LATEST } from '../data/changelog';
 import { routePath, t } from '../i18n/utils';
 import { minify } from '../lib/minify';
 import Icon from './Icon.astro';
-import Lamp from './Lamp.astro';
 import { BUILD } from '../lib/build-info';
 
 interface Props {
   lang: Lang;
   lead: string;
-  /** A 404-oldalon a fenti, kialudt lámpa a főszereplő; ott a lábléc lámpa nélkül áll. */
+  /** A 404-oldalon a fenti, kialudt lámpa a főszereplő; ott a lábléc fénye sem ég. */
   lamp?: boolean;
 }
 const { lang, lead, lamp = true } = Astro.props;
@@ -23,14 +22,17 @@ const profiles = [
   { href: SITE.profiles.instagram, label: 'Instagram', icon: 'instagram' as const },
 ];
 const round = `v2 · ${LATEST.round}. ${t(lang, 'changelog.round')} · ${LATEST.date}`;
+// A cím záró pontja a szekció fényforrása: a pont helyén ugyanaz a fénypont ég, ami a bemutatkozás sínjén fut.
+const title = t(lang, 'footer.title');
+const [head, dot] = title.endsWith('.') ? [title.slice(0, -1), '.'] : [title, ''];
 const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST.date}`;
 ---
 
 <footer class="contact" id={id} aria-labelledby="contact-h" data-c="ContactFooter">
-  {lamp && <div class="glow" aria-hidden="true" />}
   <div class="wrap inner">
-    {lamp && <Lamp id="foot-lamp" class="lamp" cord={70} />}
-    <h2 id="contact-h" class="title">{t(lang, 'footer.title')}</h2>
+    <h2 id="contact-h" class="title">
+      {head}{dot && <span class:list={['dot', { lit: lamp }]} data-signal>{dot}</span>}
+    </h2>
     <p class="lead">{lead}</p>
     <div class="actions">
       <a class="btn primary big" href={`mailto:${mail}`}><Icon name="mail" />{t(lang, 'footer.cta')}</a>
@@ -38,7 +40,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
         <Icon name="copy" /><span data-copy-label>{t(lang, 'footer.copy')}</span>
       </button>
     </div>
-    <p class="addr"><span class="mono">{mail}</span> <span class="muted">{t(lang, 'footer.reply')}</span></p>
+    <p class="addr"><span class="mono">{mail}</span> <span class="muted">{t(lang, 'footer.based')}</span></p>
     <ul class="profiles" role="list" aria-label={t(lang, 'footer.socials')}>
       {
         profiles.map((p) => (
@@ -85,25 +87,61 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
     }
   }
-  .glow {
+  /* A cím záró pontja a fényforrás. A pont maga szöveg marad (a felolvasó mondatvégnek hallja), csak átlátszó;
+     a helyén egy izzó kör ül, körülötte a szekcióra terülő fény. A fény a szekción belül fut ki (overflow: clip). */
+  .dot {
+    position: relative;
+    display: inline-block;
+  }
+  .dot.lit {
+    color: transparent;
+  }
+  .dot.lit::before,
+  .dot.lit::after {
+    content: '';
     position: absolute;
     left: 50%;
-    top: 0;
-    width: min(140vw, 70rem);
-    height: 46rem;
-    translate: -50% 0;
-    background:
-      radial-gradient(ellipse 18% 40% at 50% 14%, rgb(var(--glow-rgb) / 0.22), transparent 70%),
-      radial-gradient(ellipse 50% 80% at 50% 10%, rgb(var(--glow-rgb) / 0.09), transparent 72%);
-    opacity: var(--light-strength);
     pointer-events: none;
-    /* A fény a felette álló szakasz sötétjéből bomlik ki: a teteje elhalványul, így nincs éles vízszintes vágás
-       a szakasz határán (a fényfolt sugara a doboz teteje fölé is érne). */
-    -webkit-mask-image: linear-gradient(transparent, #000 14rem);
-    mask-image: linear-gradient(transparent, #000 14rem);
+  }
+  /* Az izzó: fehér mag, meleg perem, kettős ragyogás. */
+  .dot.lit::after {
+    bottom: 0.1em;
+    width: 0.2em;
+    height: 0.2em;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff, #fff6e5 55%, #f1d8ad);
+    box-shadow:
+      0 0 0.12em 0.03em rgb(var(--glow-rgb) / 0.9),
+      0 0 0.6em 0.12em rgb(var(--glow-rgb) / 0.45);
+  }
+  /* Világos témában a fehér izzó elveszne: meleg borostyán mag, vékony peremmel. */
+  :global([data-theme='light']) .dot.lit::after {
+    background: radial-gradient(circle at 40% 35%, #fff3da, #f0b34f 60%, #d98e1c);
+    box-shadow:
+      0 0 0 0.02em rgb(0 0 0 / 0.25),
+      0 0 0.5em 0.1em rgb(240 179 79 / 0.55);
+  }
+  /* A fény: a pontból kiinduló, nagy, lágy kör a szöveg mögött. */
+  .dot.lit::before {
+    z-index: -1;
+    bottom: 0.2em;
+    /* Lapos ellipszis: oldalra messzire, fölfelé csak a szekción belülig fut ki, így a szekció széle nem vágja le. */
+    width: min(130vw, 64rem);
+    height: 16rem;
+    translate: -50% 50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--glow-rgb) / calc(0.2 * var(--light-strength))),
+      rgb(var(--glow-rgb) / calc(0.07 * var(--light-strength))) 45%,
+      transparent
+    );
   }
   .inner {
     position: relative;
+    isolation: isolate;
+    padding-top: clamp(5rem, 3rem + 5vw, 8rem);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -112,11 +150,6 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
   .inner > * {
     max-width: 100%;
     min-width: 0;
-  }
-  .contact :global(.lamp) {
-    width: clamp(6.5rem, 16vw, 9rem);
-    height: auto;
-    margin-bottom: var(--space-6);
   }
   .title {
     max-width: 14ch;
@@ -240,22 +273,45 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       justify-content: center;
     }
   }
+  /* Görgetésre a pont kigyullad, és a fénye kiterül. Addig (betöltéskor, mozgás nélkül) a kész állapot látszik. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
-      .glow {
-        animation: lamp-on linear both;
-        animation-timeline: view();
-        animation-range: entry 20% entry 90%;
+      .dot.lit::after {
+        animation: spark-on linear both;
+        animation-timeline: --signal;
+        animation-range: entry 30% cover 45%;
+      }
+      .dot.lit::before {
+        animation: light-out linear both;
+        animation-timeline: --signal;
+        animation-range: entry 50% cover 55%;
+      }
+      .dot.lit {
+        view-timeline: --signal block;
       }
     }
   }
-  @keyframes lamp-on {
+  @keyframes spark-on {
     from {
       opacity: 0;
-      transform: scaleX(0.5);
+      transform: scale(0.2);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.35);
     }
     to {
-      opacity: var(--light-strength);
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes light-out {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 1;
       transform: none;
     }
   }

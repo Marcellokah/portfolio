@@ -6,6 +6,8 @@ import type { Lang } from '../config/site';
 import { t } from '../i18n/utils';
 import Icon from './Icon.astro';
 import Lamp from './Lamp.astro';
+import cordSrc from '../scripts/cord.js?raw';
+import { minify } from '../lib/minify';
 
 interface Props {
   lang: Lang;
@@ -79,6 +81,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   </div>
 </section>
 
+<script is:inline set:html={minify(cordSrc)} />
+
 <style>
   .stage {
     position: relative;
@@ -119,15 +123,12 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     align-items: center;
     translate: -50% 0;
     transform-origin: 50% 0;
-    transition: transform 0.6s var(--ease);
-  }
-  .cord:has(.bead:hover) {
-    transform: rotate(-5deg);
   }
   .string {
     width: 1.5px;
     height: clamp(2.5rem, 7svh, 4.5rem);
     background: linear-gradient(90deg, var(--line), var(--line-strong), var(--line));
+    transform-origin: 50% 0;
   }
   .bead {
     position: relative;
@@ -139,7 +140,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     border-radius: 50%;
     background: transparent;
     cursor: grab;
-    touch-action: manipulation;
+    touch-action: none;
   }
   .bead:active {
     cursor: grabbing;
@@ -164,7 +165,6 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       inset 0 1px 0 rgb(255 255 255 / 0.28),
       0 0 0 1px var(--line-strong),
       0 0.4rem 0.7rem rgb(0 0 0 / 0.45);
-    transition: transform 0.3s var(--ease);
   }
   /* Derengés a fogantyú körül: hoverre és fókuszra felerősödik (csak az átlátszósága változik). */
   .bead::after {
@@ -180,9 +180,6 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   .bead:hover::after,
   .bead:focus-visible::after {
     opacity: 1;
-  }
-  .bead:hover::before {
-    transform: translateY(0.15rem);
   }
   /* A felirat a fogantyú mellett: hoverre és fókuszra beúszik. A gomb neve a felolvasónak a rejtett szöveg. */
   .hint {
@@ -210,36 +207,6 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     opacity: 1;
     transform: translate(0, -50%);
   }
-  .cord:global(.tug) {
-    animation: tug 0.5s var(--ease);
-  }
-  @keyframes tug {
-    35% {
-      transform: translateY(0.9rem);
-    }
-  }
-  /* Betöltéskor a zsinór egyszer, csillapodva meglendül: jelzi, hogy megfogható. */
-  @media (prefers-reduced-motion: no-preference) {
-    .cord {
-      animation: sway 2.2s 1.2s var(--ease);
-    }
-  }
-  @keyframes sway {
-    0%,
-    100% {
-      transform: none;
-    }
-    20% {
-      transform: rotate(7deg);
-    }
-    45% {
-      transform: rotate(-4deg);
-    }
-    70% {
-      transform: rotate(1.5deg);
-    }
-  }
-
   /* A fénykúp: a búra szájától lefelé, egyre halványabban. Statikus festés, csak az átlátszósága mozog. */
   .beam {
     position: absolute;

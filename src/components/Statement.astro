@@ -151,12 +151,9 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
     font-size: 0.8125rem;
   }
   /* A fénypont: a sín hosszában végigfut. Alapállapotban (és mozgás nélkül) nem látszik, az állomások égnek. */
-  /* A fénypont dobozát a sín teljes méretére feszítjük: így a transform %-a a sín hossza, és a pont (a doboz bal
-     felső sarkában) egy negyedet lépve a következő állomásra ér. A kilógó üres doboz nem görgethető (clip). */
-  .trace {
-    overflow-x: clip;
-    overflow-clip-margin: 2rem;
-  }
+  /* A fénypont dobozát a sín teljes méretére feszítjük: így a transform %-a a sín hossza. A pont a doboz 75%-ánál,
+     az utolsó állomáson ül, és a doboz -75%-ról indul: a kilógó rész balra (asztalon felfelé) esik, ami nem
+     görgethető, így semmit nem kell levágni, és a ragyogás lágyan fut ki. */
   .spark {
     position: absolute;
     inset: 0;
@@ -165,7 +162,7 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
   .spark::before {
     content: '';
     position: absolute;
-    left: 0;
+    left: 75%;
     top: 0;
     width: 0.875rem;
     height: 0.875rem;
@@ -205,6 +202,10 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
       width: 1px;
       height: auto;
       background: linear-gradient(var(--line-strong), var(--line-strong) 85%, transparent);
+    }
+    .spark::before {
+      left: 0;
+      top: 75%;
     }
     .trace li {
       grid-template-columns: 0.875rem minmax(0, 1fr);
@@ -282,18 +283,18 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
   /* Az első állomástól az utolsóig: négy egyenlő sáv, az állomás a sáv elején, így az út a sín 75%-a. */
   @keyframes travel-x {
     from {
-      transform: translateX(0);
+      transform: translateX(-75%);
     }
     to {
-      transform: translateX(75%);
+      transform: none;
     }
   }
   @keyframes travel-y {
     from {
-      transform: translateY(0);
+      transform: translateY(-75%);
     }
     to {
-      transform: translateY(75%);
+      transform: none;
     }
   }
 </style>

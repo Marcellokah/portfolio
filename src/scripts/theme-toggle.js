@@ -11,13 +11,7 @@
   btns.forEach(function (b) {
     b.hidden = false;
     b.addEventListener('click', function () {
-      // A lámpa zsinórja meghúzva lefelé rándul, majd visszaugrik.
-      var cord = b.closest('.cord');
-      if (cord) {
-        cord.classList.remove('tug');
-        void cord.offsetWidth;
-        cord.classList.add('tug');
-      }
+      // A hero zsinórjának mozgását a cord.js adja (rugós inga).
       window.__toggleTheme();
     });
   });

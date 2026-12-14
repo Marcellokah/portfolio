@@ -418,3 +418,37 @@ A tulajdonos három pontja (6. és 7. kép).
 
 **Kapu.** A „font és kép nélküli” méretkeretet 105-ről 115 KB-ra emeltem, indoklással a tesztben: két kódból rajzolt
 lámpa a főoldalon, plusz a sín. Tömörítve a HTML 21,3 KB-ról 23,4 KB-ra nőtt.
+
+## 18. kör – rugós zsinór, fénylő pont, új sorrend
+
+A tulajdonos visszajelzése a 17. körre (8. és 9. kép).
+
+- **Zsinór.**
+  - *A hiba:* a 17. körben a hover- és a rándulásanimáció az egész zsinórt eltolta, ezért nyílt hézag a búra és a
+    zsinór között.
+  - *Most:* `src/scripts/cord.js`, rugós inga (szög és megnyúlás, két részlépés képkockánként, nyugalomban leáll). A
+    zsinór teteje rögzített pont; a megnyúlás a zsinór `scaleY`-ja, a fogantyú pedig ugyanennyivel lejjebb kerül.
+    Csak transform.
+  - *Viselkedés:*
+    - megfogva húzható és lengethető;
+    - elengedve visszaleng és lecsillapodik;
+    - hoverre és elsuhanó egérre finoman megmozdul;
+    - betöltéskor egy lágy lökést kap.
+  - *Témaváltás:* lehúzva (22 px fölött) vált, puszta lengetésre nem; kattintásra és billentyűre lerándul és vált.
+    Csökkentett mozgásnál nem fut.
+  - Teszt méri, hogy húzáskor a zsinór teteje a búrán marad, a fogantyú a végén, és lengetésre nincs váltás.
+- **Sín.** A ragyogást a fénypont dobozának `overflow-x: clip` vágta le; egytengelyes clipnél az
+  `overflow-clip-margin` nem hat. Most a pont a doboz túlsó végén ül, és a doboz a nem görgethető irányba lóg ki,
+  így nincs vágás.
+- **spartancode.hu.** Új képek, megnyitás után 32 másodperc várakozással: a fa és a hálózat teljesen kirajzolódott.
+  A régi képeken félkész állapot volt, csak a törzs látszott. A szkript (`scripts/capture-screenshots.mjs`) mostantól
+  így fotóz.
+- **Sorrend.** AI-infrastruktúra, spartancode.hu, e-ügyintézés, ez a portfólió, PO-asszisztens. Teszt őrzi, mindkét
+  nyelven.
+- **Kapcsolat.**
+  - *A lámpa helyett:* a cím záró pontja a fényforrás, ugyanaz a fénypont, ami a bemutatkozás sínjén fut. Görgetésre
+    kigyullad, és lapos fénye a szekción belül fut ki.
+  - *Indok:* a lámpa a nyitókép motívuma; a záráskor megismételve sablonos. A fény az oldal és a mondat végén egy
+    pontban nyugszik meg, és a hibakövetés útja is ide ér.
+  - Világos témában a pont borostyán színű. A 404-en nem ég.
+  - A „pár napon belül válaszolok” csak a bekezdésben maradt, az e-mail mellett „Budapesten élek.” áll.

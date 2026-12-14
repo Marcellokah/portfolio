@@ -14,7 +14,9 @@ try {
         const ctx = await browser.newContext({ viewport, colorScheme: scheme, deviceScaleFactor: 2 });
         const page = await ctx.newPage();
         await page.goto('https://spartancode.hu/', { waitUntil: 'networkidle' });
-        await page.waitForTimeout(800);
+        // A tulajdonos kérése: megnyitás után legalább fél perc, hogy minden belépő animáció biztosan lefusson
+        // (különben félkész, üres állapot kerül a képre).
+        await page.waitForTimeout(32000);
         const file = `${OUT}/spartancode-hu-${scheme}-${name}.png`;
         await page.screenshot({ path: file });
         console.log(file);

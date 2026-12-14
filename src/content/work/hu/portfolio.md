@@ -6,7 +6,7 @@ period: "2026. dec. – folyamatban"
 team: "egyedül"
 stack: ["Astro", "TypeScript", "CSS", "Playwright", "axe-core", "Vitest", "GitHub Actions"]
 status: "in-progress"
-order: 3
+order: 4
 featured: true
 confidential: false
 cover: "../../../assets/shots/portfolio-v2-desktop.png"

@@ -333,6 +333,30 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 18,
+    date: '2026-12-14',
+    hu: {
+      title: 'Rugós zsinór, fénylő pont, új sorrend',
+      points: [
+        'A lámpa zsinórjának fizikája van: rugós inga. Megfogva húzható és lengethető, elengedve visszaleng és lecsillapodik, hoverre és elsuhanó egérre finoman megmozdul; húzás közben sem válik el a búrától. Lehúzva vált témát, puszta lengetésre nem; billentyűvel is működik, csökkentett mozgásnál áll.',
+        'A bemutatkozás sínjén a fénypontok ragyogása lágyan fut ki, semmi nem vágja le.',
+        'Új spartancode.hu-képernyőképek: megnyitás után fél perc várakozással, hogy minden animáció lefusson.',
+        'A munkák sorrendje: 2. a spartancode.hu, 4. ez a portfólió.',
+        'A kapcsolat-szekcióból kikerült a lámpa: a „Dolgozzunk együtt.” záró pontja a fényforrás, görgetésre kigyullad; a válaszidő csak egyszer szerepel.',
+      ],
+    },
+    en: {
+      title: 'A springy cord, a glowing point, a new order',
+      points: [
+        'The lamp cord has physics: a spring pendulum. Grab it to pull and swing, let go and it swings back and settles; it moves gently on hover and when the mouse brushes past, and never comes away from the shade. Pulling it down switches the theme, a mere swing does not; it works from the keyboard and stays still with reduced motion.',
+        'On the intro’s rail the sparks’ glow now fades out softly; nothing clips it.',
+        'New spartancode.hu screenshots, taken half a minute after opening so every animation has finished.',
+        'Work order: spartancode.hu second, this portfolio fourth.',
+        'The lamp left the contact section: the closing full stop of “Let’s work together.” is the light source and lights up as you scroll; the reply time appears only once.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];
