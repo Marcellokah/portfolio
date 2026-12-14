@@ -452,3 +452,28 @@ A tulajdonos visszajelzése a 17. körre (8. és 9. kép).
     pontban nyugszik meg, és a hibakövetés útja is ide ér.
   - Világos témában a pont borostyán színű. A 404-en nem ég.
   - A „pár napon belül válaszolok” csak a bekezdésben maradt, az e-mail mellett „Budapesten élek.” áll.
+
+## 19. kör – hajló kötél, összeérő fény
+
+A tulajdonos visszajelzése a 18. körre (10. kép).
+
+- **Zsinór iránya.** A 18. kör ingájában a szög előjele fordított volt: balra húzva jobbra lendült. Most a lánc
+  vége a mutatót követi; teszt méri, hogy balra húzva a fogantyú x-e csökken, jobbra húzva nő.
+- **Zsinór merevsége.**
+  - Az egyenes, egészben forgó vonal helyett hajló kötél: 12 szegmensből álló, verlet-integrált pontlánc
+    távolság-kényszerrel (`src/scripts/cord.js`), SVG-görbeként rajzolva. Az első pont a búrához rögzített, és a
+    kötél nem lendülhet a búra fölé.
+  - Lefelé legfeljebb ~80 px-re nyúlik, elengedve fokozatosan rugózik vissza; oldalra nem tágul, csak kileng.
+  - A fogantyú a lánc végét követi, és az utolsó szegmensek irányába billen; a felirata vízszintes marad.
+  - A gomb általános transform-átmenetét kikapcsoltam, mert minden képkockán újraindult volna.
+  - JS nélkül és csökkentett mozgásnál a statikus, egyenes zsinór látszik.
+  - Teszt méri: a kötél görbül, a teteje a rögzítési ponton marad, oldalra lengetve nincs váltás, lehúzva van.
+- **Fénykúp.**
+  - *Rés:* görgetéskor a lámpa felemelkedett (`lift`), a kúp viszont a helyén maradt és keskenyedett (`scaleX`). Most
+    a kúp ugyanúgy emelkedik, és csak halványul.
+  - *Szélesség:* a kúp csúcsa a száj fölött annyival van, hogy a fény a perem teljes szélességével induljon.
+  - Teszt méri mind a négy szélességen, nyugalomban és két görgetett állapotban, hogy a búra alja és a kúp teteje
+    között nincs rés.
+- **Levegő a fej fölött.** Asztalon a lámpa a szélessége 30%-ával feljebb lóg (`--lamp-y`), az alak nagyítása a
+  fejnél rögzített (`transform-origin: 50% 8%`). Teszt: asztalon a búra alja és az alak teteje között legalább
+  90 px. Telefonon a név a lámpa és az alak között áll, ott a fej messze van.

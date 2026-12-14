@@ -89,6 +89,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     overflow-x: clip;
     --fig-h: min(74svh, 50vw);
     --lamp-w: clamp(8.5rem, 11vw, 12rem);
+    /* A lámpa függőleges helye; asztalon feljebb lóg, hogy az alak feje fölött legyen levegő. */
+    --lamp-y: 0px;
   }
   .pin {
     position: relative;
@@ -101,7 +103,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   /* A lámpa felülről lóg be; a zsinórja a búra jobb széléről lóg le, a gyöngy a témaváltó. */
   .lamp {
     position: absolute;
-    top: 0;
+    top: var(--lamp-y);
     left: 50%;
     width: var(--lamp-w);
     translate: -50% 0;
@@ -128,7 +130,26 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     width: 1.5px;
     height: clamp(2.5rem, 7svh, 4.5rem);
     background: linear-gradient(90deg, var(--line), var(--line-strong), var(--line));
-    transform-origin: 50% 0;
+  }
+  /* A cord.js a statikus zsinór helyére hajló kötelet rajzol (SVG-görbe a lánc pontjain át); a statikus vonal
+     helyet tart a fogantyúnak, de nem látszik. */
+  .cord:global(.live) .string {
+    opacity: 0;
+  }
+  .cord :global(.rope) {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .cord :global(.rope path) {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+    stroke-linecap: round;
   }
   .bead {
     position: relative;
@@ -141,6 +162,9 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     background: transparent;
     cursor: grab;
     touch-action: none;
+    /* A helyét képkockánként a cord.js írja: az általános gomb-átmenet itt csak késleltetné. */
+    transition: none;
+
   }
   .bead:active {
     cursor: grabbing;
@@ -157,6 +181,9 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     width: 0.7rem;
     height: 1.6rem;
     translate: -50% 0;
+    /* A kötél végének irányába billen (cord.js), a teteje, azaz a zsinór vége körül. */
+    rotate: var(--tilt, 0rad);
+    transform-origin: 50% 0;
     border-radius: 0.35rem 0.35rem 0.45rem 0.45rem;
     background:
       repeating-linear-gradient(0deg, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px) 0 88% / 100% 45% no-repeat,
@@ -217,14 +244,16 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   .cone {
     position: absolute;
     left: 50%;
-    top: calc(var(--lamp-w) * 1.08);
+    /* A búra opál szája (a viewBox 258/240-ed része) mögül indul, a lámpa alatt: nincs rés. */
+    top: calc(var(--lamp-y) + var(--lamp-w) * 1.07);
     width: min(140vw, 90rem);
     height: 110svh;
     translate: -50% 0;
     background:
-      radial-gradient(ellipse calc(var(--lamp-w) * 0.45) 34% at 50% 0%, rgb(var(--glow-rgb) / calc(0.22 * var(--cone-a))), transparent 70%),
+      radial-gradient(ellipse calc(var(--lamp-w) * 0.42) 30% at 50% 0%, rgb(var(--glow-rgb) / calc(0.22 * var(--cone-a))), transparent 70%),
+      /* A kúp csúcsa a száj fölött annyival, hogy a fény a perem teljes szélességével (0,7 × lámpa) induljon. */
       conic-gradient(
-        from 180deg at 50% -5%,
+        from 180deg at 50% calc(var(--lamp-w) * -0.62),
         rgb(var(--glow-rgb) / calc(0.2 * var(--cone-a))) 0deg,
         rgb(var(--glow-rgb) / calc(0.12 * var(--cone-a))) 20deg,
         transparent 36deg,
@@ -463,6 +492,10 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
 
   /* Asztal: a név két szava az alak két oldalán áll, az alak középen a fényben. */
   @media (min-width: 64rem) {
+    .stage {
+      /* A búra fele a mennyezet felé csúszik: a fej és a lámpa közt így bő levegő marad. */
+      --lamp-y: calc(var(--lamp-w) * -0.3);
+    }
     .pin {
       height: 100svh;
       min-height: 40rem;
@@ -573,7 +606,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       }
       .stage .figure img {
         animation-name: push;
-        transform-origin: 50% 30%;
+        /* A fej közelében rögzített nagyítás: a fej nem nő a lámpa felé. */
+        transform-origin: 50% 8%;
       }
       .stage .intro {
         animation-name: drop;
@@ -627,9 +661,10 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       opacity: 1;
     }
   }
+  /* A kúp a lámpával együtt emelkedik (ugyanaz, mint a lift), csak halványul: a búrától sosem válik el. */
   @keyframes narrow {
     to {
-      transform: scaleX(0.6);
+      transform: translateY(-3svh);
       opacity: 0.55;
     }
   }

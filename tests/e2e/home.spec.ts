@@ -486,45 +486,97 @@ test('a lámpa húzókapcsolója: hoverre felirat jelzi, mire való, a neve vál
   await expect.poll(() => hint.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
 });
 
-test('a zsinór rugós inga: húzáskor a búrán marad, lehúzva témát vált, puszta lengetésre nem', async ({ page }, info) => {
+test('a zsinór hajló kötél: a mutató irányába követ, görbül, a búrán marad; lehúzva vált, lengetésre nem', async ({ page }, info) => {
   test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const bead = page.locator('[data-cord]');
   await expect(bead).toBeVisible();
-  const geo = () =>
+  await expect(page.locator('[data-stage] .rope path')).toHaveCount(1);
+  // A kötél pontjai a képernyőn, a rögzítési ponttal együtt.
+  const rope = () =>
     page.evaluate(() => {
-      const c = document.querySelector('[data-stage] .cord')!;
-      const s = c.querySelector('.string')!.getBoundingClientRect();
-      const b = c.querySelector('[data-cord]')!.getBoundingClientRect();
-      const lamp = document.querySelector('[data-stage] .lamp-svg')!.getBoundingClientRect();
-      return { strTop: s.top, strBottom: s.bottom, beadTop: b.top, lampBottom: lamp.bottom };
+      const cord = document.querySelector('[data-stage] .cord')!;
+      const path = cord.querySelector<SVGPathElement>('.rope path')!;
+      const m = path.getScreenCTM()!;
+      const len = path.getTotalLength();
+      const pts = Array.from({ length: 9 }, (_, k) => {
+        const p = path.getPointAtLength((len * k) / 8);
+        return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+      });
+      const r = cord.getBoundingClientRect();
+      const b = cord.querySelector('[data-cord]')!.getBoundingClientRect();
+      // Görbület: a pontok legnagyobb eltérése a két végpontot összekötő egyenestől.
+      const [p0, pn] = [pts[0], pts[8]];
+      const L = Math.hypot(pn.x - p0.x, pn.y - p0.y) || 1;
+      const bend = Math.max(...pts.map((p) => Math.abs((pn.x - p0.x) * (p0.y - p.y) - (p0.x - p.x) * (pn.y - p0.y)) / L));
+      return { top: pts[0], end: pts[8], anchor: { x: r.left + r.width / 2, y: r.top }, beadX: b.left + b.width / 2, bend };
     });
-  const rest = await geo();
+  // Nyugalomban (a betöltési lengés után).
+  await expect.poll(async () => Math.abs((await rope()).end.x - (await rope()).anchor.x), { timeout: 8000 }).toBeLessThan(1);
+  const rest = await rope();
   const box = (await bead.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  // Lehúzva: a zsinór megnyúlik, de a teteje a búránál marad, a fogantyú a végén.
+  // Balra húzva balra megy (nem tükrözve), és a kötél görbül; a teteje a búrán marad.
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 30, y + 50, { steps: 8 });
-  const pulled = await geo();
-  expect(pulled.strBottom - pulled.strTop).toBeGreaterThan(rest.strBottom - rest.strTop + 20);
-  expect(Math.abs(pulled.strTop - rest.strTop)).toBeLessThan(3);
-  expect(pulled.strTop).toBeLessThan(pulled.lampBottom);
-  expect(pulled.beadTop).toBeLessThan(pulled.strBottom);
-  await page.mouse.up();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  // Visszaleng és megnyugszik.
-  await expect.poll(async () => Math.abs((await geo()).strBottom - rest.strBottom), { timeout: 8000 }).toBeLessThan(1.5);
-  // Csak oldalra meglengetve: nincs váltás.
-  const b2 = (await bead.boundingBox())!;
-  await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(b2.x + b2.width / 2 + 30, b2.y + b2.height / 2 + 2, { steps: 5 });
+  await page.mouse.move(x - 80, y - 10, { steps: 10 });
+  await page.waitForTimeout(150);
+  const left = await rope();
+  expect(left.beadX).toBeLessThan(rest.beadX - 50);
+  expect(left.end.x).toBeLessThan(rest.end.x - 50);
+  expect(left.bend).toBeGreaterThan(4);
+  expect(Math.hypot(left.top.x - rest.anchor.x, left.top.y - rest.anchor.y)).toBeLessThan(1.5);
+  // Jobbra húzva jobbra.
+  await page.mouse.move(x + 60, y, { steps: 10 });
+  await page.waitForTimeout(150);
+  expect((await rope()).beadX).toBeGreaterThan(rest.beadX + 30);
+  // Oldalra lengetve elengedve: nincs témaváltás, a kötél hullámozva megnyugszik.
   await page.mouse.up();
   await page.waitForTimeout(300);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(async () => Math.abs((await rope()).end.x - rest.end.x), { timeout: 8000 }).toBeLessThan(1);
+  // Lehúzva: megnyúlik, a teteje a helyén marad, és témát vált.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 5, y + 50, { steps: 8 });
+  await page.waitForTimeout(100);
+  const pulled = await rope();
+  expect(pulled.end.y).toBeGreaterThan(rest.end.y + 30);
+  expect(Math.hypot(pulled.top.x - rest.anchor.x, pulled.top.y - rest.anchor.y)).toBeLessThan(1.5);
+  await page.mouse.up();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+// A fénykúp teteje a búra opál szája mögött kezdődik: nincs sötét rés, nyugalomban és görgetés közben sem.
+test('a fénykúp a búra szájából indul, rés nélkül', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const gap = () =>
+    page.evaluate(() => {
+      const m = document.querySelector('[data-stage] .lamp-mouth')!.getBoundingClientRect();
+      const c = document.querySelector('[data-stage] .cone')!.getBoundingClientRect();
+      return { gap: c.top - m.bottom, above: m.top - c.top };
+    });
+  for (const y of [0, 200, 450]) {
+    await page.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), y);
+    await page.waitForTimeout(200);
+    const g = await gap();
+    expect(g.gap, `rés ${y}px görgetésnél`).toBeLessThanOrEqual(0);
+    expect(g.above, `a kúp nem kezdődhet a száj fölött (${y}px)`).toBeLessThan(2);
+  }
+});
+
+test('asztalon a lámpa és az alak feje között bő levegő van', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali elrendezés');
+  await page.goto('/');
+  const air = await page.evaluate(() => {
+    const m = document.querySelector('[data-stage] .lamp-mouth')!.getBoundingClientRect();
+    const img = document.querySelector('[data-stage] .figure img')!.getBoundingClientRect();
+    return img.top - m.bottom;
+  });
+  expect(air).toBeGreaterThan(90);
 });
 
 for (const h of [

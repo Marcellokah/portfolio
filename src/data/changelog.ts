@@ -357,6 +357,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 19,
+    date: '2026-12-14',
+    hu: {
+      title: 'Hajló kötél, összeérő fény',
+      points: [
+        'A lámpa zsinórja hajló kötél lett: pontláncból álló, verlet-szimulált görbe, a teteje a búrához rögzítve. Arra megy, amerre húzod, lengetésre görbül, elengedve hullámozva megnyugszik. Lehúzva vált témát, csak meglengetve nem; billentyűvel is működik, csökkentett mozgásnál egyenesen lóg.',
+        'A fénykúp a búra opál szájából indul, a perem teljes szélességével, és görgetés közben is a lámpával együtt mozog: nincs rés a búra és a fény között.',
+        'Asztalon a lámpa feljebb lóg, a fej közelében rögzített nagyítás pedig nem növeli az alakot a lámpa felé: több levegő maradt a fej fölött.',
+      ],
+    },
+    en: {
+      title: 'A bending rope, light that stays attached',
+      points: [
+        'The lamp cord is now a bending rope: a verlet-simulated chain of points drawn as a curve, its top fixed to the shade. It goes where you pull it, bends as it swings and settles in waves when released. Pulling it down switches the theme, a mere swing does not; it works from the keyboard and hangs straight with reduced motion.',
+        'The light cone starts at the shade’s opal mouth at its full width, and moves with the lamp while you scroll: no gap between the shade and the light.',
+        'On desktop the lamp hangs higher and the figure’s zoom is anchored near the head, so it no longer grows towards the lamp: more air above the head.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

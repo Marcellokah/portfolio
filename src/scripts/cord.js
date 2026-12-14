@@ -1,123 +1,213 @@
-// A lámpa húzókapcsolójának fizikája: rugós inga. A zsinór teteje a búra peremén rögzített pont, onnan leng
-// (szög) és nyúlik (megnyúlás); a fogantyú a zsinór végén marad, így húzáskor sincs hézag. Csak transform.
-//  - megfogva húzható és lengethető, elengedve visszaleng és lecsillapodik;
-//  - egérrel elsuhanva mellette, és hoverre finoman megmozdul;
+// A lámpa húzókapcsolója: hajló kötél, verlet-integrált pontlánc távolság-kényszerrel. A lánc első pontja a búra
+// peremén rögzített, az utolsón lóg a fogantyú. A kötél SVG-görbe; a fogantyú a lánc végét követi (csak transform).
+//  - megfogva húzható és lengethető: a vége a mutatót követi, a kötél utána hajlik; elengedve hullámozva lecsillapodik;
+//  - lehúzva megnyúlik, elengedve visszarugózik;
+//  - hoverre és elsuhanó egérre finoman megmozdul;
 //  - kattintásra, billentyűvel (Enter, szóköz) lerándul. A témát a theme-toggle.js váltja (click esemény);
 //    ha a látogató csak meglengette, de nem húzta le, a váltás elmarad.
-// Csökkentett mozgásnál nem fut: a zsinór áll, a gomb ugyanúgy vált.
+// JS nélkül és csökkentett mozgásnál a statikus, egyenes zsinór látszik, a gomb ugyanúgy vált.
 (function () {
   var cord = document.querySelector('[data-stage] .cord');
   var bead = cord && cord.querySelector('[data-cord]');
   var string = cord && cord.querySelector('.string');
   if (!bead || !string || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var th = 0, w = 0, e = 0, v = 0; // szög (rad), szögsebesség, megnyúlás (px), nyúlási sebesség
-  var raf = 0, last = 0, drag = null, swung = false;
-  var K_A = 28, D_A = 2.6, K_E = 240, D_E = 11; // rugóállandók és csillapítás
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  var path = document.createElementNS(NS, 'path');
+  svg.setAttribute('class', 'rope');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.appendChild(path);
+  cord.insertBefore(svg, string);
+  cord.classList.add('live');
 
-  var L = function () {
-    return string.offsetHeight + 22; // a fogantyú közepéig
+  var N = 12; // szegmensek száma
+  var G = 2600; // gravitáció, px/s²
+  var STEP = 1 / 120;
+  var Ls = 0, l = 0, lCur = 0; // teljes hossz, szegmenshossz nyugalomban és most
+  var x = [], y = [], px = [], py = [];
+  var raf = 0, last = 0, acc = 0, drag = null, swung = false, idle = 0;
+
+  var reset = function () {
+    Ls = string.offsetHeight || 20;
+    l = lCur = Ls / N;
+    for (var i = 0; i <= N; i++) {
+      x[i] = px[i] = 0;
+      y[i] = py[i] = i * l;
+    }
   };
-  // A rögzítési pont: a doboz bal széle (left: 79%) a -50%-os eltolással épp a zsinór közepe; a szülő doboza a
-  // görgetéses mozgással együtt mozog, ezért mindig onnan számoljuk.
+  // A rögzítési pont a képernyőn: a .cord doboz felső közepe (a görgetéses emelés is benne van).
   var anchor = function () {
-    var p = cord.offsetParent.getBoundingClientRect();
-    return { x: p.left + cord.offsetLeft, y: p.top + cord.offsetTop };
+    var r = cord.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top };
   };
-  var render = function () {
-    var len = string.offsetHeight || 1;
-    cord.style.transform = 'rotate(' + th + 'rad)';
-    string.style.transform = 'scaleY(' + (len + e) / len + ')';
-    bead.style.transform = 'translateY(' + e + 'px)';
-  };
-  var step = function (t) {
-    var dt = Math.min(0.033, (t - (last || t)) / 1000);
-    last = t;
-    if (!drag) {
-      // Két részlépés a stabilitásért.
-      for (var i = 0; i < 2; i++) {
-        var h = dt / 2;
-        w += (-K_A * Math.sin(th) - D_A * w) * h;
-        th += w * h;
-        v += (-K_E * e - D_E * v) * h;
-        e += v * h;
+
+  var sim = function () {
+    var i;
+    for (i = 1; i <= N; i++) {
+      var vx = (x[i] - px[i]) * 0.992, vy = (y[i] - py[i]) * 0.992;
+      px[i] = x[i];
+      py[i] = y[i];
+      x[i] += vx;
+      y[i] += vy + G * STEP * STEP;
+    }
+    if (drag) {
+      x[N] = px[N] = drag.tx;
+      y[N] = py[N] = drag.ty;
+    }
+    // Távolság-kényszer: a rögzített első pont felől, többször átjárva. A rögzített pont (és húzáskor a
+    // megfogott vég) nem mozdul, a többi pont fele-fele arányban.
+    for (var k = 0; k < 14; k++) {
+      for (i = 0; i < N; i++) {
+        var dx = x[i + 1] - x[i], dy = y[i + 1] - y[i];
+        var d = Math.hypot(dx, dy) || 0.0001;
+        var f = (d - lCur) / d;
+        var wa = i === 0 ? 0 : 1, wb = drag && i + 1 === N ? 0 : 1;
+        var s = wa + wb;
+        if (!s) continue;
+        x[i] += dx * f * (wa / s);
+        y[i] += dy * f * (wa / s);
+        x[i + 1] -= dx * f * (wb / s);
+        y[i + 1] -= dy * f * (wb / s);
       }
-      th = Math.max(-0.7, Math.min(0.7, th));
-      e = Math.max(-6, Math.min(90, e));
+    }
+    // A búra tömör: a kötél nem lendülhet a pereme fölé.
+    for (i = 1; i <= N; i++) if (y[i] < 1) y[i] = 1;
+    // A megnyúlás rugóként, fokozatosan tér vissza.
+    if (!drag) lCur = l + (lCur - l) * 0.96;
+  };
+
+  var render = function () {
+    var d = 'M0 0';
+    for (var i = 1; i < N; i++) d += 'Q' + x[i].toFixed(1) + ' ' + y[i].toFixed(1) + ' ' + ((x[i] + x[i + 1]) / 2).toFixed(1) + ' ' + ((y[i] + y[i + 1]) / 2).toFixed(1);
+    d += 'L' + x[N].toFixed(1) + ' ' + y[N].toFixed(1);
+    path.setAttribute('d', d);
+    // A fogantyú a lánc végén, az utolsó szegmensek irányában lóg (balra kilengve az alja balra mutat).
+    // A gomb (és a felirata) csak eltolódik; a fém fogantyút a --tilt forgatja.
+    var a = Math.atan2(-(x[N] - x[N - 2]), y[N] - y[N - 2]);
+    bead.style.transform = 'translate(' + x[N].toFixed(2) + 'px,' + (y[N] - Ls).toFixed(2) + 'px)';
+    bead.style.setProperty('--tilt', a.toFixed(4) + 'rad');
+  };
+
+  var energy = function () {
+    var e = Math.abs(lCur - l) * 4;
+    for (var i = 1; i <= N; i++) e += Math.abs(x[i] - px[i]) + Math.abs(y[i] - py[i]) + Math.abs(x[i]) * 0.02;
+    return e;
+  };
+
+  var frame = function (t) {
+    var dt = Math.min(0.05, (t - (last || t)) / 1000);
+    last = t;
+    acc += dt;
+    while (acc >= STEP) {
+      sim();
+      acc -= STEP;
     }
     render();
-    if (drag || Math.abs(th) > 0.0015 || Math.abs(w) > 0.004 || Math.abs(e) > 0.15 || Math.abs(v) > 0.5) {
-      raf = requestAnimationFrame(step);
-    } else {
-      th = w = e = v = 0;
-      render();
+    idle = energy() < 0.08 && !drag ? idle + 1 : 0;
+    if (idle > 20) {
       raf = 0;
+      return;
     }
+    raf = requestAnimationFrame(frame);
   };
   var wake = function () {
+    idle = 0;
     if (!raf) {
       last = 0;
-      raf = requestAnimationFrame(step);
+      acc = 0;
+      raf = requestAnimationFrame(frame);
     }
   };
-
-  // Betöltéskor egy lágy lökés: jelzi, hogy a zsinór megfogható.
-  setTimeout(function () {
-    w += 0.9;
+  // Lökés a lánc alsó részére (a sebesség a verletben az előző pozícióban él), lefelé erősödve.
+  var kick = function (vx, vy) {
+    for (var i = 1; i <= N; i++) {
+      var w = i / N;
+      px[i] -= vx * w * STEP;
+      py[i] -= vy * w * STEP;
+    }
     wake();
+  };
+
+  reset();
+  render();
+  addEventListener('resize', function () {
+    if (Math.abs((string.offsetHeight || 20) - Ls) > 0.5) {
+      reset();
+      render();
+    }
+  });
+
+  // Betöltéskor egy lágy lengés: jelzi, hogy a zsinór megfogható.
+  setTimeout(function () {
+    kick(-260, 0);
   }, 1200);
 
-  // Hover: a fogantyú finoman megbillen és megnyúlik, mintha hozzáérnél.
-  bead.addEventListener('pointerenter', function () {
-    v += 70;
-    w -= 0.25;
-    wake();
+  // Hover: a fogantyú finoman meglendül, mintha hozzáérnél.
+  bead.addEventListener('pointerenter', function (ev) {
+    if (!drag && ev.pointerType === 'mouse') kick(ev.movementX > 0 ? 120 : -120, 40);
   });
-  // Egérközelség: ha a mutató elsuhan mellette, a sebességével arányosan meglöki.
-  var px = null;
+  // Egérközelség: az elsuhanó mutató a sebességével arányosan, távolsággal gyengülve meglöki a kötelet.
+  var lx = null, ly = null;
   addEventListener(
     'pointermove',
     function (ev) {
       if (drag || ev.pointerType !== 'mouse') return;
-      var r = bead.getBoundingClientRect();
-      var dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
-      var d = Math.hypot(dx, dy);
-      if (px && d < 140) {
-        w += (ev.clientX - px) * 0.004 * (1 - d / 140);
-        wake();
+      if (lx !== null) {
+        var a = anchor(), mx = ev.clientX - a.x, my = ev.clientY - a.y, hit = false;
+        if (my > -20 && my < Ls + 60 && Math.abs(mx) < 120) {
+          for (var i = 2; i <= N; i++) {
+            var d = Math.hypot(mx - x[i], my - y[i]);
+            if (d < 70) {
+              var w = (1 - d / 70) * 0.35;
+              px[i] -= (ev.clientX - lx) * w;
+              py[i] -= (ev.clientY - ly) * w * 0.4;
+              hit = true;
+            }
+          }
+          if (hit) wake();
+        }
       }
-      px = ev.clientX;
+      lx = ev.clientX;
+      ly = ev.clientY;
     },
     { passive: true },
   );
 
-  // Megfogás és húzás: a zsinór a mutató felé fordul és megnyúlik; elengedve a rugók visszahúzzák.
+  // Megfogás: a lánc vége a mutatót követi (ugyanabba az irányba). Lefelé legfeljebb ~80 px-re nyúlik, oldalra
+  // alig: oldalt a kötél kileng, nem tágul.
+  var follow = function (ev) {
+    var a = anchor();
+    var tx = ev.clientX - a.x - drag.ox, ty = Math.max(4, ev.clientY - a.y - drag.oy);
+    var d = Math.hypot(tx, ty), c = ty / (d || 1), max = Ls + 80 * c * c;
+    if (d > max) {
+      tx *= max / d;
+      ty *= max / d;
+      d = max;
+    }
+    drag.tx = tx;
+    drag.ty = ty;
+    lCur = Math.max(l, d / N);
+    // Lehúzásnak csak a nyugalmi hossz alá érő függőleges húzás számít.
+    drag.stretch = Math.max(drag.stretch, ty - Ls);
+  };
   bead.addEventListener('pointerdown', function (ev) {
     var a = anchor();
-    drag = { id: ev.pointerId, a: a, l: L(), x: ev.clientX, y: ev.clientY, moved: false, t: performance.now(), th: th, e: e };
+    drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - a.x - x[N], oy: ev.clientY - a.y - y[N], moved: false, stretch: 0 };
+    follow(ev);
     bead.setPointerCapture(ev.pointerId);
     wake();
   });
   bead.addEventListener('pointermove', function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 6) drag.moved = true;
-    var dx = ev.clientX - drag.a.x, dy = Math.max(8, ev.clientY - drag.a.y);
-    var now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000);
-    var nth = Math.max(-0.7, Math.min(0.7, Math.atan2(dx, dy)));
-    var ne = Math.max(-6, Math.min(90, Math.hypot(dx, dy) - drag.l));
-    w = (nth - th) / dt;
-    v = (ne - e) / dt;
-    th = nth;
-    e = ne;
-    drag.t = now;
+    if (Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 6) drag.moved = true;
+    follow(ev);
   });
   var release = function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     // Ha lengette, de nem húzta le, ne váltson témát (a click ezután érkezik).
-    swung = drag.moved && e < 22;
+    swung = drag.moved && drag.stretch < 22;
     drag = null;
-    w = Math.max(-6, Math.min(6, w));
-    v = Math.max(-1500, Math.min(1500, v));
     wake();
   };
   bead.addEventListener('pointerup', release);
@@ -133,9 +223,8 @@
         ev.preventDefault();
         return;
       }
-      v += 520;
-      w += (Math.random() - 0.5) * 0.6;
-      wake();
+      if (lCur < l * 1.2) lCur = l * 1.45;
+      kick((Math.random() - 0.5) * 160, 900);
     },
     true,
   );
