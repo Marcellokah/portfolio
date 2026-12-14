@@ -31,7 +31,13 @@ metrics:
 
 ## A feladat
 
-Feltűnő, de gyors oldal, amely felolvasóval és JavaScript nélkül is működik. A [régi, 3D-s portfólióm](/munkak/portfolio-3d) ennek az ellentéte volt. Az első, képregényes noir változat (v1) után ez a második.
+Feltűnő, de gyors oldal, amely felolvasóval és JavaScript nélkül is működik. A [régi, 3D-s portfólióm](/munkak/portfolio-3d) ennek az ellentéte volt. Az első, képregényes noir változat (v1) után ez a második. A v1 így nézett ki:
+
+![A v1 nyitóképe: fekete háttér, mennyezeti ventilátor lámpával, nagy szürke „ALMÁSI MARCELL” felirat, előtte tusrajzos alak hosszú kabátban, bal alul kódblokkba írt névjegy.](../../../assets/shots/portfolio-v1-hero-desktop.png)
+
+![A v1 nyitóképe mobilon.](../../../assets/shots/portfolio-v1-hero-mobile.png)
+
+![A v1 esettanulmány-oldala aktaként: bal oldalt gemkapoccsal tűzött képernyőkép és „Tárgyi bizonyítékok”, jobb oldalt írógépes adatlap.](../../../assets/shots/portfolio-v1-case-desktop.png)
 
 ## Amit megépítettem
 

@@ -497,6 +497,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 25,
+    date: '2026-12-14',
+    hu: {
+      title: 'Két nézet: eredeti és fejlesztői',
+      points: [
+        'A képregényes változat kikerült: a /comic oldalak, a képregényes réteg, az írógépes betű és a váltás is. Az oldalnak két nézete van, az eredeti és a fejlesztői (tervrajz).',
+        'A fejléc rétegek-gombja újra kétállású: be- és kikapcsolja a tervrajz-nézetet, együtt a hero gombjával.',
+        'A portfólió esettanulmányába bekerült három képernyőkép az első, képregényes noir változatról: a nyitókép asztalon és mobilon, és egy esettanulmány-oldal.',
+      ],
+    },
+    en: {
+      title: 'Two views: standard and developer',
+      points: [
+        'The comic version is gone: the /comic pages, the comic layer, the typewriter font and the switching. The site has two views, the standard one and the developer (blueprint) view.',
+        'The header’s layers button is a two-state switch again: it turns the blueprint view on and off, together with the hero’s button.',
+        'The portfolio case study now has three screenshots of the first, comic-book noir version: the opening screen on desktop and mobile, and a case study page.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

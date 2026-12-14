@@ -51,6 +51,10 @@
     border: 1px solid var(--line);
     border-radius: var(--r-m);
   }
+  /* A telefonos képernyőkép keskeny marad; az asztali (a fájlnévben -desktop) kitölti a szöveg szélességét. */
+  .prose :global(img[src*='-desktop']) {
+    max-width: 100%;
+  }
   .prose :global(ul),
   .prose :global(ol) {
     padding-left: 1.2em;

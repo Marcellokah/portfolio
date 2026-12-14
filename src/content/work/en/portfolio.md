@@ -31,7 +31,13 @@ metrics:
 
 ## The brief
 
-A striking site that is still fast, and works with a screen reader and without JavaScript. My [old 3D portfolio](/en/work/portfolio-3d) was the opposite. This is the second version, after the first, comic-book noir one (v1).
+A striking site that is still fast, and works with a screen reader and without JavaScript. My [old 3D portfolio](/en/work/portfolio-3d) was the opposite. This is the second version, after the first, comic-book noir one (v1). This is what v1 looked like:
+
+![The v1 opening screen: a black background, a ceiling fan with a lamp, a large grey "ALMÁSI MARCELL" title, a pen-and-ink figure in a long coat in front of it, and a contact card written as a code block at the bottom left.](../../../assets/shots/portfolio-v1-hero-desktop.png)
+
+![The v1 opening screen on mobile.](../../../assets/shots/portfolio-v1-hero-mobile.png)
+
+![A v1 case study laid out as a case file: a paper-clipped screenshot and "Exhibits" on the left, a typewritten fact sheet on the right.](../../../assets/shots/portfolio-v1-case-desktop.png)
 
 ## What I built
 

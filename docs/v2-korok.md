@@ -535,3 +535,9 @@ html[data-view=comic], noindex és a src/styles/comic.css kell; a linkeket a src
 Miért: a tartalom és a szerkezet nem csúszhat szét, egy szövegmódosítás mindkét nézetben megjelenik, és nincs
 második kódbázis. A comic/ mappa kikerült, a v1 a v1 ágon és tagen él. Új bemutatkozás a tulajdonos választása
 szerint (Vue → Node → MariaDB → Kubernetes sínnel). Teszt: tests/e2e/comic.spec.ts (szerkezet-egyezés, noindex, linkek, axe).
+
+## 25. kör – a képregényes változat kikerült
+A tulajdonos döntése: „kukázd ki az egészet. Két layer marad csak eredeti/fejlesztői.” Kikerült: src/pages/comic,
+comic.css, courier.css és a Courier-betűk, middleware, variant.js, a hero váltógombja és a nézetváltó; a fejléc
+rétegek-gombja újra kétállású tervrajz-kapcsoló. A nap/hold témaváltó és a 24. kör bemutatkozása marad. A v1 a v1 ágon és tagen.
+A v1-ről három képernyőkép (hero asztal/mobil, esettanulmány) került a /munkak/portfolio oldalra, a v1 tagből buildelve.

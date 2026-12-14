@@ -24,10 +24,8 @@ for (const h of HOMES) {
       // A szerep a név alatt áll (a bemutatkozás a következő szakaszé).
       await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő' : 'Full-stack developer');
       await expect(hero.locator('.lead')).toHaveCount(0);
-      // A képregényes változatra váltó link ugyanannak a nyelvnek a képregényes főoldalára visz.
-      const comic = hero.locator('a[data-variant="comic"]');
-      await expect(comic).toHaveAccessibleName(h.lang === 'hu' ? 'Képregényes változat' : 'Comic version');
-      await expect(comic).toHaveAttribute('href', h.lang === 'hu' ? '/comic' : '/comic/en');
+      // Két nézet van: az eredeti és a fejlesztői (tervrajz); képregényes változat nincs.
+      await expect(hero.locator('a[href^="/comic"]')).toHaveCount(0);
       const hrefs = await hero.locator('.ctas a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       expect(hrefs).toEqual([h.work, h.contact]);
       for (const id of [h.work, h.contact]) await expect(page.locator(id)).toHaveCount(1);
@@ -337,10 +335,10 @@ test('telefonon az alsó menü lefelé görgetésre félrehúzódik, fölfelé �
   await expect.poll(away).toBe(false);
 });
 
-test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc nézetváltója vele együtt jár', async ({ page }) => {
+test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc gombja vele együtt jár', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('[data-stage] [data-xray-toggle]');
-  const head = page.locator('header [data-view-cycle]');
+  const head = page.locator('header [data-xray-toggle]');
   await expect(hero).toBeVisible();
   await expect(head).toBeVisible();
   await hero.click();
@@ -355,10 +353,10 @@ test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc n�
   await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
   // A tervrajz is AAA-kontrasztú.
   await runAxe(page);
-  await hero.click();
+  await head.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-xray', 'on');
   await expect(page.locator('[data-xray-panel]')).toBeHidden();
-  await expect(head).toHaveAttribute('aria-pressed', 'false');
+  await expect(hero).toHaveAttribute('aria-pressed', 'false');
 });
 
 test.describe('JavaScript nélkül', () => {
@@ -369,8 +367,6 @@ test.describe('JavaScript nélkül', () => {
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
     await expect(page.locator('[data-copy]')).toBeHidden();
     for (const b of await page.locator('[data-xray-toggle]').all()) await expect(b).toBeHidden();
-    // A nézetváltó JS nélkül sima link a képregényes változatra.
-    await expect(page.locator('header a[data-view-cycle]')).toHaveAttribute('href', '/comic');
     await expect(page.locator('[data-work-list] [data-row]').first()).toBeVisible();
     await expect(page.locator('footer a[href^="mailto:"]')).toBeVisible();
   });
@@ -719,27 +715,6 @@ for (const path of ['/', '/en']) {
     expect(r).toHaveLength(2);
     if (Math.abs(r[0].top - r[1].top) < 1) expect(Math.abs(r[0].base - r[1].base)).toBeLessThan(1);
     else for (const p of r) expect(Math.abs(p.mid)).toBeLessThan(2);
-  });
-}
-
-// A fejléc nézetváltója körbejár: alap → fejlesztői (tervrajz) → képregényes változat; a neve mindig az aktuális és
-// a következő nézetet mondja; billentyűzettel (szóköz) is működik.
-for (const h of [
-  { path: '/rolam', comic: /\/comic\/rolam$/, base: /Nézet: alap\. Váltás erre: fejlesztői/, dev: /Nézet: fejlesztői\. Váltás erre: képregényes/ },
-  { path: '/en/work/portfolio', comic: /\/comic\/en\/work\/portfolio$/, base: /View: standard\. Switch to: developer/, dev: /View: developer\. Switch to: comic/ },
-]) {
-  test(`nézetváltó ${h.path}: alap → fejlesztői → képregényes`, async ({ page }) => {
-    await page.goto(h.path);
-    const cyc = page.locator('header [data-view-cycle]');
-    await expect(cyc).toHaveRole('button');
-    await expect(cyc).toHaveAccessibleName(h.base);
-    await cyc.focus();
-    await page.keyboard.press(' ');
-    await expect(page.locator('html')).toHaveAttribute('data-xray', 'on');
-    await expect(cyc).toHaveAttribute('aria-pressed', 'true');
-    await expect(cyc).toHaveAccessibleName(h.dev);
-    await cyc.click();
-    await expect(page).toHaveURL(h.comic);
   });
 }
 
