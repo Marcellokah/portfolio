@@ -8,8 +8,6 @@ const DIST = join(process.cwd(), 'dist');
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
-    // A képregényes változatnak (dist/comic) saját tesztjei vannak: comic/tests/e2e.
-    if (full === join(DIST, 'comic')) return [];
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
 }
@@ -20,6 +18,16 @@ export function allPages(): string[] {
     .filter((f) => f.endsWith('.html'))
     .map((f) => '/' + relative(DIST, f).replace(/\\/g, '/'))
     .map((p) => (p === '/index.html' ? '/' : p.replace(/\.html$/, '')))
+    .filter((p) => !/^\/comic(\/|$)/.test(p))
+    .sort();
+}
+
+/** A képregényes nézet oldalai (ugyanazok az oldalak a /comic alatt; noindex, saját tesztek a comic.spec.ts-ben). */
+export function comicPages(): string[] {
+  return walk(DIST)
+    .filter((f) => f.endsWith('.html'))
+    .map((f) => '/' + relative(DIST, f).replace(/\\/g, '/').replace(/\.html$/, ''))
+    .filter((p) => /^\/comic(\/|$)/.test(p))
     .sort();
 }
 

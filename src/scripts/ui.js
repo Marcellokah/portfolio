@@ -99,6 +99,8 @@
       });
     } else set(on);
   };
+  // A képregényes nézetben a váltó sima link vissza az alap nézetre.
+  if (root.dataset.view === 'comic') cycle = null;
   if (cycle) {
     cycle.setAttribute('role', 'button');
     label(false);

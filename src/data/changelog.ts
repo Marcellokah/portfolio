@@ -477,6 +477,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 24,
+    date: '2026-12-14',
+    hu: {
+      title: 'A képregényes nézet ugyanaz az oldal',
+      points: [
+        'A /comic már nem a régi, első változat, hanem ugyanez az oldal képregényes bőrben: ugyanazok a szakaszok, szövegek, aloldalak és interakciók, tusvonalas panelekkel, kemény árnyékkal, papír- és szemcsetextúrával, raszterpontos heróval, írógépes címkékkel, narrációs dobozokkal és szövegbuborékkal.',
+        'Egy komponensfa, két nézet: a szöveg vagy a szerkezet változása mindkettőn egyszerre jelenik meg, és teszt őrzi, hogy a két nézet szakaszai és címei egyezzenek. A régi változat a v1 ágon és tagen megmaradt.',
+        'Új bemutatkozó mondat: front-enden kezdtem, ma a teljes stacken dolgozom, Vue-tól a Kubernetesig. A mellette futó sín ennek a négy állomását gyújtja fel.',
+      ],
+    },
+    en: {
+      title: 'The comic view is the same site',
+      points: [
+        '/comic is no longer the old first version but this very site in a comic-book skin: the same sections, text, subpages and interactions, with inked panels, hard shadows, paper and grain texture, a halftone hero, typewriter labels, caption boxes and a speech bubble.',
+        'One component tree, two views: a change to the text or structure shows up in both at once, and a test checks that their sections and headings match. The old version lives on in the v1 branch and tag.',
+        'A new intro line: I started on the front end and now work across the whole stack, from Vue to Kubernetes. The rail beside it lights up those four stops.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

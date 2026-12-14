@@ -26,6 +26,7 @@ const fig = {
   fallback: (await getImage({ src: figure, width: 340, format: 'webp', quality: 72 })).src,
 };
 const sizes = '(min-width: 64rem) 19vw, 34vw';
+const comic = /^\/comic(\/|\.html$|$)/.test(Astro.url.pathname);
 ---
 
 <section class="stage" aria-labelledby="name" data-stage data-c="Hero">
@@ -65,10 +66,18 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
         <button type="button" class="xr-hero" data-xray-toggle aria-pressed="false" hidden>
           <Icon name="layers" />{t(lang, 'xray.hero')}
         </button>
-        {/* A korábbi, képregényes változatra (v1) vált, ugyanannak a nyelvnek a főoldalára; a választás megmarad. */}
-        <a class="xr-hero comic" href={lang === 'hu' ? '/comic' : '/comic/en'} data-variant="comic" hreflang={lang}>
-          <Icon name="comic" />{t(lang, 'hero.comic')}
-        </a>
+        {/* A képregényes nézetre vált (ugyanennek a nyelvnek a főoldalára), onnan vissza az alapra; a választás megmarad. */}
+        {
+          comic ? (
+            <a class="xr-hero comic" href={lang === 'hu' ? '/' : '/en'} data-variant="v2">
+              <Icon name="layers" />{t(lang, 'hero.base')}
+            </a>
+          ) : (
+            <a class="xr-hero comic" href={lang === 'hu' ? '/comic' : '/comic/en'} data-variant="comic">
+              <Icon name="comic" />{t(lang, 'hero.comic')}
+            </a>
+          )
+        }
       </div>
       <div class="ctas">
         <a class="btn primary" href={`#${workId}`}>{t(lang, 'hero.work')}<Icon name="down" /></a>

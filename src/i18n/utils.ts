@@ -8,8 +8,9 @@ const SEGMENT: Record<Lang, Record<Exclude<Route, 'home'>, string>> = {
   en: { about: 'about', work: 'work', changelog: 'changelog' },
 };
 
+// A képregényes nézet (/comic…) ugyanazokra az útvonalakra képeződik le; az előtagot a middleware teszi vissza.
 function cleanPath(pathname: string): string {
-  return pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/^\/index$/, '/') || '/';
+  return pathname.replace(/^\/comic(?=\/|\.html$|$)/, '').replace(/\.html$/, '').replace(/\/index$/, '').replace(/^\/index$/, '/') || '/';
 }
 
 export function getLang(url: URL): Lang {

@@ -1,5 +1,5 @@
 ---
-aboutShort: "I like systems to stay predictable even when the platform underneath is not. I started on the front-end, but I follow a bug as far as it goes: to the database, the cluster, the platform's source."
+aboutShort: "I started on the front end; today I work across the whole stack, from Vue through Node and MariaDB to Kubernetes."
 experience:
   - company: "SpartanCode"
     role: "Full-stack developer, front-end focused"

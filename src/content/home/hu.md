@@ -1,5 +1,5 @@
 ---
-aboutShort: "Szeretem, ha egy rendszer akkor is kiszámítható, amikor a platform alatta nem az. A front-enden kezdtem, de a hibát addig követem, ameddig vezet: adatbázisig, klaszterig, platformforrásig."
+aboutShort: "Front-enden kezdtem, ma a teljes stacken dolgozom: Vue-tól Node-on és MariaDB-n át a Kubernetesig."
 experience:
   - company: "SpartanCode"
     role: "Full-stack fejlesztő, front-end fókusszal"

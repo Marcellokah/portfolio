@@ -1,0 +1,14 @@
+---
+// A képregényes nézet: ugyanaz az esettanulmány, a Base a /comic útvonalról tudja, hogy a képregényes réteg kell.
+import CaseStudy from '../../../../layouts/CaseStudy.astro';
+import { getWork, slugOf, type WorkEntry } from '../../../../lib/work';
+
+export async function getStaticPaths() {
+  const entries = await getWork('en');
+  return entries.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: WorkEntry };
+---
+
+<CaseStudy entry={entry} lang="en" />

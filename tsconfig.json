@@ -5,8 +5,7 @@
     "**/*"
   ],
   "exclude": [
-    "dist",
-    "comic"
+    "dist"
   ],
   "compilerOptions": {
     "types": [

@@ -461,10 +461,10 @@ test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érk
 
 
 for (const h of [
-  { path: '/', words: ['front-enden', 'adatbázisig,', 'klaszterig,', 'platformforrásig.'] },
-  { path: '/en', words: ['front-end,', 'database,', 'cluster,', 'source.'] },
+  { path: '/', words: ['Vue-tól', 'Node-on', 'MariaDB-n', 'Kubernetesig.'] },
+  { path: '/en', words: ['Vue', 'Node', 'MariaDB', 'Kubernetes.'] },
 ]) {
-  test(`a bemutatkozás mellett a hiba útja ${h.path}: négy állomás, a szövegben ugyanabban a sorrendben`, async ({ page }) => {
+  test(`a bemutatkozás mellett a stack útja ${h.path}: négy állomás, a szövegben ugyanabban a sorrendben`, async ({ page }) => {
     await page.goto(h.path);
     const trace = page.locator('.statement [data-trace]');
     await expect(trace).toHaveAttribute('aria-hidden', 'true');
@@ -719,38 +719,6 @@ for (const path of ['/', '/en']) {
     expect(r).toHaveLength(2);
     if (Math.abs(r[0].top - r[1].top) < 1) expect(Math.abs(r[0].base - r[1].base)).toBeLessThan(1);
     else for (const p of r) expect(Math.abs(p.mid)).toBeLessThan(2);
-  });
-}
-
-// A két változat: a váltás mindkét irányba a megfelelő oldalra visz, és a választás megmarad.
-test('a képregényes változatra váltás megmarad, és vissza is lehet váltani', async ({ page }) => {
-  await page.goto('/en');
-  await page.locator('[data-stage] a[data-variant="comic"]').click();
-  await expect(page).toHaveURL(/\/comic\/en$/);
-  // Egy v2-es oldal megnyitásakor a választott változat megfelelő oldala jön.
-  await page.goto('/munkak/spartancode-hu');
-  await expect(page).toHaveURL(/\/comic\/munkak\/spartancode-hu$/);
-  await page.locator('footer a[data-variant="v2"]').click();
-  await expect(page).toHaveURL(/\/munkak\/spartancode-hu$/);
-  await page.goto('/comic/rolam');
-  await expect(page).toHaveURL(/\/rolam$/);
-  await expect(page).not.toHaveURL(/comic/);
-});
-
-// A képregényes oldalak nem indexelhetők, a kanonikus a v2 megfelelő oldala; a közös tartalom linkjei a
-// képregényes változatban maradnak.
-for (const h of [
-  { path: '/comic', canon: '/' },
-  { path: '/comic/en/about', canon: '/en/about' },
-  { path: '/comic/munkak/e-ugyintezes', canon: '/munkak/e-ugyintezes' },
-]) {
-  test(`képregényes oldal ${h.path}: noindex, kanonikus a v2-re`, async ({ page }) => {
-    await page.goto(h.path);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    const canon = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(new URL(canon!).pathname).toBe(h.canon);
-    const hrefs = await page.locator('main a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
-    for (const href of hrefs) expect(href, href).toMatch(/^\/comic(\/|$|#)/);
   });
 }
 

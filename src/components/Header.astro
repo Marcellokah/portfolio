@@ -19,10 +19,14 @@ const links = [
   { href: `#${contactId}`, label: t(lang, 'nav.contact'), cur: false },
 ];
 const switchHref = counterpart(Astro.url);
-// A képregényes változat megfelelő oldala; aminek nincs párja (változásnapló, 404), az a nyelv főoldalára visz.
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
-const known = /^\/($|rolam$|munkak\/[^/]+$|en$|en\/about$|en\/work\/[^/]+$)/.test(path);
-const comicHref = known ? (path === '/' ? '/comic' : `/comic${path}`) : lang === 'en' ? '/comic/en' : '/comic';
+// A nézetváltó célja: alap nézetből ugyanennek az oldalnak a képregényes párja (/comic…), a képregényesből a v2-es
+// oldal. Aminek nincs párja (a 404), az a nyelv főoldalára visz.
+const raw = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const comic = /^\/comic(\/|$)/.test(raw);
+const path = raw.replace(/^\/comic/, '') || '/';
+const known = /^\/($|rolam$|munkak\/[^/]+$|valtozasok$|en$|en\/about$|en\/work\/[^/]+$|en\/changelog$)/.test(path);
+const v2Path = known ? path : routePath(lang, 'home');
+const viewHref = comic ? v2Path : v2Path === '/' ? '/comic' : `/comic${v2Path}`;
 ---
 
 <header class="site-header" data-c="Header">
@@ -48,11 +52,15 @@ const comicHref = known ? (path === '/' ? '/comic' : `/comic${path}`) : lang ===
       <a class="lang" href={switchHref} hreflang={other} lang={other} data-lang-switch>{t(lang, 'lang.switch')}</a>
       {/* Nézetváltó: alap → fejlesztői (tervrajz) → képregényes változat → (onnan vissza) alap. JavaScript nélkül
           sima link a képregényes változatra; JavaScripttel gomb, amely a nézeteken körbejár (ui.js). */}
-      <a class="theme xr" href={comicHref} data-view-cycle data-variant="comic" data-base={t(lang, 'view.base')}
+      <a class="theme xr" href={viewHref} data-view-cycle data-variant={comic ? 'v2' : 'comic'} data-base={t(lang, 'view.base')}
         data-dev={t(lang, 'view.dev')} data-comic={t(lang, 'view.comic')} data-label={t(lang, 'view.label')}>
         <Icon name="layers" />
         <Icon name="comic" />
-        <span class="visually-hidden" data-view-name>{t(lang, 'hero.comic')}</span>
+        <span class="visually-hidden" data-view-name>{
+          comic
+            ? t(lang, 'view.label').replace('{cur}', t(lang, 'view.comic')).replace('{next}', t(lang, 'view.base'))
+            : t(lang, 'hero.comic')
+        }</span>
       </a>
       {/* Hagyományos témaváltó: sötétben a nap (világosra vált), világosban a hold. */}
       <button type="button" class="theme mode" data-theme-toggle aria-pressed="false" hidden>
@@ -203,7 +211,8 @@ const comicHref = known ? (path === '/' ? '/comic' : `/comic${path}`) : lang ===
   .xr[aria-pressed='true'] {
     background: var(--surface-2);
   }
-  /* A nézetváltó ikonja a következő nézet: alapban a tervrajz rétegei, fejlesztői nézetben a képregény. */
+  /* A nézetváltó ikonja a következő nézet: alapban a tervrajz rétegei, fejlesztői nézetben a képregény,
+     képregényesben megint a rétegek (vissza az alapra). */
   .xr :global(svg:nth-of-type(2)),
   :global([data-xray='on']) .xr :global(svg:nth-of-type(1)) {
     display: none;

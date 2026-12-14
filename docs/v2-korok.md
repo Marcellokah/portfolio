@@ -527,3 +527,11 @@ A tulajdonos kérése: a fejléc rétegek-gombja háromállású nézetváltó (
 hagyományos nap/hold témaváltó. A két MCP-repó (kibana-log-mcp, k8s-readonly-mcp-launcher) a munkáltató engedélyével
 publikus, a linkjük az AI-infrastruktúra aktán. A v1 mobil-LCP-je 2,1 s volt (99): a Courier Prime (~34 KB) az első
 képernyő előtt töltődött; most a betöltés után 250 ms-mal jön (JS nélkül noscript), és a CSS inline. Mind 100.
+
+## 24. kör – a képregényes nézet bőr ugyanazon a komponensfán
+A tulajdonos: a comic legyen a v2 pontos képregényes párja, ne a v1. Döntés: egy komponensfa, a /comic oldalak
+(src/pages/comic/…) ugyanazokat az oldalkomponenseket renderelik; a Base a /comic útvonalról tudja, hogy
+html[data-view=comic], noindex és a src/styles/comic.css kell; a linkeket a src/middleware.ts írja át build közben.
+Miért: a tartalom és a szerkezet nem csúszhat szét, egy szövegmódosítás mindkét nézetben megjelenik, és nincs
+második kódbázis. A comic/ mappa kikerült, a v1 a v1 ágon és tagen él. Új bemutatkozás a tulajdonos választása
+szerint (Vue → Node → MariaDB → Kubernetes sínnel). Teszt: tests/e2e/comic.spec.ts (szerkezet-egyezés, noindex, linkek, axe).

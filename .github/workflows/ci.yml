@@ -9,8 +9,7 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
-    # 40 perc: a képregényes változat (comic/) saját böngészőtesztjei megduplázták a futást.
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

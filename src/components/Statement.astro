@@ -12,20 +12,20 @@ const { lang, text, moreHref, moreLabel } = Astro.props;
 // Szavanként világosodik fel görgetésre. A szavak külön elemek, de szóközzel elválasztva, így a felolvasó
 // egyetlen folyó mondatot kap.
 const words = text.split(/\s+/);
-// A hiba útja, ahogy a mondat leírja: a felülettől lefelé, a stack rétegein át a platform forrásáig. A sín
+// A stack útja, ahogy a mondat leírja: a felülettől (Vue) lefelé a klaszterig (Kubernetes). A sín
 // állomásai és a szövegben a nekik megfelelő szavak ugyanabban a pillanatban gyulladnak ki.
 const TRACE: Record<Lang, { label: string; word: string }[]> = {
   hu: [
-    { label: 'front-end', word: 'front-enden' },
-    { label: 'adatbázis', word: 'adatbázisig' },
-    { label: 'klaszter', word: 'klaszterig' },
-    { label: 'forrás', word: 'platformforrásig' },
+    { label: 'Vue', word: 'vue-tól' },
+    { label: 'Node', word: 'node-on' },
+    { label: 'MariaDB', word: 'mariadb-n' },
+    { label: 'Kubernetes', word: 'kubernetesig' },
   ],
   en: [
-    { label: 'front-end', word: 'front-end' },
-    { label: 'database', word: 'database' },
-    { label: 'cluster', word: 'cluster' },
-    { label: 'source', word: 'source' },
+    { label: 'Vue', word: 'vue' },
+    { label: 'Node', word: 'node' },
+    { label: 'MariaDB', word: 'mariadb' },
+    { label: 'Kubernetes', word: 'kubernetes' },
   ],
 };
 const trace = TRACE[lang];
@@ -52,7 +52,7 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
       })
     }
   </p>
-  {/* Díszítés (a mondat mondja el ugyanezt): a hiba útja, egy fénypont halad lefelé az állomásokon át. */}
+  {/* Díszítés (a mondat mondja el ugyanezt): a stack útja, egy fénypont halad lefelé az állomásokon át. */}
   <ol class="trace" role="list" aria-hidden="true" data-trace>
     {
       trace.map((s, k) => (

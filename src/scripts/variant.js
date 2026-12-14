@@ -1,14 +1,12 @@
-// Két változat: a mostani (v2) és a képregényes (v1, a /comic alatt). A választás megmarad (localStorage);
-// ha a látogató a másikat választotta, a megfelelő oldalára kerül, még a megjelenés előtt. JS nélkül a váltó
-// sima link. A fájl a comic/src/scripts alatt is ugyanígy él.
+// Két nézet: az alap (v2) és a képregényes (ugyanez az oldal a /comic alatt). A választás megmarad (localStorage);
+// ha a látogató a képregényeset választotta, egy alap nézetű link is annak a párjára visz, még a megjelenés előtt.
+// JavaScript nélkül a váltó sima link.
 (function () {
   var KEY = 'variant';
   var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
   var comic = /^\/comic(\/|$)/.test(path);
   var other = function () {
-    if (comic) return path.replace(/^\/comic/, '').replace(/^$/, '/');
-    // A változásnaplónak nincs képregényes párja: a nyelv főoldalára visz.
-    if (/^\/(valtozasok|en\/changelog)$/.test(path)) return /^\/en/.test(path) ? '/comic/en' : '/comic';
+    if (comic) return path.replace(/^\/comic/, '') || '/';
     return path === '/' ? '/comic' : '/comic' + path;
   };
   var v = null;
@@ -16,7 +14,7 @@
     v = localStorage.getItem(KEY);
   } catch (e) {}
   if ((v === 'comic' && !comic) || (v === 'v2' && comic)) {
-    location.replace(other() + location.hash);
+    location.replace(other() + location.search + location.hash);
     return;
   }
   document.addEventListener('click', function (e) {
