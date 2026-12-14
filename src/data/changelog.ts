@@ -595,6 +595,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 30,
+    date: '2026-12-14',
+    hu: {
+      title: 'Lámpa a monogram helyett, ép munkakártya telefonon',
+      points: [
+        'A fejléc jele és a böngészőfül ikonja a betűpár helyett a hero függőlámpája lett: ugyanaz a motívum, amely a nyitóképen az alakot megvilágítja.',
+        'Telefonon a munkák kártyasorában az ábra a kártya teljes szélességét kapja. Eddig tartalomszélességre zsugorodott, és a „Jóváhagyás” lépés betűnként tört. Teszt őrzi.',
+      ],
+    },
+    en: {
+      title: 'A lamp instead of the monogram, a whole work card on phones',
+      points: [
+        'The header mark and the browser tab icon are now the hero’s pendant lamp instead of a letter pair: the same motif that lights the figure in the opening view.',
+        'On phones the diagram in the work cards takes the card’s full width. It used to shrink to its content, and the “Approval” step broke letter by letter. A test guards it.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

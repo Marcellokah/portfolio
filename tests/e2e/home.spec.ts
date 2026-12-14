@@ -894,3 +894,23 @@ for (const v of [
     });
   });
 }
+
+test('telefonon a munkakártyák bizonyítéka kitölti a kártya szélességét', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w375', 'a kártyasor telefonos elrendezés');
+  await page.goto('/en');
+  const gaps = await page.locator('.chapter').evaluateAll((els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      // offsetWidth: a szélső kártyák bizonyítéka animációval kicsinyített (transform), az nem számít.
+      const inner = (el as HTMLElement).clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      return Math.abs(inner - (el.querySelector('.visual') as HTMLElement).offsetWidth);
+    }),
+  );
+  for (const g of gaps) expect(g).toBeLessThan(2);
+});
+
+test('a fejléc jele nem betűpár, hanem a lámpa ábrája', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.brand .mark svg')).toHaveCount(1);
+  await expect(page.locator('.brand .mark')).toHaveText('');
+});

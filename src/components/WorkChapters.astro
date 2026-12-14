@@ -311,6 +311,8 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       border: 1px solid var(--line);
       border-radius: 1.5rem;
       background: var(--surface);
+      /* Az alap rácsból örökölt középre igazítás oszlopban tartalomszélességre zsugorítaná a bizonyítékot. */
+      align-items: stretch;
     }
     .chapter > .visual {
       order: -1;

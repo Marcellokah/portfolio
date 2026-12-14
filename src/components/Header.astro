@@ -24,7 +24,14 @@ const switchHref = counterpart(Astro.url);
 <header class="site-header" data-c="Header">
   <div class="bar">
     <a class="brand" href={home}>
-      <span class="mark" aria-hidden="true">MA</span>
+      <span class="mark" aria-hidden="true">
+        {/* Jel: a hero függőlámpája, betűk helyett. */}
+        <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
+          <path d="M12 2.5v5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <path d="M4.8 14.6a7.2 6.6 0 0 1 14.4 0z" fill="currentColor" />
+          <circle cx="12" cy="17.4" r="2" fill="currentColor" />
+        </svg>
+      </span>
       <span class="full ul-fade">{SITE.names[lang]}</span>
     </a>
     {/* Asztalon a csomagoló „láthatatlan” (display: contents), a sávban marad minden. Telefonon a hamburger
@@ -123,9 +130,11 @@ const switchHref = counterpart(Astro.url);
     border-radius: 50%;
     background: var(--btn);
     color: var(--on-btn);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0;
+  }
+  .mark svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    translate: 0 -0.05rem;
   }
   nav {
     margin-left: auto;

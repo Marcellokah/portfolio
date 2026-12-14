@@ -565,3 +565,7 @@ időben + ui.js frissíti. Teszt: névsorrend minden oldalon (szöveg, meta, alt
 Ok: a hero és a stack animációja min-height: 44rem-hez kötött volt; iPhone Safari látható magassága ~41rem (393×659).
 Hero 34rem, stack 36rem; a stack pin alsó 5,5rem-es menühelye 1,5rem lett, telefonon kisebb lemezek és sűrűbb sorok.
 Ellenőrizve Playwright WebKit 27.2 iPhone SE/15/15 Pro Max emulációval; teszt 393×659, 430×739, 375×580 nézetben.
+
+## 30. kör – lámpa-jel, munkakártya telefonon
+MA monogram helyett SVG függőlámpa a fejlécben, favicon.svg/.ico is. WorkChapters telefonos kártya: align-items: stretch
+(az örökölt center zsugorította a .visual-t, a chat-diagram „Ap-prova-l” tört). Teszt: visual = kártya belső szélesség.
