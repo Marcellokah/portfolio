@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import variantSrc from '../scripts/variant.js?raw';
 import baseHeadSrc from '../scripts/base-head.js?raw';
 import themeSrc from '../scripts/theme-toggle.js?raw';
 import uiSrc from '../scripts/ui.js?raw';
@@ -38,6 +39,7 @@ const home = (await getEntry('home', lang))!.data;
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <script is:inline set:html={minify(variantSrc)} />
     <script is:inline set:html={minify(baseHeadSrc)} />
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

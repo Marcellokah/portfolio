@@ -8,6 +8,8 @@ const DIST = join(process.cwd(), 'dist');
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
+    // A képregényes változatnak (dist/comic) saját tesztjei vannak: comic/tests/e2e.
+    if (full === join(DIST, 'comic')) return [];
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
 }

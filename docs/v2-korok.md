@@ -511,3 +511,13 @@ Az összevető tábla: `docs/tartalom-atiras.md` (a tulajdonos válaszai és jó
 Duplikátumok ki, sablonszöveg ki, Rólam új bevezető + „Hogyan lettem fejlesztő” + „Amire büszke vagyok”, MCP-pontosítás,
 kapcsolat: „Ha megkeresnél, írj e-mailt.”, lábléc Budapest nélkül; nem használt home-mezők és három fotó törölve.
 Az e-ügyintézés jegyszámai a tulajdonos döntése szerint nem kerültek fel.
+
+## 22. kör – képregényes változat (v1) a /comic alatt
+Döntés: a v1 forrása a `comic/` mappába került önálló Astro-projektként (`base: '/comic'`, kimenet `dist/comic`),
+a v2 buildje után épül (`npm run build`). Miért így: a v1 kódja nem keveredik a v2-vel, egy repóban, egy buildben,
+egy előnézetre megy ki, és a tartalmat a v2 `src/content`-jéből olvassa, így a tények egy helyen élnek.
+Útvonalak: /comic, /comic/rolam, /comic/munkak/…, /comic/en/… (a /en/comic helyett, mert a v1 egy fában, egy base-zel épül).
+Váltás: `src/scripts/variant.js` (localStorage `variant`), JS nélkül sima link. SEO: noindex + kanonikus a v2 oldalára.
+A közös Markdown v2-linkjeit a `scripts/comic-links.mjs` írja át a /comic alá. Tesztek: a v1 e2e a `comic-w*`
+projektekben (fixture teszi elé a /comic-ot), a titoktartási kapu a `comic/src`-t is nézi, `npm run check` a comicot is.
+A v1 unit tesztjei nem jöttek át: a közös tartalmat a v2 unit tesztjei már őrzik.

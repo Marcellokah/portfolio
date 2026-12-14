@@ -1,0 +1,196 @@
+---
+import toTopSrc from '../scripts/to-top.js?raw';
+import { minify } from '../lib/minify';
+import { getImage } from 'astro:assets';
+import ashtrayArt from '../assets/ink/ashtray.png';
+
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const stem = 'M24 75C15 65 31 57 22 46S16 30 22 12';
+const head = 'M8 27c1-5 9-9 14-17 5 8 13 12 14 17';
+const ashtray = (await getImage({ src: ashtrayArt, width: 160, format: 'avif', quality: 45 })).src;
+---
+
+<a class="to-top" href="#top" aria-label={label} data-top>
+  <svg class="smoke" viewBox="0 0 44 76" aria-hidden="true" focusable="false">
+    <g class="sway">
+      <path class="halo" d={stem + head} />
+      <path class="ghost" d={stem + head} />
+      <path class="puff p1" pathLength="1" d={stem} />
+      <path class="puff p2" pathLength="1" d={stem} />
+      <path class="puff p3" pathLength="1" d={stem} />
+      <path class="curl c1" pathLength="1" d="M22 11C18 17 11 20 9 26c-1 4 4 5 5 2" />
+      <path class="curl c2" pathLength="1" d="M22 11c4 6 11 9 13 15 1 4-4 5-5 2" />
+    </g>
+  </svg>
+  <img src={ashtray} alt="" width="220" height="180" loading="lazy" decoding="async" />
+</a>
+
+<script is:inline set:html={minify(toTopSrc)} />
+
+<style>
+  /* Vissza a tetejére: hamutál égő cigarettával (generált tusrajz); a füstje felfelé mutató nyíllá áll össze. */
+  .to-top {
+    --w: #f2f2f0;
+    --k: #0b0b0b;
+    position: fixed;
+    z-index: 20;
+    right: clamp(0.75rem, 2vw, 1.5rem);
+    bottom: clamp(0.75rem, 2vw, 1.5rem);
+    display: block;
+    width: 4.75rem;
+    padding-top: 3.4rem;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+  .to-top.at-top {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .to-top img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 1px var(--w)) drop-shadow(0 0.3rem 0.5rem rgba(0, 0, 0, 0.5));
+  }
+  .smoke {
+    position: absolute;
+    z-index: 1;
+    left: 0.5rem;
+    top: 0;
+    width: 3.24rem;
+    height: 5.6rem;
+    overflow: visible;
+    transition: translate 0.4s var(--ease-out);
+  }
+  .smoke path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* A füst: halvány, álló nyílforma, rajta felfelé kúszó, elvékonyodó füstcsíkok; fent két kunkor adja a
+     nyíl hegyét. Mozgás nélkül a teljes nyíl egyszerűen látszik. */
+  .halo {
+    stroke: var(--k);
+    stroke-width: 5.5;
+    opacity: 0.75;
+  }
+  .ghost {
+    stroke: var(--w);
+    stroke-width: 2.2;
+  }
+  .puff,
+  .curl {
+    stroke: var(--w);
+    display: none;
+  }
+  .sway {
+    transform-origin: 24px 75px;
+  }
+  .to-top:hover .smoke,
+  .to-top:focus-visible .smoke {
+    translate: 0 -0.4rem;
+  }
+  .to-top:focus-visible {
+    outline: 3px solid var(--w);
+    outline-offset: 4px;
+    box-shadow: 0 0 0 3px var(--k);
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ghost {
+      opacity: 0.45;
+    }
+    .puff,
+    .curl {
+      display: block;
+      stroke-dasharray: 0.34 1;
+      filter: blur(0.35px);
+      animation: smoke-rise 3.6s linear infinite;
+    }
+    .p1 {
+      stroke-width: 2.6;
+    }
+    .p2 {
+      stroke-width: 1.8;
+      animation-delay: -1.2s;
+    }
+    .p3 {
+      stroke-width: 3.2;
+      opacity: 0.7;
+      animation-delay: -2.4s;
+    }
+    .curl {
+      stroke-width: 2.4;
+      stroke-dasharray: 1 1;
+      animation: smoke-curl 3.6s ease-out infinite;
+    }
+    .c2 {
+      animation-delay: -1.8s;
+    }
+    .sway {
+      animation: smoke-sway 4.4s ease-in-out infinite alternate;
+    }
+    :global(.paused) .sway,
+    :global(.paused) .puff,
+    :global(.paused) .curl {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes smoke-rise {
+    from {
+      stroke-dashoffset: 0.34;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+  @keyframes smoke-curl {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    60% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+  @keyframes smoke-sway {
+    from {
+      transform: skewX(-4deg) scaleX(0.96);
+    }
+    to {
+      transform: skewX(4deg) scaleX(1.04);
+    }
+  }
+  @media (max-width: 47.99rem) {
+    .to-top {
+      width: 3.6rem;
+      padding-top: 2.6rem;
+    }
+    .smoke {
+      width: 2.45rem;
+      height: 4.25rem;
+    }
+  }
+  @media (forced-colors: active) {
+    .to-top {
+      forced-color-adjust: none;
+    }
+  }
+  @media print {
+    .to-top {
+      display: none;
+    }
+  }
+</style>

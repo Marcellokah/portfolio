@@ -1,0 +1,95 @@
+import { comic, expect, test } from './fixture';
+import { allPages } from './helpers';
+
+const isEn = (p: string) => /^\/en(\/|$)/.test(p);
+const casePages = allPages().filter((p) => /^\/(en\/work|munkak)\//.test(p));
+
+async function workOrder(page: import('@playwright/test').Page, en: boolean): Promise<string[]> {
+  await page.goto(en ? '/en' : '/');
+  const rows = await page.locator('[data-work-list] > li').evaluateAll((els) =>
+    els.map((e) => ({ order: Number(e.getAttribute('data-order')), href: e.querySelector('h3 a')!.getAttribute('href')! })),
+  );
+  return rows.sort((a, b) => a.order - b.order).map((r) => r.href);
+}
+
+test('van legalább egy titkos és egy nem titkos esettanulmány mindkét nyelven', async ({ page }) => {
+  for (const en of [false, true]) {
+    let secret = 0;
+    for (const p of casePages.filter((p) => isEn(p) === en)) {
+      await page.goto(p);
+      if ((await page.locator('article[data-confidential="true"]').count()) > 0) secret++;
+    }
+    expect(secret).toBeGreaterThan(0);
+    expect(secret).toBeLessThan(casePages.filter((p) => isEn(p) === en).length);
+  }
+});
+
+for (const path of casePages) {
+  test(`esettanulmány ${path}`, async ({ page }) => {
+    const en = isEn(path);
+    const order = await workOrder(page, en);
+    await page.goto(path);
+    await expect(page.locator('h1')).toHaveCount(1);
+    // Az esettanulmány akta: papír a sötét asztalon, nem lekerekített kártyák.
+    await expect(page.locator('article[data-dossier] .sheet')).toHaveCount(1);
+    await expect(page.locator('main .tile')).toHaveCount(0);
+    const fields = en ? ['Role', 'Period', 'Team', 'Stack', 'Status'] : ['Szerep', 'Időszak', 'Csapat', 'Stack', 'Státusz'];
+    for (const f of fields) await expect(page.locator('[data-spec-header] dt', { hasText: f })).toHaveCount(1);
+    for (const cell of await page.locator('[data-metric]').all()) {
+      await expect(cell.locator('[data-metric-source]')).toBeVisible();
+    }
+    await expect(page.locator('a[data-back]')).toHaveAttribute('href', en ? '/comic/en#work' : '/comic#munkak');
+
+    const i = order.indexOf(comic(path));
+    expect(i).toBeGreaterThanOrEqual(0);
+    const prev = page.locator('a[rel="prev"]');
+    const next = page.locator('a[rel="next"]');
+    if (i > 0) await expect(prev).toHaveAttribute('href', order[i - 1]);
+    else await expect(prev).toHaveCount(0);
+    if (i < order.length - 1) await expect(next).toHaveAttribute('href', order[i + 1]);
+    else await expect(next).toHaveCount(0);
+
+    if ((await page.locator('article[data-confidential="true"]').count()) > 0) {
+      await expect(page.locator('main img')).toHaveCount(0);
+      await expect(page.locator('[data-confidential-note]')).toBeVisible();
+    }
+  });
+}
+
+for (const [path, lang] of [['/rolam', 'hu'], ['/en/about', 'en']] as const) {
+  test(`rólam-oldal ${path}`, async ({ page }) => {
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const alts = await page.locator('main img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? ''));
+    // A Rólam-oldalon egy fotó maradt, az éjszakai budapesti (a tulajdonos döntése, a v2-vel közösen).
+    expect(alts).toHaveLength(1);
+    for (const a of alts) expect(a.length).toBeGreaterThan(20);
+    // Személyi lap: ugyanaz az akta, gépelt mezőkkel és az elérhetőség linkjével.
+    await expect(page.locator('main .folder .sheet')).toHaveCount(1);
+    await expect(page.locator('main .fields a[href^="mailto:"]')).toHaveCount(1);
+    const graph = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => JSON.parse(t)['@graph']);
+    const about = graph.find((n: { '@type': string }) => n['@type'] === 'AboutPage');
+    expect(about?.mainEntity?.['@id']).toMatch(/\/#person$/);
+  });
+}
+
+for (const path of ['/munkak/ai-infrastruktura', '/en/work/ai-infrastruktura']) {
+  test(`folyamatábra ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const flow = page.locator('figure[data-flow]');
+    await expect(flow).toHaveCount(1);
+    await expect(flow.locator('figcaption')).not.toBeEmpty();
+    const steps = flow.locator('ol > li');
+    await expect(steps).toHaveCount(6);
+    for (const s of await steps.all()) await expect(s.locator('.desc')).not.toBeEmpty();
+  });
+}
+
+test('a 404-oldalak mindkét nyelvre linkelnek', async ({ page }) => {
+  for (const p of ['/404', '/en/404']) {
+    await page.goto(p);
+    await expect(page.locator('main a[href="/"]')).toHaveCount(1);
+    await expect(page.locator('main a[href="/en"]')).toHaveCount(1);
+  }
+});

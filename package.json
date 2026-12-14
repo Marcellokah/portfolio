@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && astro build --root comic && node scripts/comic-links.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check",
+    "check": "astro check && astro check --root comic",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "gate:confidential": "node scripts/check-confidential.mjs",

@@ -1,0 +1,224 @@
+---
+import stackUsesSrc from '../scripts/stack-uses.js?raw';
+import { minify } from '../lib/minify';
+import type { Lang } from '../config/site';
+import { t } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  groups: { area: string; items: { name: string; use: string }[] }[];
+}
+const { lang, title, groups } = Astro.props;
+---
+
+<section class="stack" aria-labelledby="stack-h">
+  <div class="panel">
+  <h2 id="stack-h" class="section-title" data-view>{title}</h2>
+  <dl class="groups">
+    {
+      groups.map((g, i) => (
+        <div class="group" data-view data-uses>
+          <span class="tack" aria-hidden="true" />
+          <dt>{g.area}</dt>
+          <dd>
+            <ul id={`uses-${i}`}>
+              {g.items.map((x) => (
+                <li>
+                  <span class="name">{x.name}</span>
+                  <span class="use">{x.use}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" class="why" aria-expanded="false" aria-controls={`uses-${i}`} hidden>
+              {t(lang, 'stack.why')}
+              <span class="visually-hidden"> {g.area}</span>
+            </button>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  </div>
+</section>
+
+{/* Telefonon a cetlin csak az eszköznevek állnak; a leírás gombbal nyílik. JavaScript nélkül minden látszik. */}
+<script is:inline set:html={minify(stackUsesSrc)} />
+
+<style>
+  /* Nyomozótábla: sötét parafa fekete kerettel, rajta négy gombostűs cetli (területenként egy). Mindkét
+     témában sötét tábla, fehér papír, fekete tus; statikus, cérna nélkül, hogy olvasható maradjon. */
+  .stack {
+    padding: clamp(var(--space-8), 9vw, var(--space-9)) var(--gutter) 0;
+  }
+  .panel {
+    --k: #0b0b0b;
+    --w: #f2f2f0;
+    max-width: calc(var(--wrap) - 2 * var(--gutter));
+    margin-inline: auto;
+    padding: clamp(var(--space-6), 5vw, var(--space-8)) clamp(var(--space-4), 4vw, var(--space-7)) clamp(var(--space-7), 6vw, var(--space-9));
+    color: var(--w);
+    --text: var(--w);
+    --dim: #8c8c8a;
+    background:
+      radial-gradient(rgba(242, 242, 240, 0.07) 1px, transparent 1.5px) 0 0 / 7px 7px,
+      radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.5px) 3px 4px / 9px 9px,
+      radial-gradient(ellipse at 30% 20%, #2b2a27, #181715 70%);
+    border: clamp(0.55rem, 1.2vw, 0.9rem) solid var(--k);
+    border-radius: 4px 7px 5px 6px / 6px 4px 7px 5px;
+    box-shadow:
+      0 0 0 2px var(--w),
+      inset 0 0 0 2px var(--w),
+      inset 0 0 3rem rgba(0, 0, 0, 0.6);
+  }
+  .groups {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(var(--space-6), 4vw, var(--space-7));
+  }
+  .group {
+    --r: -1.2deg;
+    container-type: inline-size;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    overflow-wrap: anywhere;
+    color: var(--k);
+    background: var(--paper-slip);
+    border: 2px solid var(--k);
+    border-radius: 2px 4px 3px 2px;
+    box-shadow:
+      0 0 0 2px var(--w),
+      0.5rem 0.7rem 1.2rem rgba(0, 0, 0, 0.55);
+    rotate: var(--r);
+  }
+  .group:nth-child(2) {
+    --r: 1.2deg;
+  }
+  .group:nth-child(3) {
+    --r: -0.6deg;
+  }
+  .group:nth-child(4) {
+    --r: 0.3deg;
+  }
+  /* Gombostű: fekete fej fehér csillanással, a cetli tetején. */
+  .tack {
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 1.4rem;
+    height: 1.4rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff 0 18%, #3a3a3a 22%, #0b0b0b 70%);
+    border: 2px solid var(--w);
+    box-shadow: 0.25rem 0.35rem 0.3rem rgba(0, 0, 0, 0.5);
+  }
+  dt {
+    font-family: var(--font-type);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  dd {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Bizonyítékcetli: az eszköz neve, alatta gépelve, mire használtam. */
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .name {
+    font-size: clamp(1.25rem, 7cqi, 1.6rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .use {
+    font-family: var(--font-type);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .why {
+    justify-self: start;
+    min-height: var(--target);
+    margin-top: var(--space-2);
+    padding: 0 var(--space-3);
+    background: transparent;
+    color: var(--k);
+    border: 1.5px solid var(--k);
+    font: 700 0.9375rem var(--font-type);
+    cursor: pointer;
+  }
+  .why[hidden] {
+    display: none;
+  }
+  .why:focus-visible {
+    outline-color: var(--k);
+    border-radius: 0;
+  }
+  @media (max-width: 47.99rem) {
+    .shut .use {
+      display: none;
+    }
+    .shut ul {
+      gap: var(--space-1);
+    }
+  }
+  @media (min-width: 48rem) {
+    .why {
+      display: none;
+    }
+  }
+  .panel :global(.section-title) {
+    color: var(--w);
+  }
+  @media (min-width: 40rem) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Széles táblán három cetli egy sorban, az AI-cetli alattuk a teljes szélességen, három oszlopban. */
+  @media (min-width: 64rem) {
+    .groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .group:nth-child(4) {
+      grid-column: 1 / -1;
+    }
+    .group:nth-child(4) ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-6);
+    }
+    .group:nth-child(4) .name {
+      font-size: 1.6rem;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .group:nth-child(4):last-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (forced-colors: active) {
+    .panel,
+    .group {
+      forced-color-adjust: none;
+    }
+  }
+</style>

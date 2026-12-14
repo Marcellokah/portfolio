@@ -6,6 +6,8 @@ const ROOT = process.cwd();
 const TARGETS = [
   { dir: 'dist', ext: /\.(html|xml|txt|json|svg|webmanifest)$/ },
   { dir: 'src/content', ext: /\.(md|mdx|json|ya?ml)$/ },
+  // A képregényes változat saját forrása (a feliratai, a szkriptjei); a buildje a dist/comic alatt van.
+  { dir: 'comic/src', ext: /\.(astro|ts|js|md)$/ },
 ];
 
 const walk = (dir) =>

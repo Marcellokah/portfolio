@@ -24,11 +24,10 @@ for (const h of HOMES) {
       // A szerep a név alatt áll (a bemutatkozás a következő szakaszé).
       await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő' : 'Full-stack developer');
       await expect(hero.locator('.lead')).toHaveCount(0);
-      // A képregényes változat gombja még helyőrző: nem link, nem csinál semmit, és ezt be is mondja.
-      const soon = hero.locator('button.soon');
-      await expect(soon).toHaveAttribute('aria-disabled', 'true');
-      await expect(soon).toHaveAccessibleName(h.lang === 'hu' ? /Képregényes változat.*hamarosan/ : /Comic version.*soon/);
-      await expect(hero.locator('a.soon')).toHaveCount(0);
+      // A képregényes változatra váltó link ugyanannak a nyelvnek a képregényes főoldalára visz.
+      const comic = hero.locator('a[data-variant="comic"]');
+      await expect(comic).toHaveAccessibleName(h.lang === 'hu' ? 'Képregényes változat' : 'Comic version');
+      await expect(comic).toHaveAttribute('href', h.lang === 'hu' ? '/comic' : '/comic/en');
       const hrefs = await hero.locator('.ctas a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       expect(hrefs).toEqual([h.work, h.contact]);
       for (const id of [h.work, h.contact]) await expect(page.locator(id)).toHaveCount(1);
@@ -718,5 +717,37 @@ for (const path of ['/', '/en']) {
     expect(r).toHaveLength(2);
     if (Math.abs(r[0].top - r[1].top) < 1) expect(Math.abs(r[0].base - r[1].base)).toBeLessThan(1);
     else for (const p of r) expect(Math.abs(p.mid)).toBeLessThan(2);
+  });
+}
+
+// A két változat: a váltás mindkét irányba a megfelelő oldalra visz, és a választás megmarad.
+test('a képregényes változatra váltás megmarad, és vissza is lehet váltani', async ({ page }) => {
+  await page.goto('/en');
+  await page.locator('[data-stage] a[data-variant="comic"]').click();
+  await expect(page).toHaveURL(/\/comic\/en$/);
+  // Egy v2-es oldal megnyitásakor a választott változat megfelelő oldala jön.
+  await page.goto('/munkak/spartancode-hu');
+  await expect(page).toHaveURL(/\/comic\/munkak\/spartancode-hu$/);
+  await page.locator('footer a[data-variant="v2"]').click();
+  await expect(page).toHaveURL(/\/munkak\/spartancode-hu$/);
+  await page.goto('/comic/rolam');
+  await expect(page).toHaveURL(/\/rolam$/);
+  await expect(page).not.toHaveURL(/comic/);
+});
+
+// A képregényes oldalak nem indexelhetők, a kanonikus a v2 megfelelő oldala; a közös tartalom linkjei a
+// képregényes változatban maradnak.
+for (const h of [
+  { path: '/comic', canon: '/' },
+  { path: '/comic/en/about', canon: '/en/about' },
+  { path: '/comic/munkak/e-ugyintezes', canon: '/munkak/e-ugyintezes' },
+]) {
+  test(`képregényes oldal ${h.path}: noindex, kanonikus a v2-re`, async ({ page }) => {
+    await page.goto(h.path);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    const canon = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canon!).pathname).toBe(h.canon);
+    const hrefs = await page.locator('main a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    for (const href of hrefs) expect(href, href).toMatch(/^\/comic(\/|$|#)/);
   });
 }

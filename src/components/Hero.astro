@@ -65,11 +65,10 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
         <button type="button" class="xr-hero" data-xray-toggle aria-pressed="false" hidden>
           <Icon name="layers" />{t(lang, 'xray.hero')}
         </button>
-        {/* Helyőrző: a korábbi, képregényes változatra váltó gomb helye. Még nem működik, ezért aria-disabled
-            (fókuszálható, a felolvasó „nem elérhető” gombként mondja be), és a felirata is jelzi. */}
-        <button type="button" class="xr-hero soon" aria-disabled="true">
-          <Icon name="comic" />{t(lang, 'hero.comic')}<span class="badge">{t(lang, 'hero.soon')}</span>
-        </button>
+        {/* A korábbi, képregényes változatra (v1) vált, ugyanannak a nyelvnek a főoldalára; a választás megmarad. */}
+        <a class="xr-hero comic" href={lang === 'hu' ? '/comic' : '/comic/en'} data-variant="comic" hreflang={lang}>
+          <Icon name="comic" />{t(lang, 'hero.comic')}
+        </a>
       </div>
       <div class="ctas">
         <a class="btn primary" href={`#${workId}`}>{t(lang, 'hero.work')}<Icon name="down" /></a>
@@ -374,30 +373,11 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   .xr-hero:hover :global(svg) {
     transform: translateY(-2px);
   }
-  /* A képregényes változat még nem kész: a gomb helyőrző, a „hamarosan” jelvény mondja el. */
-  .soon {
-    cursor: default;
+  .comic {
+    text-decoration: none;
   }
-  .soon[hidden] {
-    display: none;
-  }
-  .soon:hover {
-    transform: none;
-    border-style: dashed;
-    border-color: var(--line-strong);
-  }
-  .soon:hover :global(svg) {
+  .comic:hover :global(svg) {
     transform: rotate(-8deg);
-  }
-  .badge {
-    padding: 0.05rem 0.5rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 0.75rem;
-    font-weight: 500;
-    line-height: 1.5;
-    white-space: nowrap;
   }
   .who {
     display: flex;

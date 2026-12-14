@@ -433,6 +433,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 22,
+    date: '2026-12-14',
+    hu: {
+      title: 'A képregényes változat',
+      points: [
+        'A hero „Képregényes változat” gombja most működik: az első, noir-képregényes változatra (v1) visz, a /comic alá, ugyanannak a nyelvnek a megfelelő oldalára. A v1-ben a fejlécből és a láblécből lehet visszaváltani.',
+        'A választás megmarad: aki a képregényeset választotta, egy v2-es link megnyitásakor is annak megfelelő oldalára kerül, amíg vissza nem vált. JavaScript nélkül a váltó sima link.',
+        'A v1 ugyanazt a tartalmat mutatja, mint a v2 (közös forrásból épül), így nincs benne elavult tény; a saját képregényes hangneme marad.',
+        'A képregényes oldalak nem indexelhetők, és a v2 megfelelő oldalát nevezik meg kanonikusnak, hogy a keresőben ne legyen kettőzött tartalom. A v1 böngészőtesztjei visszakerültek, a /comic útvonalon futnak.',
+      ],
+    },
+    en: {
+      title: 'The comic version',
+      points: [
+        'The hero’s “Comic version” button now works: it takes you to the first, noir comic-book version (v1) under /comic, to the matching page in the same language. In v1 you can switch back from the header and the footer.',
+        'The choice is remembered: once you pick the comic version, opening a v2 link takes you to its comic counterpart until you switch back. Without JavaScript the switch is a plain link.',
+        'v1 shows the same content as v2 (it is built from the same source), so it carries no outdated facts; it keeps its own comic-book voice.',
+        'The comic pages are not indexed and name the matching v2 page as canonical, so search engines see no duplicate content. The v1 browser tests are back and run on the /comic path.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

@@ -1,0 +1,51 @@
+---
+import themeToggleSrc from '../scripts/theme-toggle.js?raw';
+import { minify } from '../lib/minify';
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<button type="button" class="toggle" data-theme-toggle aria-pressed="false" hidden>
+  <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="12" cy="12" r="4.2"></circle>
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+  </svg>
+  <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+  </svg>
+  <span class="visually-hidden">{label}</span>
+</button>
+
+<script is:inline set:html={minify(themeToggleSrc)} />
+
+<style>
+  .toggle {
+    display: inline-grid;
+    place-items: center;
+    width: var(--target);
+    height: var(--target);
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .toggle:hover {
+    transform: rotate(-12deg);
+  }
+  .toggle[hidden] {
+    display: none;
+  }
+  .toggle svg {
+    grid-area: 1 / 1;
+    transition: opacity 0.3s, transform 0.4s var(--ease-out);
+  }
+  .toggle[aria-pressed='true'] .sun,
+  .toggle[aria-pressed='false'] .moon {
+    opacity: 0;
+    transform: scale(0.6) rotate(-40deg);
+  }
+</style>
