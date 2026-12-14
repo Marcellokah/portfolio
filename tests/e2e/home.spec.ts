@@ -337,10 +337,10 @@ test('telefonon az alsó menü lefelé görgetésre félrehúzódik, fölfelé �
   await expect.poll(away).toBe(false);
 });
 
-test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc gombja vele együtt jár', async ({ page }) => {
+test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc nézetváltója vele együtt jár', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('[data-stage] [data-xray-toggle]');
-  const head = page.locator('header [data-xray-toggle]');
+  const head = page.locator('header [data-view-cycle]');
   await expect(hero).toBeVisible();
   await expect(head).toBeVisible();
   await hero.click();
@@ -355,10 +355,10 @@ test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc go
   await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
   // A tervrajz is AAA-kontrasztú.
   await runAxe(page);
-  await head.click();
+  await hero.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-xray', 'on');
   await expect(page.locator('[data-xray-panel]')).toBeHidden();
-  await expect(hero).toHaveAttribute('aria-pressed', 'false');
+  await expect(head).toHaveAttribute('aria-pressed', 'false');
 });
 
 test.describe('JavaScript nélkül', () => {
@@ -369,6 +369,8 @@ test.describe('JavaScript nélkül', () => {
     await expect(page.locator('[data-theme-toggle]').first()).toBeHidden();
     await expect(page.locator('[data-copy]')).toBeHidden();
     for (const b of await page.locator('[data-xray-toggle]').all()) await expect(b).toBeHidden();
+    // A nézetváltó JS nélkül sima link a képregényes változatra.
+    await expect(page.locator('header a[data-view-cycle]')).toHaveAttribute('href', '/comic');
     await expect(page.locator('[data-work-list] [data-row]').first()).toBeVisible();
     await expect(page.locator('footer a[href^="mailto:"]')).toBeVisible();
   });
@@ -751,3 +753,37 @@ for (const h of [
     for (const href of hrefs) expect(href, href).toMatch(/^\/comic(\/|$|#)/);
   });
 }
+
+// A fejléc nézetváltója körbejár: alap → fejlesztői (tervrajz) → képregényes változat; a neve mindig az aktuális és
+// a következő nézetet mondja; billentyűzettel (szóköz) is működik.
+for (const h of [
+  { path: '/rolam', comic: /\/comic\/rolam$/, base: /Nézet: alap\. Váltás erre: fejlesztői/, dev: /Nézet: fejlesztői\. Váltás erre: képregényes/ },
+  { path: '/en/work/portfolio', comic: /\/comic\/en\/work\/portfolio$/, base: /View: standard\. Switch to: developer/, dev: /View: developer\. Switch to: comic/ },
+]) {
+  test(`nézetváltó ${h.path}: alap → fejlesztői → képregényes`, async ({ page }) => {
+    await page.goto(h.path);
+    const cyc = page.locator('header [data-view-cycle]');
+    await expect(cyc).toHaveRole('button');
+    await expect(cyc).toHaveAccessibleName(h.base);
+    await cyc.focus();
+    await page.keyboard.press(' ');
+    await expect(page.locator('html')).toHaveAttribute('data-xray', 'on');
+    await expect(cyc).toHaveAttribute('aria-pressed', 'true');
+    await expect(cyc).toHaveAccessibleName(h.dev);
+    await cyc.click();
+    await expect(page).toHaveURL(h.comic);
+  });
+}
+
+test('a témaváltó hagyományos: sötétben nap, világosban hold', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const t = page.locator('header [data-theme-toggle]');
+  const icons = t.locator('svg');
+  await expect(icons.nth(0)).toBeVisible();
+  await expect(icons.nth(1)).toBeHidden();
+  await t.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(icons.nth(0)).toBeHidden();
+  await expect(icons.nth(1)).toBeVisible();
+});

@@ -95,8 +95,8 @@ const script = minify(source);
     <div class="shade" aria-hidden="true"></div>
     <div class="lamp" aria-hidden="true">
       <span class="halo"></span>
-      <span class="rotor-plane"><img class="rotor" src={ink.rotor} alt="" width="640" height="641" decoding="async" /></span>
-      <img class="lamp-body" src={ink.lamp} alt="" width="310" height="642" decoding="async" />
+      <span class="rotor-plane"><img class="rotor" src={ink.rotor} alt="" width="640" height="641" loading="lazy" decoding="async" fetchpriority="low" /></span>
+      <img class="lamp-body" src={ink.lamp} alt="" width="310" height="642" loading="lazy" decoding="async" fetchpriority="low" />
     </div>
     <p class="tagline" data-tagline data-steps={JSON.stringify(line.steps)}>
       <span class="visually-hidden">{line.spoken}</span>

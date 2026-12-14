@@ -9,7 +9,11 @@ status: "live"
 order: 1
 featured: true
 confidential: true
-links: []
+links:
+  - label: "Kibana log-kereső MCP-szerver a GitHubon"
+    href: "https://github.com/Marcellokah/kibana-log-mcp"
+  - label: "Csak olvasó Kubernetes MCP-indító a GitHubon"
+    href: "https://github.com/Marcellokah/k8s-readonly-mcp-launcher"
 diagram: pipeline
 flow:
   - { step: "Jegy", note: "A feladat a Jirában: leírás, becslés, elfogadási eset." }

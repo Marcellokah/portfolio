@@ -1,0 +1,35 @@
+/* A Courier Prime (a hero kódsora, a névtábla, az akták gépelt mezői) csak az oldal betöltése után töltődik be:
+   az első képernyőn a vele azonos szélességű Courier New áll, így a hero képe előbb érkezik (Lighthouse LCP).
+   JavaScript nélkül a Base <noscript>-ben adja meg ugyanezt. */
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/comic/fonts/courier-prime-latin-400.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B7, U+00C1, U+00C9, U+00CD, U+00D3, U+00D6, U+00DA, U+00DC, U+00E1, U+00E9, U+00ED, U+00F3, U+00F6, U+00FA, U+00FC, U+2013-2014, U+2018-2019, U+201C-201E, U+2026, U+2192;
+}
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/comic/fonts/courier-prime-hu-400.woff2') format('woff2');
+  unicode-range: U+0150-0151, U+0170-0171;
+}
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/comic/fonts/courier-prime-latin-700.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B7, U+00C1, U+00C9, U+00CD, U+00D3, U+00D6, U+00DA, U+00DC, U+00E1, U+00E9, U+00ED, U+00F3, U+00F6, U+00FA, U+00FC, U+2013-2014, U+2018-2019, U+201C-201E, U+2026, U+2192;
+}
+@font-face {
+  font-family: 'Courier Prime';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/comic/fonts/courier-prime-hu-700.woff2') format('woff2');
+  unicode-range: U+0150-0151, U+0170-0171;
+}

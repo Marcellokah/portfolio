@@ -455,6 +455,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 23,
+    date: '2026-12-14',
+    hu: {
+      title: 'Nézetváltó, témaváltó, MCP-forráskód',
+      points: [
+        'A fejléc rétegek-gombja nézetváltó lett: alap → fejlesztői (tervrajz) → képregényes változat, onnan a fejlécben vissza az alapra. A neve mindig bemondja, melyik nézetben vagy, és mi jön; JavaScript nélkül a képregényes változatra visz.',
+        'A lámpa-ikon helyén hagyományos témaváltó áll: sötét témában nap, világosban hold. A hero lámpájának zsinórja továbbra is vált.',
+        'Az AI-infrastruktúra esettanulmányán ott a két saját MCP-eszköz forráskódja: a Kibana log-kereső szerver és a Kubernetes MCP csak olvasó indítója.',
+        'A képregényes oldalak is 100-as Lighthouse-teljesítményt kapnak: a stílus az oldalba ágyazva érkezik, az írógépes betű az első képernyő után töltődik be.',
+      ],
+    },
+    en: {
+      title: 'View switch, theme switch, MCP source code',
+      points: [
+        'The header’s layers button is now a view switch: standard → developer (blueprint) → comic version, and from there back to standard in the header. Its name always says which view you are in and what comes next; without JavaScript it links to the comic version.',
+        'The lamp icon is now a conventional theme switch: a sun in the dark theme, a moon in the light one. The hero lamp’s cord still switches too.',
+        'The AI infrastructure case study links to the source code of my two MCP tools: the Kibana log-search server and the read-only launcher for the Kubernetes MCP.',
+        'The comic pages now score 100 for Lighthouse performance too: their styles are inlined, and the typewriter font loads after the first screen.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

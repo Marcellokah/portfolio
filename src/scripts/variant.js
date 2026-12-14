@@ -21,7 +21,7 @@
   }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[data-variant]');
-    if (!a) return;
+    if (!a || e.defaultPrevented) return;
     try {
       localStorage.setItem(KEY, a.dataset.variant);
     } catch (err) {}

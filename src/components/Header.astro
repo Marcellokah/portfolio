@@ -19,6 +19,10 @@ const links = [
   { href: `#${contactId}`, label: t(lang, 'nav.contact'), cur: false },
 ];
 const switchHref = counterpart(Astro.url);
+// A képregényes változat megfelelő oldala; aminek nincs párja (változásnapló, 404), az a nyelv főoldalára visz.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const known = /^\/($|rolam$|munkak\/[^/]+$|en$|en\/about$|en\/work\/[^/]+$)/.test(path);
+const comicHref = known ? (path === '/' ? '/comic' : `/comic${path}`) : lang === 'en' ? '/comic/en' : '/comic';
 ---
 
 <header class="site-header" data-c="Header">
@@ -42,12 +46,18 @@ const switchHref = counterpart(Astro.url);
     </nav>
     <div class="tools">
       <a class="lang" href={switchHref} hreflang={other} lang={other} data-lang-switch>{t(lang, 'lang.switch')}</a>
-      <button type="button" class="theme xr" data-xray-toggle aria-pressed="false" hidden>
+      {/* Nézetváltó: alap → fejlesztői (tervrajz) → képregényes változat → (onnan vissza) alap. JavaScript nélkül
+          sima link a képregényes változatra; JavaScripttel gomb, amely a nézeteken körbejár (ui.js). */}
+      <a class="theme xr" href={comicHref} data-view-cycle data-variant="comic" data-base={t(lang, 'view.base')}
+        data-dev={t(lang, 'view.dev')} data-comic={t(lang, 'view.comic')} data-label={t(lang, 'view.label')}>
         <Icon name="layers" />
-        <span class="visually-hidden">{t(lang, 'xray.toggle')}</span>
-      </button>
-      <button type="button" class="theme" data-theme-toggle aria-pressed="false" hidden>
-        <Icon name="lamp" />
+        <Icon name="comic" />
+        <span class="visually-hidden" data-view-name>{t(lang, 'hero.comic')}</span>
+      </a>
+      {/* Hagyományos témaváltó: sötétben a nap (világosra vált), világosban a hold. */}
+      <button type="button" class="theme mode" data-theme-toggle aria-pressed="false" hidden>
+        <Icon name="sun" />
+        <Icon name="moon" />
         <span class="visually-hidden">{t(lang, 'theme.light')}</span>
       </button>
     </div>
@@ -190,8 +200,24 @@ const switchHref = counterpart(Astro.url);
   .theme:hover svg {
     transform: translateY(-1px) rotate(-8deg);
   }
-  .theme[aria-pressed='true'] {
+  .xr[aria-pressed='true'] {
     background: var(--surface-2);
+  }
+  /* A nézetváltó ikonja a következő nézet: alapban a tervrajz rétegei, fejlesztői nézetben a képregény. */
+  .xr :global(svg:nth-of-type(2)),
+  :global([data-xray='on']) .xr :global(svg:nth-of-type(1)) {
+    display: none;
+  }
+  :global([data-xray='on']) .xr :global(svg:nth-of-type(2)) {
+    display: block;
+  }
+  /* A témaváltón egyszerre egy ikon: sötétben a nap, világosban a hold. */
+  .mode :global(svg:nth-of-type(2)),
+  :global([data-theme='light']) .mode :global(svg:nth-of-type(1)) {
+    display: none;
+  }
+  :global([data-theme='light']) .mode :global(svg:nth-of-type(2)) {
+    display: block;
   }
 
   /* Telefonon a menü alul, hüvelykujjnyi távolságra úszik; felül csak a név, a nyelv és a téma marad. */

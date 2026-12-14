@@ -1,4 +1,5 @@
 ---
+import courierCss from '../styles/courier.css?raw';
 import variantSrc from '../scripts/variant.js?raw';
 import baseHeadSrc from '../scripts/base-head.js?raw';
 import { minify } from '../lib/minify';
@@ -24,6 +25,8 @@ export interface Props {
 }
 
 const { lang, overlayHeader = false } = Astro.props;
+// A betöltés után negyed másodperccel, amikor az első képernyő már kirajzolódott: addig a Courier New áll a helyén.
+const lateFonts = `addEventListener('load',function(){setTimeout(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(courierCss)};document.head.appendChild(s)},250)})`;
 ---
 
 <!doctype html>
@@ -38,6 +41,8 @@ const { lang, overlayHeader = false } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Seo {...Astro.props} />
     <slot name="head" />
+    <script is:inline set:html={lateFonts} />
+    <noscript><style set:html={courierCss} /></noscript>
   </head>
   <body>
     <SkipLink label={t(lang, 'skip')} />

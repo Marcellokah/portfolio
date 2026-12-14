@@ -9,7 +9,11 @@ status: "live"
 order: 1
 featured: true
 confidential: true
-links: []
+links:
+  - label: "Kibana log-search MCP server on GitHub"
+    href: "https://github.com/Marcellokah/kibana-log-mcp"
+  - label: "Read-only Kubernetes MCP launcher on GitHub"
+    href: "https://github.com/Marcellokah/k8s-readonly-mcp-launcher"
 diagram: pipeline
 flow:
   - { step: "Ticket", note: "The task in Jira: description, estimate, acceptance case." }

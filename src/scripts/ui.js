@@ -38,7 +38,7 @@
   // az élőben megszámolt elemszámát; a panel a build valós adatait mutatja. Bekapcsoláskor egy fénysáv söpör végig.
   var btns = [].slice.call(document.querySelectorAll('[data-xray-toggle]'));
   var panel = document.querySelector('[data-xray-panel]');
-  if (!btns.length) return;
+  if (!btns.length && !document.querySelector('[data-view-cycle]')) return;
   var nodes = root.lang === 'en' ? 'nodes' : 'elem';
   var still = matchMedia('(prefers-reduced-motion: reduce)');
   // A címke a komponens nevét, élőben megszámolt elemszámát és bekapcsoláskori méretét (CSS-pixelben) mutatja.
@@ -70,6 +70,16 @@
       s.remove();
     });
   };
+  // A fejléc nézetváltója: alap → fejlesztői (tervrajz) → képregényes változat. Gombként viselkedik; a neve az
+  // aktuális és a következő nézetet mondja be.
+  var cycle = document.querySelector('[data-view-cycle]');
+  var name = cycle && cycle.querySelector('[data-view-name]');
+  var label = function (on) {
+    if (!cycle) return;
+    var d = cycle.dataset;
+    name.textContent = d.label.replace('{cur}', on ? d.dev : d.base).replace('{next}', on ? d.comic : d.dev);
+    cycle.setAttribute('aria-pressed', String(on));
+  };
   var set = function (on) {
     if (on) {
       tag();
@@ -78,18 +88,37 @@
     btns.forEach(function (b) {
       b.setAttribute('aria-pressed', String(on));
     });
+    label(on);
     if (panel) panel.hidden = !on;
   };
+  var flip = function (on) {
+    sweep();
+    if (document.startViewTransition && !still.matches) {
+      document.startViewTransition(function () {
+        set(on);
+      });
+    } else set(on);
+  };
+  if (cycle) {
+    cycle.setAttribute('role', 'button');
+    label(false);
+    cycle.addEventListener('click', function (e) {
+      // Fejlesztői nézetből a link visz tovább a képregényes változatra (a választást a variant.js jegyzi meg).
+      if (root.dataset.xray === 'on') return;
+      e.preventDefault();
+      flip(true);
+    });
+    cycle.addEventListener('keydown', function (e) {
+      if (e.key === ' ') {
+        e.preventDefault();
+        cycle.click();
+      }
+    });
+  }
   btns.forEach(function (b) {
     b.hidden = false;
     b.addEventListener('click', function () {
-      var on = root.dataset.xray !== 'on';
-      sweep();
-      if (document.startViewTransition && !still.matches) {
-        document.startViewTransition(function () {
-          set(on);
-        });
-      } else set(on);
+      flip(root.dataset.xray !== 'on');
     });
   });
 })();

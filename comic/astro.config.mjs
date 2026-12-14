@@ -10,6 +10,7 @@ export default defineConfig({
   base: '/comic',
   outDir: '../dist/comic',
   trailingSlash: 'never',
-  build: { format: 'file' },
+  // A stílus az oldalba ágyazva érkezik, mint a v2-ben: nincs renderelést blokkoló külön CSS-kérés.
+  build: { format: 'file', inlineStylesheets: 'always' },
   markdown: { syntaxHighlight: false },
 });

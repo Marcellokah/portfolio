@@ -521,3 +521,9 @@ Váltás: `src/scripts/variant.js` (localStorage `variant`), JS nélkül sima li
 A közös Markdown v2-linkjeit a `scripts/comic-links.mjs` írja át a /comic alá. Tesztek: a v1 e2e a `comic-w*`
 projektekben (fixture teszi elé a /comic-ot), a titoktartási kapu a `comic/src`-t is nézi, `npm run check` a comicot is.
 A v1 unit tesztjei nem jöttek át: a közös tartalmat a v2 unit tesztjei már őrzik.
+
+## 23. kör – nézetváltó, témaváltó, MCP-linkek
+A tulajdonos kérése: a fejléc rétegek-gombja háromállású nézetváltó (alap → fejlesztői → képregényes), a lámpa-gomb
+hagyományos nap/hold témaváltó. A két MCP-repó (kibana-log-mcp, k8s-readonly-mcp-launcher) a munkáltató engedélyével
+publikus, a linkjük az AI-infrastruktúra aktán. A v1 mobil-LCP-je 2,1 s volt (99): a Courier Prime (~34 KB) az első
+képernyő előtt töltődött; most a betöltés után 250 ms-mal jön (JS nélkül noscript), és a CSS inline. Mind 100.
