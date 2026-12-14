@@ -385,6 +385,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 20,
+    date: '2026-12-14',
+    hu: {
+      title: 'Átfogó teszt, telefonos javítások',
+      points: [
+        'Végigjártam az egész oldalt iPhone- és Android-emulációval, érintéssel, hat szélességen és fekvő tájolásban, két témában, két nyelven, valamint asztalon; mértem 4× lassított CPU-val, és mind a 20 oldalon lefuttattam a Lighthouse-t.',
+        'Telefonon ujjal lehúzva a zsinór most már témát vált (eddig csak koppintásra), és egy oldalra lengetés után sem vész el a következő koppintás.',
+        'Keskeny telefonon a hosszú cím szótagolva törik, nem egy árva betűvel; a gombfeliratok nem szótagolódnak.',
+        'Fekvő iPhone-on a tartalom nem csúszik a notch alá: a margók számolnak a biztonságos sávval.',
+      ],
+    },
+    en: {
+      title: 'A full test pass, phone fixes',
+      points: [
+        'I went through the whole site with iPhone and Android emulation and touch, at six widths and in landscape, in both themes and languages, and on desktop; I measured it with a 4× slower CPU and ran Lighthouse on all 20 pages.',
+        'On phones, pulling the cord down with a finger now switches the theme (until now only a tap did), and a sideways swing no longer swallows the next tap.',
+        'On narrow phones a long title breaks with a hyphen instead of leaving a single letter behind; button labels are not hyphenated.',
+        'On an iPhone in landscape the content no longer slides under the notch: the margins respect the safe area.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

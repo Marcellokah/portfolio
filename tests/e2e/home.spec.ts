@@ -608,3 +608,65 @@ test('a kurzor nem taszítja a zsinórt: mellette elhúzva és ráállva a köt�
   await page.waitForTimeout(250);
   expect(Math.abs(await endX())).toBeLessThan(0.5);
 });
+
+// Ujjal húzva a böngésző nem küld click-et: a lehúzásnak magának kell témát váltania (telefonon ez volt a hiba).
+test('telefonon ujjal lehúzva a zsinór témát vált, oldalra lengetve nem, és utána a koppintás is működik', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w375', 'érintős telefonnézet');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const bead = page.locator('[data-cord]');
+  await expect(bead).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    const b = (await bead.boundingBox())!;
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let k = 1; k <= 10; k++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * k) / 10, y: y + (dy * k) / 10 }] });
+      await page.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const html = page.locator('html');
+  const y0 = await page.evaluate(() => scrollY);
+  await swipe(-50, 4);
+  await page.waitForTimeout(300);
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => scrollY)).toBe(y0);
+  await page.waitForTimeout(600);
+  await bead.tap();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await page.waitForTimeout(1500);
+  await swipe(0, 60);
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => scrollY)).toBe(y0);
+});
+
+// 320 px-en a hosszú összetett szó ne törjön egy árva betűvel („termékgazdákna / k”): a címek sorai mind érdemi hosszúak.
+for (const path of ['/', '/en']) {
+  test(`keskeny telefonon a címekben nincs árva betűs sor ${path}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'w320', 'a legkeskenyebb nézet');
+    await page.goto(path);
+    const short = await page.evaluate(() =>
+      [...document.querySelectorAll('main h1, main h2, main h3')]
+        .map((h) => {
+          const r = document.createRange();
+          r.selectNodeContents(h);
+          const lines: Record<number, number> = {};
+          for (const q of r.getClientRects()) lines[Math.round(q.top / 4)] = (lines[Math.round(q.top / 4)] ?? 0) + q.width;
+          const ws = Object.values(lines);
+          return { t: h.textContent!.trim(), min: Math.min(...ws), n: ws.length };
+        })
+        .filter((x) => x.n > 1 && x.min < 45),
+    );
+    expect(short).toEqual([]);
+  });
+}
+
+test('gombfelirat nem szótagolódik', async ({ page }) => {
+  await page.goto('/');
+  for (const sel of ['.who button', 'footer .btn']) {
+    for (const el of await page.locator(sel).all()) expect(await el.evaluate((e) => getComputedStyle(e).hyphens)).toBe('manual');
+  }
+});

@@ -493,3 +493,9 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
   `fetchpriority=high`). A sticky, alsó elhelyezés megszűnt, a történet egy hasábban áll, oldalsáv nélkül.
   Az `about-doorway.jpg` kikerült a repóból, a buildből, a fotóelőkészítő szkriptből, a sémából (`portraitAlt`)
   és a tesztekből.
+
+## 20. kör – átfogó teszt, telefonos javítások
+
+A teljes jelentés: [v2-tesztjelentes.md](v2-tesztjelentes.md). Négy javítás, mindegyik regressziós teszttel:
+a zsinór ujjal lehúzva is vált; nincs árva betűs címsor 320 px-en; a gombfeliratok nem szótagolódnak; a margók
+számolnak a safe area-val.

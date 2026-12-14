@@ -25,7 +25,7 @@
   var STEP = 1 / 120;
   var Ls = 0, l = 0, lCur = 0; // teljes hossz, szegmenshossz nyugalomban és most
   var x = [], y = [], px = [], py = [];
-  var raf = 0, last = 0, acc = 0, drag = null, swung = false, idle = 0;
+  var raf = 0, last = 0, acc = 0, drag = null, mute = 0, idle = 0;
 
   var reset = function () {
     Ls = string.offsetHeight || 20;
@@ -179,22 +179,27 @@
     if (Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 6) drag.moved = true;
     follow(ev);
   });
+  // Elengedéskor dől el, mi történt. Húzás után az egér küld még egy click-et, az ujj nem: ezért a lehúzás itt,
+  // egy saját (nem megbízható, isTrusted: false) click-kel vált témát, és a rákövetkező valódi click-et rövid ideig
+  // elnyeljük. Puszta lengetés után nincs váltás, és csak az utána jövő egyetlen click vész el, a következő koppintás nem.
   var release = function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
-    // Ha lengette, de nem húzta le, ne váltson témát (a click ezután érkezik).
-    swung = drag.moved && drag.stretch < 12;
+    var d = drag;
     drag = null;
     wake();
+    if (!d.moved || ev.type === 'pointercancel') return;
+    mute = performance.now() + 400;
+    if (d.stretch >= 12) bead.click();
   };
   bead.addEventListener('pointerup', release);
   bead.addEventListener('pointercancel', release);
 
-  // A click előbb ide ér (elfogó fázis a szülőn): elengedett lengetésnél elnyeljük, különben lerándul.
+  // A click előbb ide ér (elfogó fázis a szülőn): húzás utáni valódi click-et elnyeljük, különben lerándul.
   cord.addEventListener(
     'click',
     function (ev) {
-      if (swung) {
-        swung = false;
+      if (ev.isTrusted && performance.now() < mute) {
+        mute = 0;
         ev.stopPropagation();
         ev.preventDefault();
         return;

@@ -42,7 +42,9 @@
   --space-8: 5rem;
   --space-9: 8rem;
   --section: clamp(5rem, 3rem + 9vw, 11rem);
-  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  /* A viewport-fit=cover miatt fekvő iPhone-on a notch és a lekerekített sarok a tartalomba lógna: a margó legalább
+     akkora, mint a biztonságos sáv. */
+  --gutter: max(clamp(1.25rem, 0.6rem + 3vw, 3rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 
   --measure: 64ch;
   --wrap: 76rem;

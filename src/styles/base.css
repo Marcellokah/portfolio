@@ -119,6 +119,11 @@ button {
   font: inherit;
   color: inherit;
 }
+/* Gomb- és címkefelirat nem szótagolódik: keskeny kijelzőn szóhatáron törik, nem „válto-zat”-ként. */
+button,
+.btn {
+  hyphens: manual;
+}
 
 ul[role='list'],
 ol[role='list'] {

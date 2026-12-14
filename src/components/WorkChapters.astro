@@ -224,6 +224,13 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     line-height: 1.02;
     text-wrap: balance;
   }
+  /* Telefonon a hosszú összetett szó („termékgazdáknak”) szótagolva törjön, ne egy árva betűvel. Asztalon és
+     tableten a cím mérete igazodik, ott nem kell. */
+  @media (max-width: 47.99rem) {
+    h3 {
+      hyphens: auto;
+    }
+  }
   h3 a {
     display: inline-block;
     min-height: var(--target);
