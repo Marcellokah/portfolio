@@ -577,6 +577,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 29,
+    date: '2026-12-14',
+    hu: {
+      title: 'Animációk iPhone Safariban is',
+      points: [
+        'iPhone Safariban a címsor és az eszköztár miatt a látható rész alacsonyabb, mint amennyit a hero és a stack animációja megkövetelt, így ott minden állva maradt. A határ a hero-nál 34rem, a stacknél 36rem lett, amióta az alsó menü helye felszabadult.',
+        'Telefonon a stack jelenete sűrűbb: kisebb lemezek, sűrűbb sorok, hogy a leghosszabb réteg is egy képernyőre férjen. Teszt nézi iPhone-méretű, alacsony nézetekben.',
+      ],
+    },
+    en: {
+      title: 'Animations in iPhone Safari too',
+      points: [
+        'In iPhone Safari the address bar and toolbar leave less visible height than the hero and stack animations required, so everything stayed still there. Since the bottom menu’s space is free, the threshold is now 34rem for the hero and 36rem for the stack.',
+        'On phones the stack scene is tighter: smaller plates and denser rows, so even the longest layer fits one screen. A test checks it in short, iPhone-sized views.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

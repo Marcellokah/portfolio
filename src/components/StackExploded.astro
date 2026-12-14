@@ -265,9 +265,10 @@ const plates = groups
     }
   }
 
-  /* A rögzített jelenethez a leghosszabb rétegleírásnak is el kell férnie: telefonon ehhez magasabb nézet kell. */
+  /* A rögzített jelenethez a leghosszabb rétegleírásnak is el kell férnie: telefonon ehhez legalább 36rem magas nézet
+     kell (iPhone Safariban az eszköztárak mellett ~41rem marad). */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 44rem),
+    @media (prefers-reduced-motion: no-preference) and (min-height: 36rem),
       (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 34rem) {
       .scene {
         height: 380svh;
@@ -281,7 +282,7 @@ const plates = groups
         align-content: center;
         gap: var(--space-5);
         padding-top: 4.5rem;
-        padding-bottom: 5.5rem;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
       }
       .plates {
         --p: clamp(8.5rem, min(48vw, 27svh), 20rem);
@@ -323,6 +324,26 @@ const plates = groups
         animation: callout-in linear both;
         animation-timeline: --scene;
         animation-range: cover 18% cover 30%;
+      }
+      /* Telefonon a rögzített jelenet egy képernyő: kisebb lemezek, sűrűbb sorok, keskenyebb név-oszlop, hogy a
+         leghosszabb réteg is beférjen az iPhone Safari eszköztárai közé (teszt őrzi). */
+      @media (max-width: 47.99rem) {
+        .plates {
+          --p: clamp(7rem, min(42vw, 20svh), 20rem);
+          --gap: clamp(1.25rem, min(7vw, 4svh), 4.25rem);
+        }
+        .layer h3 {
+          font-size: var(--step-1);
+        }
+        .layer ul {
+          margin-top: var(--space-2);
+        }
+        .layer ul li {
+          grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr);
+          gap: 0.125rem var(--space-3);
+          padding: 0.4rem 0;
+          line-height: 1.35;
+        }
       }
       @media (min-width: 64rem) {
         .pin {

@@ -856,3 +856,41 @@ test('a lábléc évszáma mindig az aktuális év', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer [data-year]')).toHaveText('2031');
 });
+
+// iPhone Safariban az eszköztárak miatt a látható rész csak ~41rem magas (iPhone 15: 393 × 659). A jelenetek itt is
+// animálnak, és a stack leghosszabb rétege is a képernyőn belül, a lemezek alatt marad.
+for (const v of [
+  { w: 393, h: 659 },
+  { w: 430, h: 739 },
+  { w: 375, h: 580 },
+]) {
+  test.describe(`alacsony telefon ${v.w}×${v.h}`, () => {
+    test.use({ viewport: { width: v.w, height: v.h } });
+    test('a hero és a stack animál, a rétegek a képernyőn belül maradnak', async ({ page }, info) => {
+      test.skip(info.project.name !== 'w375', 'a nézetet a teszt maga állítja');
+      await page.goto('/');
+      test.skip(!(await page.evaluate(() => CSS.supports('animation-timeline: view()'))), 'nincs görgetésre vezérelt animáció');
+      await expect(page.locator('[data-stage] .pin')).toHaveCSS('position', 'sticky');
+      await expect(page.locator('.stack .pin')).toHaveCSS('position', 'sticky');
+      const scene = page.locator('.stack .scene');
+      for (let f = 0.25; f <= 0.8; f += 0.05) {
+        const r = await scene.evaluate(async (el, f) => {
+          const top = el.getBoundingClientRect().top + scrollY;
+          scrollTo(0, top - innerHeight + ((el as HTMLElement).offsetHeight + innerHeight) * f);
+          await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+          const plates = document.querySelector('.plates')!.getBoundingClientRect();
+          return [...document.querySelectorAll('.layers > .layer')]
+            .filter((e) => Number(getComputedStyle(e).opacity) > 0.5)
+            .map((e) => {
+              const b = e.getBoundingClientRect();
+              return { top: b.top, bottom: b.bottom, plates: plates.bottom, vh: innerHeight };
+            });
+        }, f);
+        for (const x of r) {
+          expect(x.bottom, `réteg alja ${f.toFixed(2)}`).toBeLessThanOrEqual(x.vh + 1);
+          expect(x.top, `réteg teteje ${f.toFixed(2)}`).toBeGreaterThanOrEqual(x.plates - 1);
+        }
+      }
+    });
+  });
+}

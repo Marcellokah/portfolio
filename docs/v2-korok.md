@@ -560,3 +560,8 @@ bemutatkozó szöveget mutató Rólam-képek kimaradtak.
 SITE.names (hu: Almási Marcell, en: Marcell Almási) mindenhol; Person JSON-LD name nyelvenként, givenName/familyName
 mindkét nyelven, alternateName a többi írásmód. Monogram MA marad (logó, favicon, OG egységes). Lábléc évszáma build-
 időben + ui.js frissíti. Teszt: névsorrend minden oldalon (szöveg, meta, alt, aria, JSON-LD name).
+
+## 29. kör – animációk iPhone Safariban
+Ok: a hero és a stack animációja min-height: 44rem-hez kötött volt; iPhone Safari látható magassága ~41rem (393×659).
+Hero 34rem, stack 36rem; a stack pin alsó 5,5rem-es menühelye 1,5rem lett, telefonon kisebb lemezek és sűrűbb sorok.
+Ellenőrizve Playwright WebKit 27.2 iPhone SE/15/15 Pro Max emulációval; teszt 393×659, 430×739, 375×580 nézetben.

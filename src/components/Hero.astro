@@ -603,11 +603,10 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       display: none;
     }
   }
-  /* Mozgás: csak ha kérhető, van hozzá elég magas nézet, és a böngésző görgetésre vezérli az animációt. */
-  /* Alacsony telefonon (pl. 320 × 640) a rögzített jelenetbe nem fér bele a bemutatkozás és a gomb: ott a hero
-     rögzítés nélkül, folyó szövegként áll. */
+  /* Mozgás: csak ha kérhető, van hozzá elég magas nézet, és a böngésző görgetésre vezérli az animációt. A hero
+     tartalma 34rem magas nézetbe is belefér; iPhone Safariban az eszköztárak miatt a látható rész ~41rem. */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 44rem),
+    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem),
       (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-height: 34rem) {
       .stage {
         height: 180svh;
