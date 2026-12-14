@@ -569,3 +569,8 @@ Ellenőrizve Playwright WebKit 27.2 iPhone SE/15/15 Pro Max emulációval; teszt
 ## 30. kör – lámpa-jel, munkakártya telefonon
 MA monogram helyett SVG függőlámpa a fejlécben, favicon.svg/.ico is. WorkChapters telefonos kártya: align-items: stretch
 (az örökölt center zsugorította a .visual-t, a chat-diagram „Ap-prova-l” tört). Teszt: visual = kártya belső szélesség.
+
+## 31. kör – címek szavai nem törnek
+lib/text.ts longestWord/fitStyle → style="--lw:N"; base.css: --fit = (100cqi - --fit-pad) / (N*0.68), font-size: min(step, --fit).
+Konténer: WorkChapters .text, Changelog [data-round]. WorkChapters h3 hyphens: auto törölve; keepShortHyphens a rövid toldalékot is köti.
+Teszt: pages.spec minden oldal h1–h3 szava egy sorban (w320, w375); unit: longestWord.

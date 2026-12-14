@@ -613,6 +613,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 31,
+    date: '2026-12-14',
+    hu: {
+      title: 'A címek szavai nem törnek ketté',
+      points: [
+        'Telefonon a nagy címek (esettanulmány, munkakártya, változásnapló) a leghosszabb szavukhoz méreteződnek, így egy szó sem törik ketté. A build számolja ki a cím leghosszabb szavát; JavaScript nem kell hozzá.',
+        'A kártyacímeken kikapcsolt az automatikus elválasztás, és a rövid toldalék (3D-s) sem válik le. Teszt nézi minden oldalon, telefonos szélességben.',
+      ],
+    },
+    en: {
+      title: 'Heading words no longer break in two',
+      points: [
+        'On phones the large headings (case studies, work cards, changelog) size themselves to their longest word, so no word breaks in two. The build works out the longest word; no JavaScript is involved.',
+        'Automatic hyphenation is off on the card titles, and short suffixes (3D-s) stay attached. A test checks every page at phone widths.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

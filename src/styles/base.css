@@ -47,6 +47,13 @@ body {
   font-kerning: normal;
 }
 
+/* Telefonon a nagy cím a leghosszabb szavához méreteződik (--lw, a build számolja: lib/text.ts), hogy egy szó se
+   törjön ketté. 100cqi a legközelebbi konténer (pl. munkakártya) tartalomszélessége, konténer nélkül a nézeté;
+   --fit-pad az utóbbiból levonandó margó. 0.68 em egy betű a kiszélesített, félkövér címekben (mért, ráhagyással). */
+[style*='--lw'] {
+  --fit: calc((100cqi - var(--fit-pad, 2 * var(--gutter))) / (var(--lw) * 0.68));
+}
+
 h1,
 h2,
 h3,

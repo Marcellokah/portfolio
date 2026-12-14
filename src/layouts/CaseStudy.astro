@@ -10,7 +10,7 @@ import Prose from '../components/Prose.astro';
 import { SITE, siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
 import { pageJsonLd } from '../lib/seo';
-import { keepShortHyphens } from '../lib/text';
+import { keepShortHyphens, fitStyle } from '../lib/text';
 import { getWork, slugOf, type WorkEntry } from '../lib/work';
 import Base from './Base.astro';
 
@@ -70,7 +70,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
         <span class:list={['status', d.status]}>{t(lang, `status.${d.status}`)}</span>
         <span class="mono">{d.period}</span>
       </p>
-      <h1>{keepShortHyphens(d.title)}</h1>
+      <h1 style={fitStyle(d.title)}>{keepShortHyphens(d.title)}</h1>
       <p class="summary">{keepShortHyphens(d.summary)}</p>
       <dl class="spec" data-spec-header>
         {
@@ -335,7 +335,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
   h1 {
     max-width: 20ch;
     margin-top: var(--space-4);
-    font-size: var(--step-4);
+    font-size: min(var(--step-4), var(--fit, 100vw));
     font-weight: 800;
     font-stretch: 114%;
     letter-spacing: -0.045em;

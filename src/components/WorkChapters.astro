@@ -2,7 +2,7 @@
 import phoneShot from '../assets/shots/spartancode-hu-light-mobile.png';
 import type { Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
-import { keepShortHyphens } from '../lib/text';
+import { keepShortHyphens, fitStyle } from '../lib/text';
 import { slugOf, type WorkEntry } from '../lib/work';
 import Device from './Device.astro';
 import Diagram from './Diagram.astro';
@@ -47,7 +47,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
                   <span class="mono">{d.period}</span>
                   <span class:list={['status', d.status]}>{t(lang, `status.${d.status}`)}</span>
                 </p>
-                <h3>
+                <h3 style={fitStyle(d.title)}>
                   <a href={href}>{keepShortHyphens(d.title)}</a>
                 </h3>
                 <p class="summary">{keepShortHyphens(d.summary)}</p>
@@ -218,19 +218,12 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   }
   h3 {
     margin-top: var(--space-4);
-    font-size: var(--step-3);
+    font-size: min(var(--step-3), var(--fit, 100vw));
     font-weight: 750;
     font-stretch: 108%;
     letter-spacing: -0.035em;
     line-height: 1.02;
     text-wrap: balance;
-  }
-  /* Telefonon a hosszú összetett szó („termékgazdáknak”) szótagolva törjön, ne egy árva betűvel. Asztalon és
-     tableten a cím mérete igazodik, ott nem kell. */
-  @media (max-width: 47.99rem) {
-    h3 {
-      hyphens: auto;
-    }
   }
   h3 a {
     display: inline-block;
@@ -275,6 +268,13 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
   .visual {
     min-width: 0;
   }
+  /* A cím a szövegoszlop szélességéhez méreteződik (base.css, --lw): az oszlop a konténer, nincs levonandó margó. */
+  .text {
+    container-type: inline-size;
+  }
+  .text h3 {
+    --fit-pad: 0px;
+  }
   @media (min-width: 64rem) {
     .chapter {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -318,7 +318,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       order: -1;
     }
     .chapter h3 {
-      font-size: var(--step-2);
+      font-size: min(var(--step-2), var(--fit, 100vw));
     }
     .chapter .text {
       display: flex;

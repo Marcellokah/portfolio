@@ -168,3 +168,30 @@ test.describe('képlapozó JavaScript nélkül', () => {
     expect(await track.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
   });
 });
+
+// Telefonon egy cím sem törhet szó közben (pl. „termékgazdáknak”): a sor csak szóköznél vagy kötőjel után törhet.
+for (const path of allPages()) {
+  test(`a címek szavai nem törnek ketté ${path}`, async ({ page }, info) => {
+    test.skip(!['w320', 'w375'].includes(info.project.name), 'telefonos szélességek');
+    await page.goto(path);
+    const broken = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const h of document.querySelectorAll('h1, h2, h3')) {
+        if (!(h as HTMLElement).offsetParent) continue;
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        let n: Node | null;
+        while ((n = walker.nextNode())) {
+          const text = (n as Text).data;
+          for (const m of text.matchAll(/[^\s]+?(?:-(?!\u2060)|(?=\s)|$)/g)) {
+            const r = document.createRange();
+            r.setStart(n, m.index!);
+            r.setEnd(n, m.index! + m[0].length);
+            if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push(m[0]);
+          }
+        }
+      }
+      return out;
+    });
+    expect(broken).toEqual([]);
+  });
+}

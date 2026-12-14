@@ -1,4 +1,5 @@
 ---
+import { fitStyle, keepShortHyphens } from '../lib/text';
 import { SITE, siteUrl, type Lang } from '../config/site';
 import { ROUNDS } from '../data/changelog';
 import { routePath, t } from '../i18n/utils';
@@ -37,7 +38,7 @@ const last = ROUNDS[ROUNDS.length - 1].date;
       <Lamp id="log-lamp" class="log-lamp" cord={200} />
       <span class="cone"><span></span></span>
     </div>
-    <h1>{title}</h1>
+    <h1 style={fitStyle(title)}>{title}</h1>
     <p class="lead">{t(lang, 'changelog.lead')}</p>
     <p class="stats mono">
       <span>{ROUNDS.length} {t(lang, 'changelog.rounds')}</span>
@@ -63,7 +64,7 @@ const last = ROUNDS[ROUNDS.length - 1].date;
               <span class="badge">{lang === 'hu' ? `${r.round}. ${t(lang, 'changelog.round')}` : `${t(lang, 'changelog.round')} ${r.round}`}</span>
               <time class="mono" datetime={r.date}>{r.date}</time>
             </p>
-            <h2>{r[lang].title}</h2>
+            <h2 style={fitStyle(r[lang].title)}>{keepShortHyphens(r[lang].title)}</h2>
             <ul role="list">
               {r[lang].points.map((p) => (
                 <li>{p}</li>
@@ -227,7 +228,7 @@ const last = ROUNDS[ROUNDS.length - 1].date;
   }
 
   h1 {
-    font-size: var(--step-4);
+    font-size: min(var(--step-4), var(--fit, 100vw));
     font-weight: 800;
     font-stretch: 118%;
     letter-spacing: -0.045em;
@@ -264,9 +265,14 @@ const last = ROUNDS[ROUNDS.length - 1].date;
     color: var(--on-btn);
     font-weight: 650;
   }
+  /* A kör címe a bejegyzés szélességéhez méreteződik (base.css, --lw). */
+  [data-round] {
+    container-type: inline-size;
+  }
   h2 {
+    --fit-pad: 0px;
     margin-top: var(--space-4);
-    font-size: var(--step-2);
+    font-size: min(var(--step-2), var(--fit, 100vw));
     font-weight: 750;
     font-stretch: 110%;
     letter-spacing: -0.03em;
