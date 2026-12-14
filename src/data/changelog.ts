@@ -411,6 +411,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 21,
+    date: '2026-12-14',
+    hu: {
+      title: 'Tartalom-átvizsgálás',
+      points: [
+        'Minden szöveget átnéztem mindkét nyelven: ami két helyen is szerepelt (a bemutatkozás mondata, Budapest, a mellékprojektek, a titoktartás magyarázata, a régi portfólió mérete), az most egyszer áll, a legjobb helyén.',
+        'Kikerültek az üres jelzők és a bárkire illő mondatok; a Rólam-oldal új bevezetőt és két új részt kapott: hogyan lettem fejlesztő, és melyik munkámra vagyok a legbüszkébb.',
+        'Pontosítottam az MCP-eszközöket: saját a Kibana log-kereső és a Kubernetes MCP csak olvasó indítója; a klaszter-szerver nyílt forrású, az adatbázis-szerver a csapaté.',
+        'A spartancode.hu-nál a szerep „tervezés és fejlesztés”: a designt is én készítettem.',
+      ],
+    },
+    en: {
+      title: 'Content review',
+      points: [
+        'I went through every text in both languages: whatever appeared in two places (the intro line, Budapest, side projects, the confidentiality note, the old portfolio’s size) now appears once, where it fits best.',
+        'Empty adjectives and lines that could sit on anyone’s site are gone; the About page has a new intro and two new parts: how I became a developer, and the project I’m proudest of.',
+        'The MCP tools are now stated precisely: my own are the Kibana log search and a read-only launcher for the Kubernetes MCP; the cluster server is open source, the database server is the team’s.',
+        'On spartancode.hu my role reads “design and development”: I designed it too.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

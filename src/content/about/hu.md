@@ -1,20 +1,20 @@
 ---
 title: "Rólam"
-description: "Marcell Almási (Almási Marcell) budapesti full-stack fejlesztő: hogyan dolgozik, mivel foglalkozik, és milyen mellékprojektekre nyitott."
-lead: "Full-stack fejlesztő vagyok Budapesten. Kormányzati e-ügyintézési rendszeren dolgozom, és a csapat munkáját AI-ügynökökkel automatizálom."
+description: "Almási Marcell budapesti full-stack fejlesztő: hogyan lett fejlesztő, hogyan dolgozik, és melyik munkájára a legbüszkébb."
+lead: "Maximalista vagyok: egy felületet addig igazítok, amíg pixelre egyezik a tervvel, és mindig a leghatékonyabb megvalósítást keresem, nem az első működőt."
 nightAlt: "Marcell Almási éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
 ---
 
+## Hogyan lettem fejlesztő
+
+Informatikát tanultam egyetemen, de nem fejeztem be: hasznosabbnak láttam, ha magam tanulok. Bootcampből, videókból és saját projektekből tanultam; a webet azért választottam, mert ott a kreativitásom is számít. Diplomám nincs, a munkáimat tudom megmutatni.
+
 ## Hogyan dolgozom
 
-Szeretem, ha egy rendszer kiszámítható, akkor is, ha a platform alatta nem az. Ezért a munkám nagy része mérés: mit csinál valójában a futó rendszer, és miben tér el attól, amit a dokumentáció vagy a HTTP-válasz állít. Amit kimértem, azt leírom, hogy a következő ember vagy ügynök már ne fusson bele.
+A munkám nagy része mérés: mit csinál valójában a futó rendszer, és miben tér el attól, amit a dokumentáció vagy a HTTP-válasz állít. Amit kimértem, leírom, hogy a következő ember vagy ügynök már ne fusson bele.
 
 Az AI-ügynököket munkatársként használom, nem varázslatként: kapukkal, visszaolvasással és jóváhagyáshoz kötött írással. Ami ismétlődik, abból eszköz vagy leírt folyamat lesz.
 
-## Mivel foglalkozom
+## Amire büszke vagyok
 
-Nappal egy hatósági e-ügyintézési portálon dolgozom a SpartanCode-nál, Vue- és Node-alapon, egy low-code platformon. Mellette építem a csapat AI-fejlesztői infrastruktúráját, és én építettem újra a cég weboldalát is.
-
-## Mire vagyok nyitott
-
-Mellékprojektekre: gondosan megépített, gyors és akadálymentes weboldalakra, fejlesztői automatizálásra és AI-ügynökös munkafolyamatokra. Írj e-mailt az [almasimarcell@gmail.com](mailto:almasimarcell@gmail.com) címre.
+A [spartancode.hu](/munkak/spartancode-hu): a cég arculatát rám bízták, egyedül terveztem és építettem meg, és szerintem ez a legszebb felület, amit eddig készítettem.

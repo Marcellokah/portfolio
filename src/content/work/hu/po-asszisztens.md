@@ -15,7 +15,7 @@ flow:
   - { step: "Kérdés", note: "A termékgazda köznyelven kérdez." }
   - { step: "Források", note: "A Jira, a Confluence és a rendszer saját adatai." }
   - { step: "Tervezet", note: "Státuszriport, change request-besorolás vagy jegytervezet duplikátum-kereséssel." }
-  - { step: "Jóváhagyás", gate: true, note: "A termékgazda átnézi; jóváhagyás nélkül semmi nem kerül a Jirába." }
+  - { step: "Jóváhagyás", gate: true, note: "A termékgazda átnézi és jóváhagyja." }
   - { step: "Jira", note: "Címkézés vagy új jegy, a kapcsolódó jegyek linkelésével." }
 metrics: []
 ---
@@ -27,9 +27,11 @@ A termékgazdák sok időt töltenek azzal, hogy a Jirából és a rendszerből 
 ## Mit tud
 
 - **Státuszriport** Wordben és Excelben, diagramokkal: mi kész, mi folyamatban, mi nem kezdődött el.
-- **Change request-besorolás** a megállapodott szabályok alapján, riporttal; a Jirát csak jóváhagyás után címkézi.
-- **Jegytervezet** duplikátum-kereséssel és a kapcsolódó jegyek linkelésével; csak jóváhagyás után kerül a Jirába.
+- **Change request-besorolás** a megállapodott szabályok alapján, riporttal.
+- **Jegytervezet** duplikátum-kereséssel és a kapcsolódó jegyek linkelésével.
 - **Forrásmegjelölt válaszok** a működésről, hogy a termékgazda maga is ellenőrizhesse őket.
+
+A Jirába semmi nem kerül a termékgazda jóváhagyása nélkül.
 
 ## Ami fontos volt
 

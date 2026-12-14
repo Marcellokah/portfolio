@@ -460,8 +460,8 @@ test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érk
 
 
 for (const h of [
-  { path: '/', words: ['front-end', 'adatbázisig,', 'klaszterig,', 'platformforrásig.'] },
-  { path: '/en', words: ['Front-end', 'database,', 'cluster,', 'source.'] },
+  { path: '/', words: ['front-enden', 'adatbázisig,', 'klaszterig,', 'platformforrásig.'] },
+  { path: '/en', words: ['front-end,', 'database,', 'cluster,', 'source.'] },
 ]) {
   test(`a bemutatkozás mellett a hiba útja ${h.path}: négy állomás, a szövegben ugyanabban a sorrendben`, async ({ page }) => {
     await page.goto(h.path);
@@ -582,16 +582,17 @@ test('asztalon a lámpa és az alak feje között bő levegő van', async ({ pag
 });
 
 for (const h of [
-  { path: '/', reply: /pár napon belül/g },
-  { path: '/en', reply: /within a few days/g },
+  { path: '/', reply: /ha megkeresnél/gi },
+  { path: '/en', reply: /get in touch, send/gi },
 ]) {
-  test(`a kapcsolat ${h.path}: lámpa helyett a cím pontja a fényforrás, a válaszidő csak egyszer szerepel`, async ({ page }) => {
+  test(`a kapcsolat ${h.path}: lámpa helyett a cím pontja a fényforrás, a bevezető egyszer szerepel, Budapest nem ismétlődik`, async ({ page }) => {
     await page.goto(h.path);
     const footer = page.locator('footer.contact');
     await expect(footer.locator('.lamp-svg')).toHaveCount(0);
     await expect(footer.locator('h2 [data-signal]')).toHaveText('.');
     const text = (await footer.textContent()) ?? '';
     expect(text.match(h.reply)?.length).toBe(1);
+    expect(text).not.toMatch(/Budapest/);
   });
 }
 

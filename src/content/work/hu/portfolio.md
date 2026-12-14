@@ -1,6 +1,6 @@
 ---
 title: "Ez a portfólió"
-summary: "Monokróm, keynote-hangulatú személyes oldal Astro alapon: görgetésre vezérelt jelenetek, mégis gyors, akadálymentes, és JavaScript nélkül is olvasható."
+summary: "Személyes oldal Astro alapon: a jelenetek görgetésre, CSS-ből mozognak, és JavaScript nélkül is olvasható. Minden kiadás automatikus kapukon megy át."
 role: "tervező és fejlesztő, AI-ügynökökkel párban"
 period: "2026. dec. – folyamatban"
 team: "egyedül"
@@ -16,22 +16,22 @@ links:
     href: "https://github.com/Marcellokah/portfolio"
 metrics:
   - value: "≈ 140 KB"
-    label: "az első képernyő összes letöltött adata, 9 kérésben, betűvel és a hero rajzával (a régi, 3D-s portfólió ≈ 25 MB volt)"
+    label: "az első képernyő összes letöltött adata, 9 kérésben, betűvel és a hero rajzával"
     source: "saját mérés Playwrighttal, 1440 × 900, csökkentett mozgás"
     measuredAt: 2026-12-13
   - value: "100"
     label: "Lighthouse-teljesítmény a főoldalon, mobilprofilon; akadálymentesség, bevált gyakorlatok és SEO szintén 100"
     source: "Lighthouse 12, három egymás utáni futás, helyi build"
     measuredAt: 2026-12-13
-  - value: "≈ 770"
+  - value: "≈ 870"
     label: "böngészőteszt négy képernyőszélességen, axe-ellenőrzéssel mindkét témában"
     source: "Playwright-futás a verify.sh-ban"
-    measuredAt: 2026-12-13
+    measuredAt: 2026-12-14
 ---
 
 ## A feladat
 
-Olyan oldal, amire emlékeznek, de nem lassú, és nem csak képernyőn működik. A régi, 3D-s portfólióm ennek az ellentéte volt: látványos, de 25 MB-os nyitóoldallal, és a keresők üresnek látták. Az első noir változat (v1) már gyors volt, de túl képregényesre sikerült; ez a második (v2).
+Feltűnő, de gyors oldal, amely felolvasóval és JavaScript nélkül is működik. A [régi, 3D-s portfólióm](/munkak/portfolio-3d) ennek az ellentéte volt. Az első, képregényes noir változat (v1) után ez a második.
 
 ## Amit megépítettem
 

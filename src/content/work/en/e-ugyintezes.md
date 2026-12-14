@@ -26,13 +26,10 @@ An authority's case-handling portal: clients submit applications online, staff p
 
 ## The challenge
 
-The platform gives a lot out of the box but says little about itself. The costliest bugs are silent: a save reports success, a dropdown stays empty, a cache serves old content. The cause is often in the platform rather than the application, and there it can only be reported, not fixed.
+The platform gives a lot out of the box, but its behaviour is not fully documented, and the cause of a bug is often in the platform rather than the application: there it can only be reported, not fixed.
 
 ## How I work with it
 
 - I start from the platform's source, not its documentation: I measure the behaviour and write down what I find.
-- After every change I read back what the running system actually serves, and check the logs.
 - I turn repeated work into written workflows and tools; the team's [AI developer infrastructure](/en/work/ai-infrastruktura) grew out of this.
 - I treat accessibility and user-facing copy as seriously as a failing save.
-
-The client's and the system's details are confidential, so there are no screenshots here.

@@ -1,6 +1,6 @@
 ---
 title: "This portfolio"
-summary: "A monochrome, keynote-style personal site built with Astro: scroll-driven scenes, yet fast, accessible and readable without JavaScript."
+summary: "A personal site built with Astro: the scenes move with scrolling, in CSS, and it reads fine without JavaScript. Every release passes automatic gates."
 role: "designer and developer, paired with AI agents"
 period: "Dec 2026 – ongoing"
 team: "solo"
@@ -16,22 +16,22 @@ links:
     href: "https://github.com/Marcellokah/portfolio"
 metrics:
   - value: "≈ 140 KB"
-    label: "everything downloaded for the first screen, in 9 requests, font and hero drawing included (the old 3D portfolio was ≈ 25 MB)"
+    label: "everything downloaded for the first screen, in 9 requests, font and hero drawing included"
     source: "own measurement with Playwright, 1440 × 900, reduced motion"
     measuredAt: 2026-12-13
   - value: "100"
     label: "Lighthouse performance on the home page, mobile profile; accessibility, best practices and SEO also at 100"
     source: "Lighthouse 12, three consecutive runs, local build"
     measuredAt: 2026-12-13
-  - value: "≈ 770"
+  - value: "≈ 870"
     label: "browser tests across four screen widths, with axe checks in both themes"
     source: "Playwright run in verify.sh"
-    measuredAt: 2026-12-13
+    measuredAt: 2026-12-14
 ---
 
 ## The brief
 
-A site people remember, without being slow or working only on a screen. My old 3D portfolio was the opposite: impressive, but with a 25 MB home page that search engines saw as empty. The first noir version (v1) was already fast but came out too comic-book; this is the second (v2).
+A striking site that is still fast, and works with a screen reader and without JavaScript. My [old 3D portfolio](/en/work/portfolio-3d) was the opposite. This is the second version, after the first, comic-book noir one (v1).
 
 ## What I built
 

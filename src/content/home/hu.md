@@ -1,7 +1,5 @@
 ---
-tagline: "Full-stack fejlesztő, aki a részleteken nem enged."
-lead: "Kormányzati e-ügyintézésen dolgozom Budapesten, és AI-ügynökökkel automatizálom, ami gépesíthető. Mellette gyors, akadálymentes weboldalakat építek."
-aboutShort: "Szeretem, ha egy rendszer akkor is kiszámítható, amikor a platform alatta nem az. A front-end a szívügyem, de a hibát addig követem, ameddig vezet: adatbázisig, klaszterig, platformforrásig."
+aboutShort: "Szeretem, ha egy rendszer akkor is kiszámítható, amikor a platform alatta nem az. A front-enden kezdtem, de a hibát addig követem, ameddig vezet: adatbázisig, klaszterig, platformforrásig."
 experience:
   - company: "SpartanCode"
     role: "Full-stack fejlesztő, front-end fókusszal"
@@ -26,7 +24,7 @@ stack:
   - area: "AI"
     items:
       - { name: "Claude Code", use: "napi fejlesztés, kapukkal és visszaolvasással" }
-      - { name: "MCP-szerverek", use: "saját: klaszterolvasó, log-kereső, adatbázis" }
+      - { name: "MCP-szerverek", use: "saját Kibana log-kereső, és egy csak olvasó, biztonságos indító a Kubernetes MCP-hez" }
       - { name: "Saját skillek", use: "négy Jira-folyamat: fejlesztés, hibajegy, QA, platformjegy" }
   - area: "Frontend"
     items:
@@ -46,9 +44,7 @@ stack:
     items:
       - { name: "MariaDB", use: "a portál ügyadatai és a sablonok SQL-lekérdezései" }
       - { name: "MongoDB", use: "a low-code platform leírói: űrlapok, folyamatok" }
-      - { name: "Kubernetes", use: "hibakeresés pod-logokban, saját olvasó MCP-vel" }
+      - { name: "Kubernetes", use: "hibakeresés pod-logokban, csak olvasó MCP-n át" }
       - { name: "GitHub Actions", use: "PR-automatizálás, ennek az oldalnak a kapui" }
-contactLead: "Mellékprojektekre nyitott vagyok: weboldalakra, fejlesztői automatizálásra, AI-ügynökös munkafolyamatokra. Írj, és pár napon belül válaszolok."
-heroAlt: "Marcell Almási éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
-portraitAlt: "Marcell Almási portréja: szemüveges, szakállas férfi sötét kabátban és szürke garbóban, egy múzeum freskós csarnokában, oldalra néz."
+contactLead: "Ha megkeresnél, írj e-mailt."
 ---

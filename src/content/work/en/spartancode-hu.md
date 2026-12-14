@@ -1,7 +1,7 @@
 ---
 title: "Rebuilding spartancode.hu"
 summary: "Replacing the company WordPress site with Laravel 13: bilingual, accessible, with a self-managed careers module, deployed to hosting without a shell."
-role: "lead developer"
+role: "design and development"
 period: "Nov – Dec 2026"
 team: "solo, with a few small contributions from colleagues"
 stack: ["Laravel 13", "PHP 8.5", "Blade", "Tailwind CSS 4", "Alpine.js", "MariaDB", "Keycloak", "GitLab CI"]
@@ -27,7 +27,7 @@ metrics:
 
 ## The brief
 
-Replace the company's old WordPress site with a faster, maintainable one, where HR manages job openings themselves and applications, CV included, go straight into the HR system.
+Replace the company's old WordPress site with a faster, maintainable one, where HR manages job openings themselves and applications, CV included, go straight into the HR system. I designed it too: the company trusted me with its whole look.
 
 ## The constraint that decided everything
 
@@ -43,7 +43,6 @@ The hosting is shared and has **no shell**: no SSH, no `composer`, no `php artis
 - **A bilingual site** (Hungarian by default, English under `/en`) with light and dark themes.
 - **A careers module**: self-managed positions, an application form with CV upload, an email to HR and delivery to the HR system's API; if delivery fails, cron retries it.
 - **An admin area** with Keycloak sign-in (OIDC + PKCE) and role-based access.
-- **Accessibility** and performance as release conditions, not as later fixes.
 
 ![The spartancode.hu home page in light theme on mobile.](../../../assets/shots/spartancode-hu-light-mobile.png)
 

@@ -505,3 +505,9 @@ számolnak a safe area-val.
   esettanulmányban), különben ez az egy kártya kétszer olyan magas lenne (727 vs. 150–325 px), és a többi
   üresen állna. A lábléc két sora egy-egy 44 px magas, középre igazított doboz. Tesztek: egyenlő magasság és
   gombalj a két kártyasorban; a lábléc sorai egy alapvonalon, vagy tördelve középen.
+
+## 21. kör – tartalom-átvizsgálás
+Az összevető tábla: `docs/tartalom-atiras.md` (a tulajdonos válaszai és jóváhagyása alapján, két sorát ő módosította).
+Duplikátumok ki, sablonszöveg ki, Rólam új bevezető + „Hogyan lettem fejlesztő” + „Amire büszke vagyok”, MCP-pontosítás,
+kapcsolat: „Ha megkeresnél, írj e-mailt.”, lábléc Budapest nélkül; nem használt home-mezők és három fotó törölve.
+Az e-ügyintézés jegyszámai a tulajdonos döntése szerint nem kerültek fel.

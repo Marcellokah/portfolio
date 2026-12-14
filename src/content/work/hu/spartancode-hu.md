@@ -1,7 +1,7 @@
 ---
 title: "A spartancode.hu újraépítése"
 summary: "A céges WordPress-oldal kiváltása Laravel 13 alapon: kétnyelvű, akadálymentes, adminolható karrier-modullal, parancssor nélküli tárhelyre telepítve."
-role: "fő fejlesztő"
+role: "tervezés és fejlesztés"
 period: "2026. nov. – dec."
 team: "egyedül, néhány kisebb kollégai hozzájárulással"
 stack: ["Laravel 13", "PHP 8.5", "Blade", "Tailwind CSS 4", "Alpine.js", "MariaDB", "Keycloak", "GitLab CI"]
@@ -27,7 +27,7 @@ metrics:
 
 ## A feladat
 
-A cég régi WordPress-oldalát kellett kiváltani egy gyorsabb, karbantartható oldallal, amelyen a HR maga kezeli az álláshirdetéseket, és a jelentkezés önéletrajzzal együtt egyenesen a HR-rendszerbe kerül.
+A cég régi WordPress-oldalát kellett kiváltani egy gyorsabb, karbantartható oldallal, amelyen a HR maga kezeli az álláshirdetéseket, és a jelentkezés önéletrajzzal együtt egyenesen a HR-rendszerbe kerül. A designt is én készítettem: a cég arculatát rám bízták.
 
 ## A korlát, ami mindent eldöntött
 
@@ -43,7 +43,6 @@ A tárhely osztott, **parancssor nélküli**: nincs SSH, nincs `composer`, nincs
 - **Kétnyelvű oldal** (magyar az alap, angol `/en` alatt), világos és sötét témával.
 - **Karrier-modul**: adminolható pozíciók, jelentkezési űrlap önéletrajzzal, e-mail a HR-nek és továbbítás a HR-rendszer API-jába; ha a kézbesítés elbukik, a cron pótolja.
 - **Admin felület** Keycloakos belépéssel (OIDC + PKCE), szerepkör alapú jogosultsággal.
-- **Akadálymentesség** és teljesítmény mint kiadási feltétel, nem utólagos javítás.
 
 ![A spartancode.hu főoldala világos témában, mobilnézetben.](../../../assets/shots/spartancode-hu-light-mobile.png)
 

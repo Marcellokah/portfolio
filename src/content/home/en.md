@@ -1,7 +1,5 @@
 ---
-tagline: "Full-stack developer who doesn't let the details slide."
-lead: "I work on government e-services in Budapest and use AI agents to automate whatever can be automated. On the side I build fast, accessible websites."
-aboutShort: "I like systems to stay predictable even when the platform underneath is not. Front-end is where my heart is, but I follow a bug as far as it goes: to the database, the cluster, the platform's source."
+aboutShort: "I like systems to stay predictable even when the platform underneath is not. I started on the front-end, but I follow a bug as far as it goes: to the database, the cluster, the platform's source."
 experience:
   - company: "SpartanCode"
     role: "Full-stack developer, front-end focused"
@@ -26,7 +24,7 @@ stack:
   - area: "AI"
     items:
       - { name: "Claude Code", use: "daily development, with gates and read-back" }
-      - { name: "MCP servers", use: "my own: cluster reader, log search, database" }
+      - { name: "MCP servers", use: "my own Kibana log search, and a safe, read-only launcher for the Kubernetes MCP" }
       - { name: "Own skills", use: "four Jira workflows: development, bug report, QA, platform ticket" }
   - area: "Frontend"
     items:
@@ -46,9 +44,7 @@ stack:
     items:
       - { name: "MariaDB", use: "the portal's case data and template SQL queries" }
       - { name: "MongoDB", use: "the low-code platform's descriptors: forms, processes" }
-      - { name: "Kubernetes", use: "debugging in pod logs, with my own read-only MCP" }
+      - { name: "Kubernetes", use: "debugging in pod logs through a read-only MCP" }
       - { name: "GitHub Actions", use: "PR automation, this site's gates" }
-contactLead: "I'm open to side projects: websites, developer automation, AI-agent workflows. Write to me and I'll reply within a few days."
-heroAlt: "Marcell Almási at night on a cobbled square in front of a lit neo-Gothic building in Budapest, wearing a long black coat."
-portraitAlt: "Portrait of Marcell Almási: a bearded man with glasses in a dark coat and grey turtleneck, in a museum hall with frescoes, looking to the side."
+contactLead: "If you'd like to get in touch, send me an email."
 ---

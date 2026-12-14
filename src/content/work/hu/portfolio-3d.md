@@ -1,6 +1,6 @@
 ---
 title: "A korábbi, 3D-s portfólióm"
-summary: "Az első portfólióm React Three Fiberrel: interaktív 3D-asztal, lebegő technológia-gömbök. Látványos volt, de lassú; ebből tanultam a legtöbbet."
+summary: "Az első portfólióm React Three Fiberrel: interaktív 3D-asztal, lebegő technológia-gömbök. Szép volt, de lassú."
 role: "fejlesztő, egyedül"
 period: "2023"
 team: "egyedül"
@@ -31,4 +31,4 @@ metrics:
 
 ## Mit tanultam belőle
 
-Hogy a látvány ára a látogatónál csapódik le. A nyitóoldal kb. 25 MB-ot töltött le, és a szöveg is csak a 3D-betöltő után jelent meg, ezért a keresők szinte üres oldalt láttak. Ez az oldal ennek az ellentéte: a tartalom szöveg, a kép a hajtás alatt van, és JavaScript nélkül is minden működik.
+Hogy a látvány ára a látogatónál csapódik le. A szöveg csak a 3D-betöltő után jelent meg, ezért a keresők szinte üres oldalt láttak. Ez az oldal ennek az ellentéte: a tartalom szöveg, a kép a hajtás alatt van, és JavaScript nélkül is minden működik.

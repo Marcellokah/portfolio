@@ -10,9 +10,6 @@ describe('portréfotók', () => {
     expect(files.sort()).toEqual([
       'budapest-night.jpg',
       'hero-figure.png',
-      'hero-museum-tall.jpg',
-      'hero-museum-wide.jpg',
-      'portrait-square.jpg',
     ]);
   });
 
@@ -29,16 +26,4 @@ describe('portréfotók', () => {
     expect(Math.max(...means) - Math.min(...means)).toBeLessThan(1);
   });
 
-  it('a négyzetes portré 1200×1200', async () => {
-    const meta = await sharp(`${DIR}/portrait-square.jpg`).metadata();
-    expect([meta.width, meta.height]).toEqual([1200, 1200]);
-  });
-
-  it.each(['hero-museum'])('%s: a fekvő kivágás fekvő, az álló kivágás álló', async (name) => {
-    const wide = await sharp(`${DIR}/${name}-wide.jpg`).metadata();
-    const tall = await sharp(`${DIR}/${name}-tall.jpg`).metadata();
-    expect(wide.width! / wide.height!).toBeGreaterThan(1.5);
-    expect(tall.width! / tall.height!).toBeLessThan(0.7);
-    expect(wide.width!).toBeGreaterThanOrEqual(1440);
-  });
 });

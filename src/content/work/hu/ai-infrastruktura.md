@@ -16,7 +16,7 @@ flow:
   - { step: "Ügynök és skill", note: "Claude Code a jegytípus saját skilljével, így minden gépen ugyanaz a menet." }
   - { step: "Olvasás", note: "Csak olvasó MCP-k: klaszter, log, adatbázis. A nagy kimenet subagentben marad." }
   - { step: "Írás jóváhagyással", gate: true, note: "A platform saját végpontján; előtte mentés, utána visszaolvasás." }
-  - { step: "Kapuk", gate: true, note: "Validátorok és log-ellenőrzés. A kapu dönt, nem a saját review." }
+  - { step: "Kapuk", gate: true, note: "Űrlap-, legördülő- és folyamat-validátor, majd log-ellenőrzés." }
   - { step: "PR", note: "A címkézett issue-ból a szerző gépe nyit PR-t, egy másik gép review-zik, a merge kézi." }
 metrics:
   - value: "4"
@@ -24,7 +24,7 @@ metrics:
     source: "a skill-fájlok első commitjának szerzője"
     measuredAt: 2026-12-11
   - value: "5"
-    label: "saját eszköz: PR-automatizálás, napi összefoglaló, CSS-kapu, Slack-app, klaszterolvasó MCP"
+    label: "saját eszköz: PR-automatizálás, napi összefoglaló, CSS-kapu, Slack-app, biztonságos indító a Kubernetes MCP-hez"
     source: "git log --diff-filter=A, belső repó"
     measuredAt: 2026-12-11
 ---
@@ -37,7 +37,7 @@ A csapat egy low-code platformon fejleszt, amely a hibák nagy részét nem jelz
 
 Nem az ügynököt tettük okosabbá, hanem a környezetét szigorúbbá:
 
-- **Kötelező kapuk** minden mentés után: űrlap-, legördülő- és folyamat-validátor, majd log-ellenőrzés. A kapu dönt, nem a saját review.
+- **Kötelező kapuk**: minden mentés után lefutnak, és a kapu dönt, nem a saját review.
 - **Visszaolvasás**: a változtatás csak akkor kész, ha a futó rendszer által kiszolgált tartalom is megváltozott.
 - **Leírt munkafolyamatok** a gyakori feladatokra, hogy minden gépen ugyanúgy fussanak.
 
@@ -47,7 +47,7 @@ Nem az ügynököt tettük okosabbá, hanem a környezetét szigorúbbá:
 - **Négy AI-skill a Jira-folyamatokra**: jegy fejlesztése, hibajegy felvétele, platformhiba QA-ja és platformjegy írása. Mindegyik jóváhagyott tervezetből ír a Jirába, sosem magától.
 - **CSS-kapu**: a platform saját CSS-feldolgozójával ellenőrzi a stílust mentés előtt, mert egy rossz komment az egész portált le tudta vinni.
 - **Napi összefoglaló** a csapatcsatornába a Jira, az adatbázis és a git alapján, ütemezve.
-- **Saját olvasó MCP-szerver** a klaszterhez és két subagent (adatbázis-olvasás, kapufuttatás), hogy a nagy kimenet ne töltse meg a fő beszélgetést.
+- **Saját Kibana log-kereső MCP-szerver**, egy **csak olvasó indító** a nyílt forrású Kubernetes MCP-hez (a token nem kerül a kubeconfigba), és két subagent (adatbázis-olvasás, kapufuttatás), hogy a nagy kimenet ne töltse meg a fő beszélgetést.
 
 ## Amit tanultam
 
