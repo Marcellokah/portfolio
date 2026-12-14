@@ -395,6 +395,8 @@ export const ROUNDS: Round[] = [
         'Telefonon ujjal lehúzva a zsinór most már témát vált (eddig csak koppintásra), és egy oldalra lengetés után sem vész el a következő koppintás.',
         'Keskeny telefonon a hosszú cím szótagolva törik, nem egy árva betűvel; a gombfeliratok nem szótagolódnak.',
         'Fekvő iPhone-on a tartalom nem csúszik a notch alá: a margók számolnak a biztonságos sávval.',
+        'Telefonon a munkák kártyasorában a kártyák egyforma magasak, a gomb mindegyiken alul, egy vonalban; a beszélgetés-diagram a sorban csak a lépések címét mutatja.',
+        'A lábléc alsó sora (szerzői jog és verzió) egy magasságban, közös alapvonalon áll; keskeny kijelzőn egymás alatt, középre rendezve.',
       ],
     },
     en: {
@@ -404,6 +406,8 @@ export const ROUNDS: Round[] = [
         'On phones, pulling the cord down with a finger now switches the theme (until now only a tap did), and a sideways swing no longer swallows the next tap.',
         'On narrow phones a long title breaks with a hyphen instead of leaving a single letter behind; button labels are not hyphenated.',
         'On an iPhone in landscape the content no longer slides under the notch: the margins respect the safe area.',
+        'On phones the work cards in the swipeable row are equally tall, with the button at the bottom, in line; in the row the chat diagram shows only the step titles.',
+        'The footer’s bottom line (copyright and version) sits at one height on a shared baseline; on narrow screens the two stack, centred.',
       ],
     },
   },

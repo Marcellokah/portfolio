@@ -670,3 +670,52 @@ test('gombfelirat nem szótagolódik', async ({ page }) => {
     for (const el of await page.locator(sel).all()) expect(await el.evaluate((e) => getComputedStyle(e).hyphens)).toBe('manual');
   }
 });
+
+// Telefonos kártyasor: egy soron belül a kártyák egyforma magasak, a gomb mindegyik alján egy vonalban.
+for (const path of ['/', '/en']) {
+  test(`a kártyasorban egyforma magas kártyák, a gomb alul ${path}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'w375', 'a lapozható kártyasor telefonon van');
+    await page.goto(path);
+    for (const sel of ['[data-work-list]', '.career .log']) {
+      const r = await page.locator(sel).evaluate((el) => {
+        const kids = [...el.children] as HTMLElement[];
+        return {
+          hs: kids.map((k) => k.getBoundingClientRect().height),
+          gaps: kids.map((k) => {
+            const b = k.querySelector('.open');
+            return b ? k.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom : null;
+          }),
+        };
+      });
+      expect(Math.max(...r.hs) - Math.min(...r.hs), `${sel} magasságai`).toBeLessThan(1);
+      const g = r.gaps.filter((x): x is number => x !== null);
+      if (g.length) expect(Math.max(...g) - Math.min(...g), `${sel} gombjai`).toBeLessThan(1);
+    }
+  });
+}
+
+// Lábléc: a szerzői jog és a verzió egy magasságban, közös alapvonalon; tördelve egymás alatt, középre rendezve.
+for (const path of ['/', '/en']) {
+  test(`a lábléc alsó sora rendezett ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const r = await page.locator('footer .base').evaluate((base) => {
+      const B = base.getBoundingClientRect();
+      return [...base.querySelectorAll(':scope > p')].map((p) => {
+        // A látható szöveg sorai (a rejtett felolvasói előtag és a link érintési doboza nélkül).
+        const rects: DOMRect[] = [];
+        const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+          if (!n.textContent!.trim() || n.parentElement!.closest('.visually-hidden')) continue;
+          const rg = document.createRange();
+          rg.selectNodeContents(n);
+          rects.push(...[...rg.getClientRects()].filter((q) => q.width > 0));
+        }
+        const box = p.getBoundingClientRect();
+        return { top: box.top, base: Math.max(...rects.map((q) => q.bottom)), mid: box.left + box.width / 2 - (B.left + B.width / 2) };
+      });
+    });
+    expect(r).toHaveLength(2);
+    if (Math.abs(r[0].top - r[1].top) < 1) expect(Math.abs(r[0].base - r[1].base)).toBeLessThan(1);
+    else for (const p of r) expect(Math.abs(p.mid)).toBeLessThan(2);
+  });
+}

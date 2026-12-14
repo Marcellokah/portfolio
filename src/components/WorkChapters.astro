@@ -114,7 +114,8 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: min(84%, 24rem);
-      align-items: start;
+      /* Egy soron belül minden kártya a legmagasabbhoz igazodik (a tulajdonos kérése: ne legyen nagy eltérés). */
+      align-items: stretch;
       margin-inline: calc(-1 * var(--gutter));
       padding: 0.25rem var(--gutter) 1.25rem;
       overflow-x: auto;
@@ -300,9 +301,12 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     .chapters {
       gap: 0.875rem;
     }
+    /* A kártya oszlop: felül a bizonyíték, alatta a szöveg, a gomb mindig a kártya alján, így a kártyák alja egy
+       vonalban van. */
     .chapter {
+      display: flex;
+      flex-direction: column;
       gap: var(--space-5);
-      align-content: start;
       padding: 1rem 1rem 1.25rem;
       border: 1px solid var(--line);
       border-radius: 1.5rem;
@@ -314,8 +318,28 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
     .chapter h3 {
       font-size: var(--step-2);
     }
+    .chapter .text {
+      display: flex;
+      flex-direction: column;
+    }
+    /* A bizonyíték a kártya fennmaradó helyén, középen áll: a kiegyenlítésből adódó többlet körülötte oszlik el,
+       nem a szöveg és a gomb közt. */
+    .chapter > .visual {
+      flex: 1;
+      display: grid;
+      align-content: center;
+    }
+    /* A beszélgetés-diagram a sorban csak a lépések címét mutatja (a teljes szöveg az esettanulmányban van):
+       különben ez az egy kártya kétszer olyan magas lenne, mint a többi, és a kiegyenlítés üres kártyákat adna. */
+    .chapter .visual :global(.dg.chat .desc) {
+      display: none;
+    }
+    .chapter .chips {
+      margin-bottom: var(--space-5);
+    }
     .chapter .open {
-      margin-top: var(--space-5);
+      align-self: flex-start;
+      margin-top: auto;
     }
   }
   @supports (animation-timeline: view()) {

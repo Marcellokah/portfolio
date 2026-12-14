@@ -499,3 +499,9 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
 A teljes jelentés: [v2-tesztjelentes.md](v2-tesztjelentes.md). Négy javítás, mindegyik regressziós teszttel:
 a zsinór ujjal lehúzva is vált; nincs árva betűs címsor 320 px-en; a gombfeliratok nem szótagolódnak; a margók
 számolnak a safe area-val.
+- **Kártyamagasság, lábléc (a tulajdonos kérése).** A telefonos kártyasor elemei a legmagasabbhoz igazodnak
+  (`align-items: stretch`), a kártya oszlop, a gomb `margin-top: auto`-val alul, a bizonyíték a maradék hely
+  közepén. A beszélgetés-diagram a sorban csak a lépések címét mutatja (`.desc` rejtve, a teljes az
+  esettanulmányban), különben ez az egy kártya kétszer olyan magas lenne (727 vs. 150–325 px), és a többi
+  üresen állna. A lábléc két sora egy-egy 44 px magas, középre igazított doboz. Tesztek: egyenlő magasság és
+  gombalj a két kártyasorban; a lábléc sorai egy alapvonalon, vagy tördelve középen.

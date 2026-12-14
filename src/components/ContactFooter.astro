@@ -225,6 +225,15 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: var(--step--1);
+    /* A két sor (szerzői jog és verzió) egy magasságban: mindkettő egy érintési cél magas, függőlegesen középre
+       igazított doboz, így egy sorban közös alapvonalon állnak, tördelve pedig egymás alatt, középre rendezve. */
+    align-items: center;
+  }
+  .base > p {
+    display: flex;
+    align-items: center;
+    min-height: var(--target);
+    margin: 0;
   }
   .base a {
     display: inline-flex;
