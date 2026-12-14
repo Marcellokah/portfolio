@@ -909,7 +909,7 @@ test('telefonon a munkakártyák bizonyítéka kitölti a kártya szélességét
   for (const g of gaps) expect(g).toBeLessThan(2);
 });
 
-test('a fejléc jele nem betűpár, hanem a lámpa ábrája', async ({ page }) => {
+test('a fejléc jele rajzolt A+M-monogram, nem egymás melletti betűpár', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.brand .mark svg')).toHaveCount(1);
   await expect(page.locator('.brand .mark')).toHaveText('');

@@ -25,11 +25,10 @@ const switchHref = counterpart(Astro.url);
   <div class="bar">
     <a class="brand" href={home}>
       <span class="mark" aria-hidden="true">
-        {/* Jel: a hero függőlámpája, betűk helyett. */}
-        <svg viewBox="0 0 24 24" width="16" height="16" focusable="false">
-          <path d="M12 2.5v5.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" />
-          <path d="M4.8 14.6a7.2 6.6 0 0 1 14.4 0z" fill="currentColor" />
-          <circle cx="12" cy="17.4" r="2" fill="currentColor" />
+        {/* Monogram: egy A, amelynek két ága egyben az M két oldalsó szára; a vízszintes szár helyén az M „V”-je. */}
+        <svg viewBox="0 0 32 32" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M5 27 16 4.5 27 27" />
+          <path d="M11.36 14 16 21l4.64-7" />
         </svg>
       </span>
       <span class="full ul-fade">{SITE.names[lang]}</span>
@@ -134,7 +133,7 @@ const switchHref = counterpart(Astro.url);
   .mark svg {
     width: 1.3rem;
     height: 1.3rem;
-    translate: 0 -0.05rem;
+    translate: 0 -0.04rem;
   }
   nav {
     margin-left: auto;

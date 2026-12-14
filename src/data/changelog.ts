@@ -631,6 +631,22 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 32,
+    date: '2026-12-14',
+    hu: {
+      title: 'A+M-monogram',
+      points: [
+        'A fejléc jele és a böngészőfül ikonja rajzolt monogram lett: egy A, amelynek két ága egyben az M két oldalsó szára, a vízszintes szár helyén pedig az M „V”-je áll. A két betű nem egymás mellett, hanem egymásban van.',
+      ],
+    },
+    en: {
+      title: 'An A+M monogram',
+      points: [
+        'The header mark and the browser tab icon are now a drawn monogram: an A whose two legs are also the M’s outer strokes, with the M’s “V” in place of the crossbar. The two letters sit inside each other, not side by side.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

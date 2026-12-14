@@ -574,3 +574,6 @@ MA monogram helyett SVG függőlámpa a fejlécben, favicon.svg/.ico is. WorkCha
 lib/text.ts longestWord/fitStyle → style="--lw:N"; base.css: --fit = (100cqi - --fit-pad) / (N*0.68), font-size: min(step, --fit).
 Konténer: WorkChapters .text, Changelog [data-round]. WorkChapters h3 hyphens: auto törölve; keepShortHyphens a rövid toldalékot is köti.
 Teszt: pages.spec minden oldal h1–h3 szava egy sorban (w320, w375); unit: longestWord.
+
+## 32. kör – A+M-monogram
+Header .mark SVG: A ágai = M oldalsó szárai, a keresztszár helyén az M V-je (M11.36 14 16 21l4.64-7). favicon.svg/.ico ugyanez.
