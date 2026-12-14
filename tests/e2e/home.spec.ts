@@ -592,3 +592,17 @@ for (const h of [
     expect(text.match(h.reply)?.length).toBe(1);
   });
 }
+
+test('a kurzor nem taszítja a zsinórt: mellette elhúzva és ráállva a kötél nyugton marad', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztali, egeres nézet');
+  await page.goto('/');
+  const bead = page.locator('[data-cord]');
+  const endX = () => page.locator('[data-stage] .rope path').evaluate((p: SVGPathElement) => p.getPointAtLength(p.getTotalLength()).x);
+  await expect.poll(async () => Math.abs(await endX()), { timeout: 8000 }).toBeLessThan(0.5);
+  const b = (await bead.boundingBox())!;
+  await page.mouse.move(b.x - 60, b.y + b.height / 2);
+  await page.mouse.move(b.x + b.width + 60, b.y + b.height / 2, { steps: 12 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+  await page.waitForTimeout(250);
+  expect(Math.abs(await endX())).toBeLessThan(0.5);
+});

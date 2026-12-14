@@ -2,7 +2,6 @@
 // peremén rögzített, az utolsón lóg a fogantyú. A kötél SVG-görbe; a fogantyú a lánc végét követi (csak transform).
 //  - megfogva húzható és lengethető: a vége a mutatót követi, a kötél utána hajlik; elengedve hullámozva lecsillapodik;
 //  - lehúzva megnyúlik, elengedve visszarugózik;
-//  - hoverre és elsuhanó egérre finoman megmozdul;
 //  - kattintásra, billentyűvel (Enter, szóköz) lerándul. A témát a theme-toggle.js váltja (click esemény);
 //    ha a látogató csak meglengette, de nem húzta le, a váltás elmarad.
 // JS nélkül és csökkentett mozgásnál a statikus, egyenes zsinór látszik, a gomb ugyanúgy vált.
@@ -143,36 +142,7 @@
     kick(-260, 0);
   }, 1200);
 
-  // Hover: a fogantyú finoman meglendül, mintha hozzáérnél.
-  bead.addEventListener('pointerenter', function (ev) {
-    if (!drag && ev.pointerType === 'mouse') kick(ev.movementX > 0 ? 120 : -120, 40);
-  });
-  // Egérközelség: az elsuhanó mutató a sebességével arányosan, távolsággal gyengülve meglöki a kötelet.
-  var lx = null, ly = null;
-  addEventListener(
-    'pointermove',
-    function (ev) {
-      if (drag || ev.pointerType !== 'mouse') return;
-      if (lx !== null) {
-        var a = anchor(), mx = ev.clientX - a.x, my = ev.clientY - a.y, hit = false;
-        if (my > -20 && my < Ls + 60 && Math.abs(mx) < 120) {
-          for (var i = 2; i <= N; i++) {
-            var d = Math.hypot(mx - x[i], my - y[i]);
-            if (d < 70) {
-              var w = (1 - d / 70) * 0.35;
-              px[i] -= (ev.clientX - lx) * w;
-              py[i] -= (ev.clientY - ly) * w * 0.4;
-              hit = true;
-            }
-          }
-          if (hit) wake();
-        }
-      }
-      lx = ev.clientX;
-      ly = ev.clientY;
-    },
-    { passive: true },
-  );
+  // Hoverre a zsinór nem mozdul (a kurzor ne lökje el magától): csak a derengés és a felirat jelzi, hogy megfogható.
 
   // Megfogás: a lánc vége a mutatót követi (ugyanabba az irányba). Lefelé legfeljebb ~80 px-re nyúlik, oldalra
   // alig: oldalt a kötél kileng, nem tágul.

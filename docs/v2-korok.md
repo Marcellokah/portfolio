@@ -477,3 +477,5 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
 - **Levegő a fej fölött.** Asztalon a lámpa a szélessége 30%-ával feljebb lóg (`--lamp-y`), az alak nagyítása a
   fejnél rögzített (`transform-origin: 50% 8%`). Teszt: asztalon a búra alja és az alak teteje között legalább
   90 px. Telefonon a név a lámpa és az alak között áll, ott a fej messze van.
+- **Kurzor.** A tulajdonos jelezte, hogy a kurzor taszítja a zsinórt. Az egérközelségre és hoverre adott lökés
+  kikerült: a kötél csak megfogva vagy kattintásra mozdul, hoverre a derengés és a felirat jelez. Teszt őrzi.
