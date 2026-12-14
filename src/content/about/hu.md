@@ -2,7 +2,6 @@
 title: "Rólam"
 description: "Marcell Almási (Almási Marcell) budapesti full-stack fejlesztő: hogyan dolgozik, mivel foglalkozik, és milyen mellékprojektekre nyitott."
 lead: "Full-stack fejlesztő vagyok Budapesten. Kormányzati e-ügyintézési rendszeren dolgozom, és a csapat munkáját AI-ügynökökkel automatizálom."
-portraitAlt: "Marcell Almási egy régi, kopott sárga fakapu lépcsőjén ül bézs kötött pulóverben és fekete farmerben, lefelé néz."
 nightAlt: "Marcell Almási éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
 ---
 

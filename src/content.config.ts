@@ -32,7 +32,6 @@ const about = defineCollection({
     title: z.string().min(1),
     description: z.string().min(50).max(160),
     lead: z.string().min(1),
-    portraitAlt: z.string().min(1),
     nightAlt: z.string().min(1),
   }),
 });

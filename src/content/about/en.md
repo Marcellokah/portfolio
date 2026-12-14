@@ -2,7 +2,6 @@
 title: "About"
 description: "Marcell Almási is a full-stack developer in Budapest: how he works, what he works on, and what kind of side projects he is open to."
 lead: "I'm a full-stack developer in Budapest. I work on a government e-services system and automate my team's work with AI agents."
-portraitAlt: "Marcell Almási sitting on the steps of an old, worn yellow wooden gate in a beige knitted jumper and black jeans, looking down."
 nightAlt: "Marcell Almási at night on a cobbled square in front of a lit neo-Gothic building in Budapest, wearing a long black coat."
 ---
 

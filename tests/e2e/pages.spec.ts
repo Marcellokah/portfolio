@@ -64,7 +64,9 @@ for (const [path, lang] of [['/rolam', 'hu'], ['/en/about', 'en']] as const) {
     expect(res?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     const alts = await page.locator('main img').evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? ''));
-    expect(alts).toHaveLength(2);
+    // Egyetlen fotó: az éjszakai budapesti kép az oldal tetején (a kapualjas portré kikerült).
+    expect(alts).toHaveLength(1);
+    await expect(page.locator('main .intro .night img')).toHaveAttribute('loading', 'eager');
     for (const a of alts) expect(a.length).toBeGreaterThan(20);
     await expect(page.locator('main .facts a[href^="mailto:"]')).toHaveCount(1);
     const graph = (await page.locator('script[type="application/ld+json"]').allTextContents()).flatMap((t) => JSON.parse(t)['@graph']);

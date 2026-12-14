@@ -369,6 +369,7 @@ export const ROUNDS: Round[] = [
         'A kurzor nem taszítja a zsinórt: hoverre csak a derengés és a felirat jelez, a kötél csak megfogva vagy kattintásra mozdul.',
         'A kötél erősebben csillapított, nyugodtan leng, nem remeg; asztalon a lámpa kicsit lejjebb lóg.',
         'A kötél merevebb: kevesebb pontból áll, hajlítási merevséget kapott, így ívben hajlik, nem kígyózik; lehúzva csak kicsit nyúlik.',
+        'A Rólam-oldalon egy fotó maradt: az éjszakai budapesti kép felkerült az oldal tetejére, a bemutatkozás mellé (telefonon a bevezető és az adatlap közé); a kapualjas portré kikerült, a történet egy hasábban olvasható.',
       ],
     },
     en: {
@@ -380,6 +381,7 @@ export const ROUNDS: Round[] = [
         'The cursor no longer pushes the cord away: on hover only the glow and the label respond; the rope moves only when grabbed or clicked.',
         'The rope is more strongly damped, so it swings calmly instead of jittering; on desktop the lamp hangs a little lower.',
         'The rope is stiffer: fewer points and bending stiffness make it curve in an arc instead of wriggling; pulling it down stretches it only slightly.',
+        'The About page keeps one photo: the night shot of Budapest moved to the top, next to the intro (on phones between the lead and the facts); the doorway portrait is gone and the story reads in a single column.',
       ],
     },
   },

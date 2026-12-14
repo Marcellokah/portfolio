@@ -487,3 +487,9 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
   lehúzni. Most 8 szegmensből áll, hajlítási merevséget kapott (minden belső pont a szomszédai közepe felé húz),
   így ívben hajlik. Erősebb a csillapítása (0,955), és lefelé legfeljebb ~24 px-re nyúlik; a témaváltáshoz 12 px
   lehúzás kell. Teszt: 50 px-es húzásra 10 és 26 px közt nyúlik.
+- **Rólam-oldal fotói.** A tulajdonos döntése: két portré egy oldalon albumszerű, ezért csak az éjszakai budapesti
+  kép maradt, a noir stílushoz illik, és a hosszú kabát visszaköszön a heróból. Asztalon a bemutatkozás és az
+  adatlap mellett áll (3:4), telefonon a bevezető és az adatlap között (4:5). Betöltése azonnali (`eager`,
+  `fetchpriority=high`). A sticky, alsó elhelyezés megszűnt, a történet egy hasábban áll, oldalsáv nélkül.
+  Az `about-doorway.jpg` kikerült a repóból, a buildből, a fotóelőkészítő szkriptből, a sémából (`portraitAlt`)
+  és a tesztekből.

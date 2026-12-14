@@ -8,7 +8,6 @@ const files = readdirSync(DIR).filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)
 describe('portréfotók', () => {
   it('minden fotó megvan, és nincs felesleges', () => {
     expect(files.sort()).toEqual([
-      'about-doorway.jpg',
       'budapest-night.jpg',
       'hero-figure.png',
       'hero-museum-tall.jpg',

@@ -2,7 +2,6 @@
 import { getEntry, render } from 'astro:content';
 import { Picture } from 'astro:assets';
 import night from '../assets/photos/budapest-night.jpg';
-import portrait from '../assets/photos/about-doorway.jpg';
 import { SITE, siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
 import Base from '../layouts/Base.astro';
@@ -55,19 +54,14 @@ const fields = [
           </div>
         </dl>
       </div>
-      <figure class="portrait">
+      <figure class="night">
         <span class="beam" aria-hidden="true"></span>
-        <Picture src={portrait} alt={d.portraitAlt} formats={['avif', 'webp']} widths={[320, 480, 640]} sizes="(min-width: 64rem) 30rem, 88vw" quality={45} loading="eager" fetchpriority="high" />
+        <Picture src={night} alt={d.nightAlt} formats={['avif', 'webp']} widths={[360, 540, 760]} sizes="(min-width: 64rem) 30rem, 88vw" quality={50} loading="eager" fetchpriority="high" />
       </figure>
     </section>
 
     <div class="wrap story">
       <Prose><Content /></Prose>
-      <figure class="night">
-        <div class="frame">
-          <Picture src={night} alt={d.nightAlt} formats={['avif', 'webp']} widths={[640, 1000, 1440]} sizes="(min-width: 64rem) 40vw, 92vw" quality={55} loading="lazy" />
-        </div>
-      </figure>
     </div>
   </div>
 </Base>
@@ -120,14 +114,20 @@ const fields = [
     min-height: var(--target);
     overflow-wrap: anywhere;
   }
-  .portrait {
+  /* Az éjszakai budapesti kép a fejlécben, a bemutatkozás mellett: álló kivágás, monokróm, felülről eső fénnyel. */
+  .night {
     position: relative;
+    width: 100%;
     max-width: 30rem;
     justify-self: center;
-  }
-  .portrait :global(img) {
-    width: 100%;
+    overflow: hidden;
     border-radius: var(--r-l);
+  }
+  .night :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 62%;
     filter: grayscale(1);
   }
   /* A lámpa fénye itt is felülről esik: halvány meleg fény a kép tetején. */
@@ -135,94 +135,37 @@ const fields = [
     position: absolute;
     inset: 0;
     z-index: 1;
-    border-radius: var(--r-l);
     background: radial-gradient(ellipse 60% 45% at 50% 0%, rgb(var(--glow-rgb) / 0.18), transparent 70%);
     pointer-events: none;
   }
+  /* A történet egyetlen, jól olvasható hasábban, a bemutatkozás szövegével egy vonalban. */
   .story {
     margin-top: var(--section);
-  }
-  .night {
-    margin-top: var(--section);
-  }
-  .frame {
-    overflow: hidden;
-    border-radius: var(--r-l);
-    view-timeline: --night block;
-  }
-  .frame :global(img) {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    object-position: 50% 60%;
   }
   @media (min-width: 64rem) {
     .intro {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: clamp(3rem, 6vw, 6rem);
     }
-    /* Asztalon a történet mellett az éjszakai kép végig a nézetben marad: a szöveg elgördül mellette. */
-    .story {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-      gap: clamp(3rem, 6vw, 6rem);
-      align-items: start;
+    .night :global(img) {
+      aspect-ratio: 3 / 4;
+      max-height: calc(100svh - 9rem);
+    }
+  }
+  /* Telefonon a kép a cím és a bevezető alá, az adatlap elé kerül: így az első képernyőn a név és a kép is látszik. */
+  @media (max-width: 63.99rem) {
+    .intro {
+      gap: 0;
+    }
+    .text {
+      display: contents;
     }
     .night {
-      position: sticky;
-      top: 6rem;
-      margin-top: 0;
+      order: 1;
+      margin-top: var(--space-7);
     }
-    .frame :global(img) {
-      aspect-ratio: auto;
-      height: min(calc(100svh - 8rem), 46rem);
-      object-position: 50% 70%;
-    }
-  }
-  @media (max-width: 47.99rem) {
-    .frame :global(img) {
-      aspect-ratio: 4 / 5;
-    }
-  }
-  /* Maszkos feltárás: a keret a görgetéssel kitágul, a kép benne lassabban mozog (mélység). */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-height: 34rem) {
-      .frame {
-        animation: widen linear both;
-        animation-timeline: --night;
-        animation-range: entry 0% cover 50%;
-      }
-      .frame :global(img) {
-        animation: settle linear both;
-        animation-timeline: --night;
-        animation-range: entry 0% exit 100%;
-      }
-      /* Asztalon a kép rögzül: a keret nem tágul, csak a kép mozog lassan benne. */
-      @media (min-width: 64rem) {
-        .frame {
-          animation: none;
-        }
-        .frame :global(img) {
-          animation-timeline: view();
-          animation-range: cover 0% cover 100%;
-        }
-      }
-    }
-  }
-  @keyframes widen {
-    from {
-      transform: scale(0.82);
-    }
-    to {
-      transform: none;
-    }
-  }
-  @keyframes settle {
-    from {
-      transform: scale(1.25) translateY(-4%);
-    }
-    to {
-      transform: scale(1.05) translateY(4%);
+    .facts {
+      order: 2;
     }
   }
 </style>

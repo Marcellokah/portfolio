@@ -23,8 +23,6 @@ const cut = (file, region, name) => mono(sharp(join(SRC, file)).rotate().extract
   await mono(sharp(base).extract({ left: 0, top: 545, width: 1440, height: 900 })).toFile(join(OUT, 'hero-museum-wide.jpg'));
 }
 await cut('muzeum-portre.jpg', { left: 220, top: 300, width: 1125, height: 1700 }, 'hero-museum-tall.jpg');
-// Kapualj (1440×1800): a Rólam-oldalra.
-await cut('kapualj.jpg', { left: 0, top: 100, width: 1440, height: 1700 }, 'about-doorway.jpg');
 
 // A hero alakja (hero-figure.png) nem fotó: a tulajdonos jóváhagyásával generált, tusrajz-szerű illusztráció
 // (Gemini, a két saját fotója alapján). A fehér hátteret a scripts/ink-cutout.mjs vágja le róla.
