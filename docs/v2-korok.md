@@ -541,3 +541,12 @@ A tulajdonos döntése: „kukázd ki az egészet. Két layer marad csak eredeti
 comic.css, courier.css és a Courier-betűk, middleware, variant.js, a hero váltógombja és a nézetváltó; a fejléc
 rétegek-gombja újra kétállású tervrajz-kapcsoló. A nap/hold témaváltó és a 24. kör bemutatkozása marad. A v1 a v1 ágon és tagen.
 A v1-ről három képernyőkép (hero asztal/mobil, esettanulmány) került a /munkak/portfolio oldalra, a v1 tagből buildelve.
+
+## 26. kör – hamburger-menü telefonon, nagyobb alak
+A tulajdonos iPhone-os képe alapján: az alsó úszó menü rálógott a hero gombjaira, az alak kicsi volt. Telefonon (48rem alatt)
+a fejléc hamburgere nyit lenyíló panelt (Munkák, Rólam, Kapcsolat, nyelv, tervrajz); a témaváltó a sávban marad, mert
+egyetlen, gyakran használt ikon. aria-expanded/-controls, fókuszcsapda, Esc, inert háttér és görgetészár; JS nélkül a
+linkek a sávban tördelődnek. Az alak megkapta a menü helyét (álló telefonon 40–56%); alacsony fekvő nézetben (≤31rem) az
+asztali, osztott elrendezés. Tesztek: menü-viselkedés, JS nélküli tartalék, alakméret és átfedés 8 telefonméreten.
+A /comic nézet a 25. körben kikerült, ezért ott nincs külön bőr.
+Asztalon a hero gombjai a --wrap sávhoz igazodnak (a tulajdonos észrevétele), teszt 1440/1920/2560 px-en.

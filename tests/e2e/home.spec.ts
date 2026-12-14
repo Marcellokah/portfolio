@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { runAxe } from './helpers';
+import { expectNoHorizontalOverflow, openMenuIfPhone, runAxe } from './helpers';
 
 const HOMES = [
   { path: '/', lang: 'hu', exp: ['SpartanCode', 'origin/develop', 'Strikingly'], workPrefix: '/munkak/', work: '#munkak', contact: '#kapcsolat' },
@@ -307,32 +307,83 @@ for (const path of ['/', '/en', '/rolam', '/en/about', '/munkak/spartancode-hu']
   });
 }
 
-test('telefonon a menü alul úszik, és nem tördeli a szavakat', async ({ page }, info) => {
-  test.skip(!['w320', 'w375'].includes(info.project.name), 'csak telefonon');
+// Telefonon a fejléc hamburgere nyitja a menüt; asztalon a menü végig a sávban van.
+test('telefonon a menü a hamburger mögött van: nyitás, fókuszcsapda, Esc, görgetészár, bezárás linkre', async ({ page }, info) => {
+  const phone = ['w320', 'w375'].includes(info.project.name);
   await page.goto('/');
-  const nav = page.locator('header nav');
-  const box = (await nav.boundingBox())!;
-  const vh = page.viewportSize()!.height;
-  expect(box.y + box.height).toBeGreaterThan(vh - 80);
-  for (const a of await nav.locator('a').all()) {
-    const h = await a.evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBeLessThan(50);
+  const burger = page.locator('[data-menu-toggle]');
+  const menu = page.locator('#site-menu');
+  if (!phone) {
+    await expect(burger).toBeHidden();
+    await expect(menu.locator('a[data-nav]').first()).toBeVisible();
+    return;
   }
+  await expect(burger).toBeVisible();
+  await expect(burger).toHaveAccessibleName('Menü');
+  await expect(burger).toHaveAttribute('aria-controls', 'site-menu');
+  await expect(burger).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeHidden();
+  // A hamburger, a témaváltó és a menü pontjai legalább 44 px-esek.
+  for (const el of [burger, page.locator('.bar > [data-theme-toggle]')]) {
+    const b = (await el.boundingBox())!;
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+  }
+  await burger.click();
+  await expect(burger).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu).toBeVisible();
+  const links = menu.locator('a[data-nav]');
+  await expect(links.first()).toBeFocused();
+  // A nyitó animáció végén mérünk.
+  await expect.poll(() => menu.evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  for (const a of await menu.locator('a, button:visible').all()) {
+    const b = (await a.boundingBox())!;
+    expect(b.height, (await a.textContent()) ?? '').toBeGreaterThanOrEqual(43.5);
+  }
+  // A háttér nem görgethető és nem érhető el.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+  expect(await page.locator('main').evaluate((m) => (m as HTMLElement).inert)).toBe(true);
+  // A Tab körbejár a menüben (a hamburgerrel együtt), nem szökik ki.
+  const n = await page.evaluate(
+    () => document.querySelectorAll('#site-menu a[href], #site-menu button:not([hidden]), .bar > [data-theme-toggle]:not([hidden]), [data-menu-toggle]').length,
+  );
+  for (let k = 0; k < n; k++) await page.keyboard.press('Tab');
+  await expect(links.first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(burger).toBeFocused();
+  // Esc bezárja, a fókusz a gombra kerül vissza.
+  await page.keyboard.press('Escape');
+  await expect(burger).toHaveAttribute('aria-expanded', 'false');
+  await expect(burger).toBeFocused();
+  await expect(menu).toBeHidden();
+  expect(await page.locator('main').evaluate((m) => (m as HTMLElement).inert)).toBe(false);
+  // Egy pont választása bezárja a menüt, és odavisz.
+  await burger.click();
+  await links.nth(2).click();
+  await expect(burger).toHaveAttribute('aria-expanded', 'false');
+  await expect(page).toHaveURL(/#kapcsolat$/);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
 });
 
-test('telefonon az alsó menü lefelé görgetésre félrehúzódik, fölfelé és fókuszra visszajön', async ({ page }, info) => {
+test('telefonon a hamburger X-szé fordul, csökkentett mozgásnál animáció nélkül', async ({ page }, info) => {
   test.skip(info.project.name !== 'w375', 'telefonon');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const nav = page.locator('.site-header nav');
-  const away = () => nav.evaluate((el) => getComputedStyle(el).transform !== 'none');
-  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 120);
-  await expect.poll(away).toBe(true);
-  await page.mouse.wheel(0, -200);
-  await expect.poll(away).toBe(false);
-  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 120);
-  await expect.poll(away).toBe(true);
-  await nav.locator('a').first().focus();
-  await expect.poll(away).toBe(false);
+  await page.locator('[data-menu-toggle]').click();
+  const lines = page.locator('[data-menu-toggle] .lines span');
+  expect(await lines.first().evaluate((e) => getComputedStyle(e).transform)).not.toBe('none');
+  const durs = await page.locator('#site-menu').evaluate((e) => getComputedStyle(e).transitionDuration.split(',').map(parseFloat));
+  for (const d of durs) expect(d).toBeLessThan(0.02);
+});
+
+test.describe('JavaScript nélkül, telefonon', () => {
+  test.use({ javaScriptEnabled: false });
+  test('a menü pontjai a sávban látszanak', async ({ page }, info) => {
+    test.skip(!['w320', 'w375'].includes(info.project.name), 'telefonon');
+    await page.goto('/');
+    await expect(page.locator('[data-menu-toggle]')).toBeHidden();
+    for (const a of await page.locator('header a[data-nav], header a[data-lang-switch]').all()) await expect(a).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
 });
 
 test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc gombja vele együtt jár', async ({ page }) => {
@@ -340,7 +391,6 @@ test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc go
   const hero = page.locator('[data-stage] [data-xray-toggle]');
   const head = page.locator('header [data-xray-toggle]');
   await expect(hero).toBeVisible();
-  await expect(head).toBeVisible();
   await hero.click();
   await expect(page.locator('html')).toHaveAttribute('data-xray', 'on');
   await expect(hero).toHaveAttribute('aria-pressed', 'true');
@@ -353,6 +403,9 @@ test('átvilágítás: a hero gombja tervrajzzá váltja az oldalt, a fejléc go
   await expect(page.locator('[data-xray-panel]')).toContainText(/Astro \d+\.\d+\.\d+ · build [0-9a-f]{7,}/);
   // A tervrajz is AAA-kontrasztú.
   await runAxe(page);
+  // Telefonon a fejléc tervrajz-gombja a menüben van.
+  await openMenuIfPhone(page);
+  await expect(head).toBeVisible();
   await head.click();
   await expect(page.locator('html')).not.toHaveAttribute('data-xray', 'on');
   await expect(page.locator('[data-xray-panel]')).toBeHidden();
@@ -428,6 +481,73 @@ test('a hero alakja nem lóg rá a bemutatkozásra', async ({ page }, info) => {
   const intro = (await page.locator('[data-stage] .intro').boundingBox())!;
   expect(img.y + img.height).toBeLessThanOrEqual(intro.y + 1);
 });
+
+test('asztalon a hero gombjai a fejléc sávjának széléhez igazodnak', async ({ page }, info) => {
+  test.skip(info.project.name !== 'w1440', 'asztalon');
+  for (const w of [1440, 1920, 2560]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto('/');
+    const bar = (await page.locator('.site-header .bar').boundingBox())!;
+    const first = (await page.locator('[data-stage] .intro .xr-hero').boundingBox())!;
+    const last = (await page.locator('[data-stage] .ctas a').last().boundingBox())!;
+    expect(Math.abs(first.x - bar.x), `${w}: bal szél`).toBeLessThan(2);
+    expect(Math.abs(last.x + last.width - (bar.x + bar.width)), `${w}: jobb szél`).toBeLessThan(2);
+  }
+});
+
+// Telefonon az alak a hero főszereplője: állva a képernyő legalább 38%-a (magas telefonon 50%-a), fekvőben legalább
+// fele. A név, a szerep, az alak, a gombok és a lámpa húzókapcsolója nem fedik egymást.
+type Box = { x: number; y: number; width: number; height: number };
+const edges = (b: Box) => ({ l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height });
+const hits = (a: Box, b: Box) => {
+  const p = edges(a);
+  const q = edges(b);
+  return !(p.r <= q.l || p.l >= q.r || p.b <= q.t || p.t >= q.b);
+};
+for (const v of [
+  { w: 320, h: 640, min: 0.38 },
+  { w: 375, h: 667, min: 0.38 },
+  { w: 375, h: 812, min: 0.5 },
+  { w: 390, h: 844, min: 0.5 },
+  { w: 430, h: 932, min: 0.5 },
+  { w: 667, h: 375, min: 0.5 },
+  { w: 844, h: 390, min: 0.5 },
+  { w: 932, h: 430, min: 0.5 },
+]) {
+  test.describe(`telefonos hero ${v.w}×${v.h}`, () => {
+    // A nézet a kontextussal együtt jön létre, mint egy valódi, már elforgatott telefonon.
+    test.use({ viewport: { width: v.w, height: v.h }, reducedMotion: 'reduce' });
+    test('nagy alak, semmi nem fed semmit', async ({ page }, info) => {
+      test.skip(info.project.name !== 'w375', 'a nézetet a teszt maga állítja');
+      await page.goto('/');
+      const img = (await page.locator('[data-stage] .figure img').boundingBox())!;
+      expect(img.height / v.h).toBeGreaterThanOrEqual(v.min);
+      expect(img.y + img.height).toBeLessThanOrEqual(v.h + 1);
+      // A szöveg a betűk dobozával (Range), a gombok a saját dobozukkal; a húzókapcsoló a látható fogantyú.
+      const parts = await page.evaluate(() => {
+        const rect = (r: DOMRect, name: string) => ({ x: r.x, y: r.y, width: r.width, height: r.height, name });
+        const text = [...document.querySelectorAll('[data-stage] :is(.first, .last, .r1, .r2)')].map((el) => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return rect(r.getBoundingClientRect(), el.textContent!.trim());
+        });
+        const buttons = [...document.querySelectorAll('[data-stage] .intro :is(a, button)')]
+          .filter((e) => getComputedStyle(e).display !== 'none' && !(e as HTMLElement).hidden)
+          .map((e) => rect(e.getBoundingClientRect(), e.textContent!.trim()));
+        const bead = document.querySelector('[data-stage] .bead')!.getBoundingClientRect();
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const handle = { x: bead.x + bead.width / 2 - 0.35 * rem, y: bead.y + 0.7 * rem, width: 0.7 * rem, height: 1.6 * rem, name: 'fogantyú' };
+        return { text, buttons, handle };
+      });
+      for (const t of [...parts.text, ...parts.buttons]) expect(hits(t, img), `${t.name} × alak`).toBe(false);
+      for (const t of parts.text) {
+        expect(hits(t, parts.handle), `${t.name} × fogantyú`).toBe(false);
+        for (const b of parts.buttons) expect(hits(t, b), `${t.name} × ${b.name}`).toBe(false);
+      }
+      await expectNoHorizontalOverflow(page);
+    });
+  });
+}
 
 test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érkeznek', async ({ page }, info) => {
   test.skip(info.project.name !== 'w1440', 'asztali nézetben elég');

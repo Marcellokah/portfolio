@@ -517,6 +517,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 26,
+    date: '2026-12-14',
+    hu: {
+      title: 'Hamburger-menü telefonon, nagyobb alak',
+      points: [
+        'Telefonon az alul úszó menü helyett a fejléc hamburgere nyitja a menüt: lágyan ereszkedik le, a pontjai egymás után érkeznek, a gomb X-szé fordul. Benne a Munkák, a Rólam, a Kapcsolat, a nyelvváltó és a tervrajz-nézet; a témaváltó a sávban maradt, mert egy ikon, és azonnal látszik a hatása.',
+        'Nyitva a fókusz a menüben marad, a lap mögötte nem görgethető, Esc vagy egy pont választása bezárja. JavaScript nélkül a linkek a sávban látszanak.',
+        'A felszabadult hellyel nagyobb lett az alak: álló telefonon a képernyő 40–56%-a, fekvőben a név két szava az alak két oldalán áll. A lámpa húzókapcsolója már nem lóg a névbe; teszt méri, hogy a hero elemei nem fedik egymást.',
+        'Asztalon a hero gombjai a fejléc és a tartalom sávjának széléhez igazodnak, nem a képernyő széléhez.',
+      ],
+    },
+    en: {
+      title: 'A hamburger menu on phones, a larger figure',
+      points: [
+        'On phones, a hamburger in the header replaces the floating bottom menu: the menu glides down, its items arrive one after another, and the button turns into an X. It holds Work, About, Contact, the language switch and the blueprint view; the theme switch stays in the bar, since it is a single icon with an instant effect.',
+        'While it is open, focus stays inside, the page behind it does not scroll, and Esc or choosing an item closes it. Without JavaScript the links show in the bar.',
+        'The figure got the freed space: 40–56% of the screen on a phone held upright, and in landscape the two words of the name stand on either side of it. The lamp’s pull cord no longer hangs into the name; a test checks that the hero’s parts do not overlap.',
+        'On desktop the hero’s buttons line up with the edges of the header and content column, not the screen edges.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

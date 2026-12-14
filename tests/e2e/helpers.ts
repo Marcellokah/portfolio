@@ -36,3 +36,12 @@ export async function runAxe(page: Page): Promise<void> {
   const summary = result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   expect(summary, 'axe-hibák').toEqual([]);
 }
+
+/** Telefonon a fejléc menüje a hamburger mögött van: ha a gomb látszik, kinyitja. */
+export async function openMenuIfPhone(page: Page): Promise<boolean> {
+  const burger = page.locator('[data-menu-toggle]');
+  if (!(await burger.isVisible())) return false;
+  if ((await burger.getAttribute('aria-expanded')) !== 'true') await burger.click();
+  await expect(page.locator('#site-menu')).toBeVisible();
+  return true;
+}

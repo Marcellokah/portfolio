@@ -1,22 +1,58 @@
-// Két apró, progresszív viselkedés. JavaScript nélkül egyik sem kell: a menü végig látszik, a tervrajz-gomb rejtve marad.
+// Apró, progresszív viselkedések. JavaScript nélkül egyik sem kell: a menü a sávban látszik, a tervrajz-gomb rejtve marad.
 (function () {
   var root = document.documentElement;
 
-  // 1. Telefonon az alsó menü lefelé görgetéskor félrehúzódik, fölfelé görgetéskor és a lap alján visszajön.
-  var narrow = matchMedia('(max-width: 47.99rem) and (min-height: 30rem)');
-  var last = scrollY;
-  addEventListener(
-    'scroll',
-    function () {
-      var y = scrollY;
-      var atEnd = innerHeight + y >= root.scrollHeight - 96;
-      if (!narrow.matches || atEnd || y < 160) root.classList.remove('nav-away');
-      else if (y > last + 6) root.classList.add('nav-away');
-      else if (y < last - 6) root.classList.remove('nav-away');
-      last = y;
-    },
-    { passive: true },
-  );
+  // 1. Telefonon a fejléc hamburgere nyitja a menüt. Nyitva a fókusz a menüben marad (Tab körbejár), a lap mögötte
+  // nem görgethető és nem érhető el (inert); Esc, a háttér érintése vagy egy pont választása bezárja.
+  var header = document.querySelector('.site-header');
+  var burger = header && header.querySelector('[data-menu-toggle]');
+  var menu = header && header.querySelector('[data-menu]');
+  if (burger && menu) {
+    var phone = matchMedia('(max-width: 47.99rem)');
+    var focusables = function () {
+      return [].slice.call(menu.querySelectorAll('a[href], button:not([hidden])')).concat(
+        [].slice.call(header.querySelectorAll('.bar > [data-theme-toggle]:not([hidden])')),
+        burger,
+      );
+    };
+    var open = function (on, back) {
+      header.classList.toggle('open', on);
+      burger.setAttribute('aria-expanded', String(on));
+      root.classList.toggle('menu-open', on);
+      [].forEach.call(document.body.children, function (el) {
+        if (el !== header && el.tagName !== 'SCRIPT') el.inert = on;
+      });
+      if (on) focusables()[0].focus();
+      else if (back) burger.focus();
+    };
+    header.classList.add('has-menu');
+    burger.hidden = false;
+    burger.addEventListener('click', function () {
+      open(burger.getAttribute('aria-expanded') !== 'true');
+    });
+    header.querySelector('[data-menu-scrim]').addEventListener('click', function () {
+      open(false);
+    });
+    menu.addEventListener('click', function (e) {
+      if (phone.matches && e.target.closest('a, [data-xray-toggle]')) open(false);
+    });
+    header.addEventListener('keydown', function (e) {
+      if (!header.classList.contains('open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        open(false, true);
+      } else if (e.key === 'Tab') {
+        var f = focusables();
+        var i = f.indexOf(document.activeElement);
+        var next = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : i === f.length - 1 ? 0 : i + 1;
+        e.preventDefault();
+        f[next].focus();
+      }
+    });
+    phone.addEventListener('change', function () {
+      if (!phone.matches && header.classList.contains('open')) open(false);
+    });
+  }
 
   // 1b. Telefonos kártyasorok: Tabbal egy félig kilógó kártyára lépve a böngésző nem lapoz oda; itt a sáv a
   // fókuszt kapó kártyát a helyére görgeti. Csak akkor, ha a sáv valóban oldalra görgethető.

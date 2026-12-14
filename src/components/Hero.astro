@@ -393,26 +393,32 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     transform-origin: 50% 40%;
   }
 
-  /* Telefon és tablet: a lámpa, alatta a név, a fénybe álló alak, majd a bemutatkozás. */
-  @media (max-width: 63.99rem) {
+  /* Telefon és tablet állva: a lámpa, alatta a név, a fénybe álló alak, majd a bemutatkozás. Alacsony fekvő
+     nézetben (fekvő telefon) helyette az asztali, osztott elrendezés jön, lásd lent. */
+  @media (max-width: 63.99rem) and (orientation: portrait), (max-width: 63.99rem) and (min-height: 31.01rem) {
     .pin {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 0 var(--gutter) calc(6rem + env(safe-area-inset-bottom));
+      padding: 0 var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
     }
     .name {
       font-size: clamp(3rem, 1rem + 11vw, 6.5rem);
     }
     .stage {
       --lamp-w: clamp(6.5rem, 26vw, 9.5rem);
+      --lamp-y: -1.25rem;
     }
+    /* A lámpa szára a fejléc mögé csúszik; a búra alatt a húzókapcsoló fogantyújának jut hely, így az nem lóg a
+       névbe (teszt őrzi). */
     .lamp {
       position: relative;
       left: auto;
       translate: none;
       flex: none;
-      margin-bottom: clamp(0.5rem, 2svh, 1.25rem);
+      top: 0;
+      margin-top: var(--lamp-y);
+      margin-bottom: 2.9rem;
     }
     /* Az alak pontosan a név és a bemutatkozás közti helyet kapja: a kép a doboz magasságához igazodik
        (abszolút, a doboz magassága határozott), így a lába sosem lóg rá a szövegre. */
@@ -443,7 +449,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       margin-top: var(--space-4);
     }
   }
-  /* Telefonon a hero gombjai helyett az alsó menü visz a munkákhoz és a kapcsolathoz. */
+  /* Telefonon a munkákhoz és a kapcsolathoz a fejléc menüje visz; a hero helye az alaké. */
   @media (max-width: 47.99rem) {
     .ctas {
       display: none;
@@ -461,8 +467,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     }
   }
 
-  /* Asztal: a név két szava az alak két oldalán áll, az alak középen a fényben. */
-  @media (min-width: 64rem) {
+  /* Asztal és fekvő telefon: a név két szava az alak két oldalán áll, az alak középen a fényben. */
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 31rem) {
     .stage {
       /* A búra fele a mennyezet felé csúszik: a fej és a lámpa közt így bő levegő marad. */
       --lamp-y: calc(var(--lamp-w) * -0.2);
@@ -527,10 +533,11 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       height: var(--fig-h);
       translate: -50% 0;
     }
+    /* A gombok a fejléc és a tartalom sávjának széléhez igazodnak, nem a képernyőéhez (teszt őrzi). */
     .intro {
       position: absolute;
-      left: var(--gutter);
-      right: var(--gutter);
+      left: max(var(--gutter), (100% - var(--wrap)) / 2);
+      right: max(var(--gutter), (100% - var(--wrap)) / 2);
       bottom: clamp(1.5rem, 4svh, 3rem);
       display: flex;
       justify-content: space-between;
@@ -546,6 +553,54 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     }
   }
 
+  /* Fekvő telefon: kisebb név és szerep, hogy a két fél elférjen az alak mellett; a hero pontosan a képernyő. */
+  @media (orientation: landscape) and (max-height: 31rem) {
+    /* Az alak a lámpa húzókapcsolója alatt kezdődik, hogy a fogantyú ne lógjon a fejére. */
+    .stage {
+      --lamp-y: 0px;
+      --lamp-w: clamp(5.5rem, 13svh + 2rem, 7.5rem);
+      --fig-h: calc(100svh - var(--lamp-w) * 1.15 - 3.25rem);
+    }
+    .pin {
+      min-height: 20rem;
+    }
+    .billing {
+      top: 58%;
+      translate: 0 -50%;
+      grid-template-columns: 1fr calc(var(--fig-h) * 0.46) 1fr;
+    }
+    .role .r1 {
+      padding-right: 0;
+    }
+    .role .r2 {
+      padding-left: 0;
+    }
+    .who {
+      justify-content: flex-start;
+    }
+    .ctas {
+      display: flex;
+      flex-wrap: nowrap;
+    }
+    .name {
+      font-size: clamp(2.5rem, 1rem + 6vw, 5rem);
+    }
+    .role {
+      font-size: clamp(1.1rem, 0.6rem + 2vw, 1.75rem);
+    }
+    .intro {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+    .figure picture {
+      height: 100%;
+    }
+  }
+  /* Keskeny fekvő telefonon a két gomb nem fér el az alak mellett: a kapcsolat a fejléc menüjéből érhető el. */
+  @media (orientation: landscape) and (max-height: 31rem) and (max-width: 39.99rem) {
+    .ctas .btn:not(.primary) {
+      display: none;
+    }
+  }
   /* Mozgás: csak ha kérhető, van hozzá elég magas nézet, és a böngésző görgetésre vezérli az animációt. */
   /* Alacsony telefonon (pl. 320 × 640) a rögzített jelenetbe nem fér bele a bemutatkozás és a gomb: ott a hero
      rögzítés nélkül, folyó szövegként áll. */

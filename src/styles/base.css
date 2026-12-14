@@ -63,6 +63,11 @@ dd {
   text-wrap: pretty;
 }
 
+/* Nyitott telefonos menünél a lap nem görgethető (ui.js). */
+html.menu-open {
+  overflow: hidden;
+}
+
 img,
 svg,
 picture {

@@ -81,12 +81,6 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     overflow: clip;
     scroll-margin-top: 0;
   }
-  /* Telefonon az alul lebegő menü ne takarja a lábléc utolsó sorát. */
-  @media (max-width: 47.99rem) {
-    .contact {
-      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
-    }
-  }
   /* A cím záró pontja a fényforrás. A pont maga szöveg marad (a felolvasó mondatvégnek hallja), csak átlátszó;
      a helyén egy izzó kör ül, körülötte a szekcióra terülő fény. A fény a szekción belül fut ki (overflow: clip). */
   .dot {
