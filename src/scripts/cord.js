@@ -44,7 +44,7 @@
   var sim = function () {
     var i;
     for (i = 1; i <= N; i++) {
-      var vx = (x[i] - px[i]) * 0.992, vy = (y[i] - py[i]) * 0.992;
+      var vx = (x[i] - px[i]) * 0.975, vy = (y[i] - py[i]) * 0.975; // erős csillapítás: nyugodt, nem remegős
       px[i] = x[i];
       py[i] = y[i];
       x[i] += vx;
@@ -73,7 +73,7 @@
     // A búra tömör: a kötél nem lendülhet a pereme fölé.
     for (i = 1; i <= N; i++) if (y[i] < 1) y[i] = 1;
     // A megnyúlás rugóként, fokozatosan tér vissza.
-    if (!drag) lCur = l + (lCur - l) * 0.96;
+    if (!drag) lCur = l + (lCur - l) * 0.94;
   };
 
   var render = function () {
@@ -139,7 +139,7 @@
 
   // Betöltéskor egy lágy lengés: jelzi, hogy a zsinór megfogható.
   setTimeout(function () {
-    kick(-260, 0);
+    kick(-150, 0);
   }, 1200);
 
   // Hoverre a zsinór nem mozdul (a kurzor ne lökje el magától): csak a derengés és a felirat jelzi, hogy megfogható.
@@ -193,8 +193,8 @@
         ev.preventDefault();
         return;
       }
-      if (lCur < l * 1.2) lCur = l * 1.45;
-      kick((Math.random() - 0.5) * 160, 900);
+      if (lCur < l * 1.15) lCur = l * 1.3;
+      kick((Math.random() - 0.5) * 60, 600);
     },
     true,
   );

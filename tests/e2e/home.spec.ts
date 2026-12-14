@@ -526,7 +526,7 @@ test('a zsinór hajló kötél: a mutató irányába követ, görbül, a búrán
   const left = await rope();
   expect(left.beadX).toBeLessThan(rest.beadX - 50);
   expect(left.end.x).toBeLessThan(rest.end.x - 50);
-  expect(left.bend).toBeGreaterThan(4);
+  expect(left.bend).toBeGreaterThan(2); // egyenes, egészben forduló vonalnál ~0
   expect(Math.hypot(left.top.x - rest.anchor.x, left.top.y - rest.anchor.y)).toBeLessThan(1.5);
   // Jobbra húzva jobbra.
   await page.mouse.move(x + 60, y, { steps: 10 });
@@ -576,7 +576,7 @@ test('asztalon a lámpa és az alak feje között bő levegő van', async ({ pag
     const img = document.querySelector('[data-stage] .figure img')!.getBoundingClientRect();
     return img.top - m.bottom;
   });
-  expect(air).toBeGreaterThan(90);
+  expect(air).toBeGreaterThan(80);
 });
 
 for (const h of [

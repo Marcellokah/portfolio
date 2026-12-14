@@ -479,3 +479,7 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
   90 px. Telefonon a név a lámpa és az alak között áll, ott a fej messze van.
 - **Kurzor.** A tulajdonos jelezte, hogy a kurzor taszítja a zsinórt. Az egérközelségre és hoverre adott lökés
   kikerült: a kötél csak megfogva vagy kattintásra mozdul, hoverre a derengés és a felirat jelez. Teszt őrzi.
+- **Csillapítás, lámpa helye.** A tulajdonos szerint túl ingatag és remegős volt: erősebb a csillapítás (0,975
+  képlépésenként), lassabban rugózik vissza, kisebb a betöltési és a kattintási lökés. Asztalon a lámpa lejjebb
+  került (`--lamp-y`: −0,2 × lámpaszélesség); 1440 px-en a búra és a fej között 92 px a levegő (a teszt
+  legalább 80-at kér).

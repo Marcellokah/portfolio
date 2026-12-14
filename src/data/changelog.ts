@@ -367,6 +367,7 @@ export const ROUNDS: Round[] = [
         'A fénykúp a búra opál szájából indul, a perem teljes szélességével, és görgetés közben is a lámpával együtt mozog: nincs rés a búra és a fény között.',
         'Asztalon a lámpa feljebb lóg, a fej közelében rögzített nagyítás pedig nem növeli az alakot a lámpa felé: több levegő maradt a fej fölött.',
         'A kurzor nem taszítja a zsinórt: hoverre csak a derengés és a felirat jelez, a kötél csak megfogva vagy kattintásra mozdul.',
+        'A kötél erősebben csillapított, nyugodtan leng, nem remeg; asztalon a lámpa kicsit lejjebb lóg.',
       ],
     },
     en: {
@@ -376,6 +377,7 @@ export const ROUNDS: Round[] = [
         'The light cone starts at the shade’s opal mouth at its full width, and moves with the lamp while you scroll: no gap between the shade and the light.',
         'On desktop the lamp hangs higher and the figure’s zoom is anchored near the head, so it no longer grows towards the lamp: more air above the head.',
         'The cursor no longer pushes the cord away: on hover only the glow and the label respond; the rope moves only when grabbed or clicked.',
+        'The rope is more strongly damped, so it swings calmly instead of jittering; on desktop the lamp hangs a little lower.',
       ],
     },
   },
