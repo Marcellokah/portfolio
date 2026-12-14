@@ -483,3 +483,7 @@ A tulajdonos visszajelzése a 18. körre (10. kép).
   képlépésenként), lassabban rugózik vissza, kisebb a betöltési és a kattintási lökés. Asztalon a lámpa lejjebb
   került (`--lamp-y`: −0,2 × lámpaszélesség); 1440 px-en a búra és a fej között 92 px a levegő (a teszt
   legalább 80-at kér).
+- **Merevebb kötél, rövidebb húzás.** A tulajdonos szerint még mindig túl hajlékony volt, és túl hosszan lehetett
+  lehúzni. Most 8 szegmensből áll, hajlítási merevséget kapott (minden belső pont a szomszédai közepe felé húz),
+  így ívben hajlik. Erősebb a csillapítása (0,955), és lefelé legfeljebb ~24 px-re nyúlik; a témaváltáshoz 12 px
+  lehúzás kell. Teszt: 50 px-es húzásra 10 és 26 px közt nyúlik.

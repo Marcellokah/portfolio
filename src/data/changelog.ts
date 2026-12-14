@@ -368,6 +368,7 @@ export const ROUNDS: Round[] = [
         'Asztalon a lámpa feljebb lóg, a fej közelében rögzített nagyítás pedig nem növeli az alakot a lámpa felé: több levegő maradt a fej fölött.',
         'A kurzor nem taszítja a zsinórt: hoverre csak a derengés és a felirat jelez, a kötél csak megfogva vagy kattintásra mozdul.',
         'A kötél erősebben csillapított, nyugodtan leng, nem remeg; asztalon a lámpa kicsit lejjebb lóg.',
+        'A kötél merevebb: kevesebb pontból áll, hajlítási merevséget kapott, így ívben hajlik, nem kígyózik; lehúzva csak kicsit nyúlik.',
       ],
     },
     en: {
@@ -378,6 +379,7 @@ export const ROUNDS: Round[] = [
         'On desktop the lamp hangs higher and the figure’s zoom is anchored near the head, so it no longer grows towards the lamp: more air above the head.',
         'The cursor no longer pushes the cord away: on hover only the glow and the label respond; the rope moves only when grabbed or clicked.',
         'The rope is more strongly damped, so it swings calmly instead of jittering; on desktop the lamp hangs a little lower.',
+        'The rope is stiffer: fewer points and bending stiffness make it curve in an arc instead of wriggling; pulling it down stretches it only slightly.',
       ],
     },
   },

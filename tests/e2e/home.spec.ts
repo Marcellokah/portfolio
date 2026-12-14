@@ -537,13 +537,15 @@ test('a zsinór hajló kötél: a mutató irányába követ, görbül, a búrán
   await page.waitForTimeout(300);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect.poll(async () => Math.abs((await rope()).end.x - rest.end.x), { timeout: 8000 }).toBeLessThan(1);
-  // Lehúzva: megnyúlik, a teteje a helyén marad, és témát vált.
+  // Lehúzva: kicsit megnyúlik, a teteje a helyén marad, és témát vált.
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + 5, y + 50, { steps: 8 });
   await page.waitForTimeout(100);
   const pulled = await rope();
-  expect(pulled.end.y).toBeGreaterThan(rest.end.y + 30);
+  // Csak kicsit nyúlik: a mutatót 50 px-re lehúzva is legfeljebb ~25 px.
+  expect(pulled.end.y).toBeGreaterThan(rest.end.y + 10);
+  expect(pulled.end.y).toBeLessThan(rest.end.y + 26);
   expect(Math.hypot(pulled.top.x - rest.anchor.x, pulled.top.y - rest.anchor.y)).toBeLessThan(1.5);
   await page.mouse.up();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

@@ -1,7 +1,7 @@
 // A lámpa húzókapcsolója: hajló kötél, verlet-integrált pontlánc távolság-kényszerrel. A lánc első pontja a búra
 // peremén rögzített, az utolsón lóg a fogantyú. A kötél SVG-görbe; a fogantyú a lánc végét követi (csak transform).
 //  - megfogva húzható és lengethető: a vége a mutatót követi, a kötél utána hajlik; elengedve hullámozva lecsillapodik;
-//  - lehúzva megnyúlik, elengedve visszarugózik;
+//  - lehúzva kicsit megnyúlik, elengedve visszarugózik;
 //  - kattintásra, billentyűvel (Enter, szóköz) lerándul. A témát a theme-toggle.js váltja (click esemény);
 //    ha a látogató csak meglengette, de nem húzta le, a váltás elmarad.
 // JS nélkül és csökkentett mozgásnál a statikus, egyenes zsinór látszik, a gomb ugyanúgy vált.
@@ -20,7 +20,7 @@
   cord.insertBefore(svg, string);
   cord.classList.add('live');
 
-  var N = 12; // szegmensek száma
+  var N = 8; // szegmensek száma (kevesebb pont: kevesebb hullám)
   var G = 2600; // gravitáció, px/s²
   var STEP = 1 / 120;
   var Ls = 0, l = 0, lCur = 0; // teljes hossz, szegmenshossz nyugalomban és most
@@ -44,7 +44,7 @@
   var sim = function () {
     var i;
     for (i = 1; i <= N; i++) {
-      var vx = (x[i] - px[i]) * 0.975, vy = (y[i] - py[i]) * 0.975; // erős csillapítás: nyugodt, nem remegős
+      var vx = (x[i] - px[i]) * 0.955, vy = (y[i] - py[i]) * 0.955; // erős csillapítás: nyugodt, nem remegős
       px[i] = x[i];
       py[i] = y[i];
       x[i] += vx;
@@ -69,6 +69,12 @@
         x[i + 1] -= dx * f * (wb / s);
         y[i + 1] -= dy * f * (wb / s);
       }
+    }
+    // Hajlítási merevség: minden belső pont a szomszédai közepe felé húz, így a kötél ívben hajlik, nem kígyózik.
+    for (i = 1; i < N; i++) {
+      if (drag && i === N) continue;
+      x[i] += ((x[i - 1] + x[i + 1]) / 2 - x[i]) * 0.25;
+      y[i] += ((y[i - 1] + y[i + 1]) / 2 - y[i]) * 0.25;
     }
     // A búra tömör: a kötél nem lendülhet a pereme fölé.
     for (i = 1; i <= N; i++) if (y[i] < 1) y[i] = 1;
@@ -139,17 +145,17 @@
 
   // Betöltéskor egy lágy lengés: jelzi, hogy a zsinór megfogható.
   setTimeout(function () {
-    kick(-150, 0);
+    kick(-90, 0);
   }, 1200);
 
   // Hoverre a zsinór nem mozdul (a kurzor ne lökje el magától): csak a derengés és a felirat jelzi, hogy megfogható.
 
-  // Megfogás: a lánc vége a mutatót követi (ugyanabba az irányba). Lefelé legfeljebb ~80 px-re nyúlik, oldalra
+  // Megfogás: a lánc vége a mutatót követi (ugyanabba az irányba). Lefelé csak kicsit nyúlik, oldalra
   // alig: oldalt a kötél kileng, nem tágul.
   var follow = function (ev) {
     var a = anchor();
     var tx = ev.clientX - a.x - drag.ox, ty = Math.max(4, ev.clientY - a.y - drag.oy);
-    var d = Math.hypot(tx, ty), c = ty / (d || 1), max = Ls + 80 * c * c;
+    var d = Math.hypot(tx, ty), c = ty / (d || 1), max = Ls + 24 * c * c; // lefelé legfeljebb ~24 px-re nyúlik
     if (d > max) {
       tx *= max / d;
       ty *= max / d;
@@ -176,7 +182,7 @@
   var release = function (ev) {
     if (!drag || ev.pointerId !== drag.id) return;
     // Ha lengette, de nem húzta le, ne váltson témát (a click ezután érkezik).
-    swung = drag.moved && drag.stretch < 22;
+    swung = drag.moved && drag.stretch < 12;
     drag = null;
     wake();
   };
@@ -193,8 +199,8 @@
         ev.preventDefault();
         return;
       }
-      if (lCur < l * 1.15) lCur = l * 1.3;
-      kick((Math.random() - 0.5) * 60, 600);
+      if (lCur < l * 1.08) lCur = l * 1.15;
+      kick(0, 350);
     },
     true,
   );
