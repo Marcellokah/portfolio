@@ -2,7 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import figure from '../assets/photos/hero-figure.png';
-import type { Lang } from '../config/site';
+import { SITE, type Lang } from '../config/site';
 import { t } from '../i18n/utils';
 import Icon from './Icon.astro';
 import Lamp from './Lamp.astro';
@@ -15,7 +15,9 @@ interface Props {
   contactId: string;
 }
 const { lang, workId, contactId } = Astro.props;
-// A szerep a név alatt, a név mintájára kettéválva: az első szava a „Marcell”, a második az „Almási” alatt áll.
+// A név nyelvenként a helyes sorrendben (magyarul elöl a családnév), két fele az alak két oldalán. A szerep a név
+// alatt, a név mintájára kettéválva.
+const [nameA, nameB] = SITE.names[lang].split(' ');
 const [roleA, roleB] = t(lang, 'hero.title').split(' ');
 
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
@@ -46,7 +48,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
 
     <div class="billing">
       <h1 id="name" class="name">
-        <span class="first">Marcell</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">Almási</span>
+        <span class="first">{nameA}</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">{nameB}</span>
       </h1>
       <p class="role"><span class="r1">{roleA}</span> <span class="r2">{roleB}</span></p>
     </div>

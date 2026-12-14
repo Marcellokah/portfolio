@@ -3,14 +3,16 @@ import { SITE } from '../config/site';
 
 export type PageKind = 'ProfilePage' | 'AboutPage' | 'Article' | 'WebPage';
 
-export function personJsonLd(siteUrl: string, imageUrl: string): object {
+export function personJsonLd(siteUrl: string, imageUrl: string, lang: Lang = 'en'): object {
+  const name = SITE.names[lang];
   return {
     '@type': 'Person',
     '@id': `${siteUrl}/#person`,
-    name: SITE.name,
+    name,
     givenName: SITE.givenName,
     familyName: SITE.familyName,
-    alternateName: [...SITE.alternateNames],
+    // A többi írásmód (a másik sorrend és az ékezet nélküliek) a keresőnek.
+    alternateName: [...new Set([...Object.values(SITE.names), ...SITE.alternateNames])].filter((n) => n !== name),
     jobTitle: SITE.jobTitle.en,
     worksFor: { '@type': 'Organization', name: SITE.worksFor },
     address: { '@type': 'PostalAddress', addressLocality: SITE.locality, addressCountry: SITE.countryCode },
@@ -38,7 +40,7 @@ export function pageJsonLd(o: PageJsonLdOptions): object[] {
     '@type': 'WebSite',
     '@id': `${o.siteUrl}/#website`,
     url: `${o.siteUrl}/`,
-    name: SITE.name,
+    name: SITE.names[o.lang],
     inLanguage: ['hu', 'en'],
     publisher: { '@id': `${o.siteUrl}/#person` },
   };

@@ -2,7 +2,7 @@
 title: "Rólam"
 description: "Almási Marcell budapesti full-stack fejlesztő: hogyan lett fejlesztő, hogyan dolgozik, és melyik munkájára a legbüszkébb."
 lead: "Maximalista vagyok: egy felületet addig igazítok, amíg pixelre egyezik a tervvel, és mindig a leghatékonyabb megvalósítást keresem, nem az első működőt."
-nightAlt: "Marcell Almási éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
+nightAlt: "Almási Marcell éjszaka egy kivilágított, neogótikus budapesti épület előtti macskaköves téren áll, hosszú fekete kabátban."
 ---
 
 ## Hogyan lettem fejlesztő

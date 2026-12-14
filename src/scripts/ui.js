@@ -2,6 +2,11 @@
 (function () {
   var root = document.documentElement;
 
+  // 0. A lábléc évszáma: a build az aktuális évet írja be, itt a látogató órája szerint frissül, ha azóta új év jött.
+  [].forEach.call(document.querySelectorAll('[data-year]'), function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+
   // 1. Telefonon a fejléc hamburgere nyitja a menüt. Nyitva a fókusz a menüben marad (Tab körbejár), a lap mögötte
   // nem görgethető és nem érhető el (inert); Esc, a háttér érintése vagy egy pont választása bezárja.
   var header = document.querySelector('.site-header');

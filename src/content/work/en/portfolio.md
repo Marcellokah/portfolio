@@ -10,7 +10,7 @@ order: 4
 featured: true
 confidential: false
 cover: "../../../assets/shots/portfolio-v2-desktop.png"
-coverAlt: "The opening view of this site in the dark theme: a black stage, a pendant lamp at the top, an ink-drawn figure in a long coat standing in its light, with a large “Marcell Almási” title on either side."
+coverAlt: "The opening view of this site in the dark theme: a black stage, a pendant lamp at the top, an ink-drawn figure in a long coat standing in its light, with my name in large letters on either side of it."
 gallery:
   title: "Screenshots of the first version (v1)"
   items:

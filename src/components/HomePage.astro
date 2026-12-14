@@ -18,10 +18,10 @@ const { lang } = Astro.props;
 const home = (await getEntry('home', lang))!.data;
 const work = await getWork(lang);
 const ids = lang === 'hu' ? { work: 'munkak', stack: 'stack', career: 'palya', contact: 'kapcsolat' } : { work: 'work', stack: 'stack', career: 'career', contact: 'contact' };
-const title = 'Marcell Almási – Full-stack Developer, Budapest';
+const title = lang === 'hu' ? 'Almási Marcell – full-stack fejlesztő, Budapest' : 'Marcell Almási – Full-stack Developer, Budapest';
 const description =
   lang === 'hu'
-    ? 'Marcell Almási (Almási Marcell) full-stack fejlesztő Budapesten: kormányzati e-ügyintézés, AI-alapú fejlesztői infrastruktúra, gondos weboldalak.'
+    ? 'Almási Marcell full-stack fejlesztő Budapesten: kormányzati e-ügyintézés, AI-alapú fejlesztői infrastruktúra, gondos weboldalak.'
     : 'Marcell Almási is a full-stack developer in Budapest: government e-services, AI-powered developer infrastructure and carefully built websites.';
 const self = routePath(lang, 'home');
 ---

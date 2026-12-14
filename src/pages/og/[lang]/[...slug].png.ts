@@ -4,8 +4,8 @@ import { renderOg, type OgInput } from '../../../lib/og';
 import { getWork, slugOf } from '../../../lib/work';
 
 const HOME: Record<Lang, Omit<OgInput, 'withPortrait'>> = {
-  hu: { status: 'Full-stack fejlesztő', title: 'Almási Marcell', byline: 'Almási Marcell, Budapest', subtitle: 'Webes rendszerek, AI-fejlesztői eszközök, gondos weboldalak' },
-  en: { status: 'Full-stack developer', title: SITE.name, byline: `${SITE.name}, Budapest`, subtitle: 'Web systems, AI developer tooling, carefully built websites' },
+  hu: { status: 'Full-stack fejlesztő', title: SITE.names.hu, byline: `${SITE.names.hu}, Budapest`, subtitle: 'Webes rendszerek, AI-fejlesztői eszközök, gondos weboldalak' },
+  en: { status: 'Full-stack developer', title: SITE.names.en, byline: `${SITE.names.en}, Budapest`, subtitle: 'Web systems, AI developer tooling, carefully built websites' },
 };
 const ABOUT: Record<Lang, string> = { hu: 'Rólam', en: 'About' };
 

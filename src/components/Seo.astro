@@ -19,7 +19,7 @@ const ogImage = abs(ogImagePath);
 const locale = { hu: 'hu_HU', en: 'en_US' } as const;
 const graph = {
   '@context': 'https://schema.org',
-  '@graph': [personJsonLd(site, abs('/og/hu/index.png')), ...jsonLd],
+  '@graph': [personJsonLd(site, abs('/og/hu/index.png'), lang), ...jsonLd],
 };
 ---
 
@@ -31,7 +31,7 @@ const graph = {
 <link rel="alternate" hreflang="en" href={abs(alternatePaths.en)} />
 <link rel="alternate" hreflang="x-default" href={abs(alternatePaths.hu)} />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content={SITE.name} />
+<meta property="og:site_name" content={SITE.names[lang]} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={abs(canonicalPath)} />

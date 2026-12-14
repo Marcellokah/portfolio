@@ -13,7 +13,7 @@ for (const h of HOMES) {
     test('egy h1 a teljes névvel, a címsorszintek nem ugranak', async ({ page }) => {
       await page.goto(h.path);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('h1')).toHaveText('Marcell Almási');
+      await expect(page.locator('h1')).toHaveText(h.lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási');
       const levels = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
       for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
     });
@@ -849,4 +849,10 @@ test('a témaváltó hagyományos: sötétben nap, világosban hold', async ({ p
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(icons.nth(0)).toBeHidden();
   await expect(icons.nth(1)).toBeVisible();
+});
+
+test('a lábléc évszáma mindig az aktuális év', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2031-03-01T10:00:00'));
+  await page.goto('/');
+  await expect(page.locator('footer [data-year]')).toHaveText('2031');
 });

@@ -10,7 +10,7 @@ order: 4
 featured: true
 confidential: false
 cover: "../../../assets/shots/portfolio-v2-desktop.png"
-coverAlt: "Ennek az oldalnak a nyitóképe sötét témában: fekete színpad, felül egy függőlámpa, a fényében tusrajzos alak hosszú kabátban, két oldalán nagy „Marcell Almási” felirat."
+coverAlt: "Ennek az oldalnak a nyitóképe sötét témában: fekete színpad, felül egy függőlámpa, a fényében tusrajzos alak hosszú kabátban, két oldalán nagy „Almási Marcell” felirat."
 gallery:
   title: "Az első változat (v1) képei"
   items:

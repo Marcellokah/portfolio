@@ -54,7 +54,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       }
     </ul>
     <div class="base">
-      <p>© 2026 {lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'}</p>
+      <p>© <span data-year>{new Date().getFullYear()}</span> {SITE.names[lang]}</p>
       <p>
         <a class="ul-fade" href={routePath(lang, 'changelog')} data-version>
           <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}

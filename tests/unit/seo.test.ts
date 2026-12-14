@@ -10,6 +10,16 @@ describe('personJsonLd', () => {
     expect(person['@id']).toBe(`${SITE}/#person`);
     expect(person.name).toBe('Marcell Almási');
   });
+  it('a név nyelvenként a helyes sorrendben, a kereszt- és családnév mindkét nyelven kitöltve', () => {
+    const hu = personJsonLd(SITE, `${SITE}/og/hu/index.png`, 'hu') as Record<string, any>;
+    expect(hu.name).toBe('Almási Marcell');
+    expect(hu.alternateName).toContain('Marcell Almási');
+    for (const p of [person, hu]) {
+      expect(p.givenName).toBe('Marcell');
+      expect(p.familyName).toBe('Almási');
+      expect(p.alternateName).not.toContain(p.name);
+    }
+  });
   it('sameAs pontosan a három profil', () => {
     expect(person.sameAs).toEqual([
       'https://www.linkedin.com/in/marcell-almasi/',

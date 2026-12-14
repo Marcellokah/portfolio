@@ -1,5 +1,5 @@
 ---
-import { siteUrl, type Lang } from '../config/site';
+import { SITE, siteUrl, type Lang } from '../config/site';
 import { ROUNDS } from '../data/changelog';
 import { routePath, t } from '../i18n/utils';
 import Base from '../layouts/Base.astro';
@@ -21,7 +21,7 @@ const last = ROUNDS[ROUNDS.length - 1].date;
 
 <Base
   lang={lang}
-  title={`${title} – Marcell Almási`}
+  title={`${title} – ${SITE.names[lang]}`}
   description={description}
   canonicalPath={path}
   alternatePaths={{ hu: routePath('hu', 'changelog'), en: routePath('en', 'changelog') }}

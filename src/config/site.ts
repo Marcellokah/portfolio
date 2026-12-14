@@ -4,6 +4,8 @@ const DEFAULT_SITE_URL = 'https://marcell-almasi.netlify.app';
 
 export const SITE = {
   name: 'Marcell Almási',
+  // A név nyelvenként a helyes sorrendben: magyarul elöl a családnév.
+  names: { hu: 'Almási Marcell', en: 'Marcell Almási' } satisfies Record<Lang, string>,
   givenName: 'Marcell',
   familyName: 'Almási',
   alternateNames: ['Almási Marcell', 'Marcell Almasi', 'Almasi Marcell'],

@@ -7,7 +7,7 @@ import Gallery from '../components/Gallery.astro';
 import Lamp from '../components/Lamp.astro';
 import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
-import { siteUrl, type Lang } from '../config/site';
+import { SITE, siteUrl, type Lang } from '../config/site';
 import { routePath, t } from '../i18n/utils';
 import { pageJsonLd } from '../lib/seo';
 import { keepShortHyphens } from '../lib/text';
@@ -43,7 +43,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
 
 <Base
   lang={lang}
-  title={`${d.title} – Marcell Almási`}
+  title={`${d.title} – ${SITE.names[lang]}`}
   description={d.summary}
   canonicalPath={path}
   alternatePaths={{ hu: routePath('hu', 'work', slug), en: routePath('en', 'work', slug) }}

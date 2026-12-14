@@ -557,6 +557,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 28,
+    date: '2026-12-14',
+    hu: {
+      title: 'Magyarul elöl a családnév',
+      points: [
+        'A magyar oldalakon a név magyar sorrendben áll, elöl a családnévvel: a heróban, a fejlécben, a láblécben, a címekben, a meta- és OG-adatokban, az alt-szövegekben és a strukturált adatokban. Az angol oldalakon maradt a keresztnév elöl.',
+        'A monogram (MA) maradt: logóként mindkét nyelven, a faviconon és a megosztási képen is ugyanaz.',
+        'A lábléc évszáma mindig az aktuális év. Teszt nézi, hogy egyik nyelven se kerüljön elő a másik sorrend.',
+      ],
+    },
+    en: {
+      title: 'Family name first in Hungarian',
+      points: [
+        'On the Hungarian pages the name is in Hungarian order, family name first: in the hero, the header, the footer, titles, meta and OG data, alt text and structured data. The English pages keep the given name first.',
+        'The monogram (MA) stays: as a logo it is the same in both languages, on the favicon and the share image.',
+        'The footer year is always the current year. A test checks that neither language shows the other order.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

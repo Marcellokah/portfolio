@@ -555,3 +555,8 @@ Asztalon a hero gombjai a --wrap sávhoz igazodnak (a tulajdonos észrevétele),
 Friss portfolio-v2-desktop.png (scripts/capture-self.mjs). Új Gallery komponens (scroll-snap sáv, JS-sel előző/következő és
 számláló, aria-roledescription), a work-sémában gallery mező (titkos munkán tiltva). 8 v1-kép a v1 tagből buildelve; a régi
 bemutatkozó szöveget mutató Rólam-képek kimaradtak.
+
+## 28. kör – magyarul Almási Marcell
+SITE.names (hu: Almási Marcell, en: Marcell Almási) mindenhol; Person JSON-LD name nyelvenként, givenName/familyName
+mindkét nyelven, alternateName a többi írásmód. Monogram MA marad (logó, favicon, OG egységes). Lábléc évszáma build-
+időben + ui.js frissíti. Teszt: névsorrend minden oldalon (szöveg, meta, alt, aria, JSON-LD name).

@@ -52,7 +52,7 @@ for (const path of allPages()) {
 
 test('a főoldal címe a teljes névvel', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('Marcell Almási – Full-stack Developer, Budapest');
+  await expect(page).toHaveTitle('Almási Marcell – full-stack fejlesztő, Budapest');
   await page.goto('/en');
   await expect(page).toHaveTitle('Marcell Almási – Full-stack Developer, Budapest');
 });
@@ -76,3 +76,34 @@ test('robots.txt és sitemap', async ({ request }) => {
   expect(sitemap).not.toContain('/404');
   expect(sitemap).toContain('xhtml:link');
 });
+
+// Magyarul elöl a családnév („Almási Marcell”), angolul a keresztnév („Marcell Almási”). A teszt a látható szöveget,
+// a címet, a meta- és OG-adatokat, az alt-szövegeket, az aria-címkéket és a JSON-LD neveit nézi; a JSON-LD
+// alternateName szándékosan a másik sorrendet is felsorolja a keresőnek, ezért az kimarad.
+for (const path of allPages()) {
+  test(`névsorrend ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const en = /^\/en(\/|$)/.test(path);
+    const wrong = en ? 'Almási Marcell' : 'Marcell Almási';
+    const right = en ? 'Marcell Almási' : 'Almási Marcell';
+    const texts = await page.evaluate(() => {
+      const out = [document.title, document.body.innerText];
+      for (const el of document.querySelectorAll('meta[content], [alt], [aria-label], [title]'))
+        out.push(el.getAttribute('content') ?? '', el.getAttribute('alt') ?? '', el.getAttribute('aria-label') ?? '', el.getAttribute('title') ?? '');
+      for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+        const walk = (n: unknown): void => {
+          if (Array.isArray(n)) n.forEach(walk);
+          else if (n && typeof n === 'object')
+            for (const [k, v] of Object.entries(n)) {
+              if (k === 'name' && typeof v === 'string') out.push(v);
+              else if (k !== 'alternateName') walk(v);
+            }
+        };
+        walk(JSON.parse(s.textContent!));
+      }
+      return out.join('\n');
+    });
+    expect(texts).not.toContain(wrong);
+    expect(texts).toContain(right);
+  });
+}

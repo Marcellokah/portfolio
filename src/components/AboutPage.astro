@@ -18,7 +18,7 @@ const { Content } = await render(entry);
 const path = routePath(lang, 'about');
 const mail = SITE.email;
 const fields = [
-  [t(lang, 'about.name'), lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási'],
+  [t(lang, 'about.name'), SITE.names[lang]],
   [t(lang, 'about.place'), 'Budapest'],
   [t(lang, 'about.role'), t(lang, 'about.roleValue')],
 ];
@@ -26,7 +26,7 @@ const fields = [
 
 <Base
   lang={lang}
-  title={`${d.title} – Marcell Almási`}
+  title={`${d.title} – ${SITE.names[lang]}`}
   description={d.description}
   canonicalPath={path}
   alternatePaths={{ hu: routePath('hu', 'about'), en: routePath('en', 'about') }}

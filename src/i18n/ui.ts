@@ -70,7 +70,7 @@ export const ui = {
     'footer.xrayLead': 'Az oldal váza: minden keret egy Astro-komponens, a neve a sarkában.',
     'footer.build': 'build',
     'changelog.title': 'Változásnapló',
-    'changelog.description': 'Marcell Almási portfóliójának változásnaplója: a v2 körei, mi változott és miért, a mérésekkel együtt.',
+    'changelog.description': 'Almási Marcell portfóliójának változásnaplója: a v2 körei, mi változott és miért, a mérésekkel együtt.',
     'changelog.lead': 'A v2 körönként készül. Minden kör végén felkerül az előnézetre; itt látszik, mi változott és miért.',
     'changelog.round': 'kör',
     'changelog.live': 'Élő most',
@@ -79,7 +79,7 @@ export const ui = {
     'notFound.title': 'Az oldal nem található',
     'notFound.lead': 'Ez a cím nem létezik, vagy elköltözött. A lámpa itt nem ég.',
     'notFound.home': 'Vissza a főoldalra',
-    'notFound.description': 'A keresett oldal nem található Marcell Almási portfólióján. Innen visszajuthatsz a főoldalra és a munkákhoz.',
+    'notFound.description': 'A keresett oldal nem található Almási Marcell portfólióján. Innen visszajuthatsz a főoldalra és a munkákhoz.',
   },
   en: {
     'skip': 'Skip to content',

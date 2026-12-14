@@ -1,5 +1,5 @@
 ---
-import type { Lang } from '../config/site';
+import { SITE, type Lang } from '../config/site';
 import { counterpart } from '../i18n/utils';
 import { routePath, t } from '../i18n/utils';
 import Icon from './Icon.astro';
@@ -25,7 +25,7 @@ const switchHref = counterpart(Astro.url);
   <div class="bar">
     <a class="brand" href={home}>
       <span class="mark" aria-hidden="true">MA</span>
-      <span class="full ul-fade">Marcell Almási</span>
+      <span class="full ul-fade">{SITE.names[lang]}</span>
     </a>
     {/* Asztalon a csomagoló „láthatatlan” (display: contents), a sávban marad minden. Telefonon a hamburger
         nyitja lenyíló panelként (ui.js); JavaScript nélkül a linkek a sávban tördelődnek. */}
