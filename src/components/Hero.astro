@@ -36,6 +36,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
           <span class="string" aria-hidden="true"></span>
           <button type="button" class="bead" data-theme-toggle data-cord aria-pressed="false" hidden>
             <span class="visually-hidden">{t(lang, 'theme.cord')}</span>
+            <span class="hint" aria-hidden="true">{t(lang, 'theme.pull')}</span>
           </button>
         </div>
       </div>
@@ -106,19 +107,27 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     width: 100%;
     height: auto;
   }
+  /* A húzókapcsoló: a búra pereméről lógó textilzsinór, a végén esztergált, recézett fém fogantyú. Egyértelműen
+     megfogható: betöltéskor egyszer meglendül, hoverre kileng és felderül, mellette felirat jelzi, mire való;
+     kattintásra lerándul (ui: theme-toggle.js). Mozgás csak transformmal, a fény opacityvel. */
   .cord {
     position: absolute;
     left: 79%;
-    top: 92%;
+    top: 93%;
     display: flex;
     flex-direction: column;
     align-items: center;
     translate: -50% 0;
+    transform-origin: 50% 0;
+    transition: transform 0.6s var(--ease);
+  }
+  .cord:has(.bead:hover) {
+    transform: rotate(-5deg);
   }
   .string {
-    width: 1px;
+    width: 1.5px;
     height: clamp(2.5rem, 7svh, 4.5rem);
-    background: var(--line-strong);
+    background: linear-gradient(90deg, var(--line), var(--line-strong), var(--line));
   }
   .bead {
     position: relative;
@@ -129,30 +138,77 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     border: 0;
     border-radius: 50%;
     background: transparent;
-    cursor: pointer;
+    cursor: grab;
     touch-action: manipulation;
+  }
+  .bead:active {
+    cursor: grabbing;
   }
   .bead[hidden] {
     display: none;
   }
-  /* Hoverre a gyöngy egy picit lejjebb húzódik, mintha már fognád. */
-  .bead::before {
-    transition: transform 0.3s var(--ease);
-  }
-  .bead:hover::before {
-    transform: translateY(0.2rem);
-  }
+  /* A fogantyú: hengeres fém, alsó felén recézés, felül fényél, alatta puha árnyék. */
   .bead::before {
     content: '';
     position: absolute;
     left: 50%;
-    top: 0.75rem;
-    width: 0.625rem;
-    height: 1.375rem;
+    top: 0.7rem;
+    width: 0.7rem;
+    height: 1.6rem;
     translate: -50% 0;
+    border-radius: 0.35rem 0.35rem 0.45rem 0.45rem;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.3) 0 1px, transparent 1px 3px) 0 88% / 100% 45% no-repeat,
+      linear-gradient(90deg, var(--shade-2), var(--shade-1) 30%, var(--shade-3) 62%, var(--shade-2));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 0 0 1px var(--line-strong),
+      0 0.4rem 0.7rem rgb(0 0 0 / 0.45);
+    transition: transform 0.3s var(--ease);
+  }
+  /* Derengés a fogantyú körül: hoverre és fókuszra felerősödik (csak az átlátszósága változik). */
+  .bead::after {
+    content: '';
+    position: absolute;
+    inset: 0.2rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--glow-rgb) / 0.45), transparent);
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+    z-index: -1;
+  }
+  .bead:hover::after,
+  .bead:focus-visible::after {
+    opacity: 1;
+  }
+  .bead:hover::before {
+    transform: translateY(0.15rem);
+  }
+  /* A felirat a fogantyú mellett: hoverre és fókuszra beúszik. A gomb neve a felolvasónak a rejtett szöveg. */
+  .hint {
+    position: absolute;
+    left: calc(100% + 0.1rem);
+    top: 50%;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--line-strong);
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--shade-3), var(--shade-1) 35%, var(--shade-2) 70%, var(--shade-3));
-    box-shadow: 0 0 0 1px var(--line-strong);
+    background: rgb(var(--bg-rgb) / 0.8);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-0.4rem, -50%);
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+  .bead:hover .hint,
+  .bead:focus-visible .hint {
+    opacity: 1;
+    transform: translate(0, -50%);
   }
   .cord:global(.tug) {
     animation: tug 0.5s var(--ease);
@@ -160,6 +216,27 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   @keyframes tug {
     35% {
       transform: translateY(0.9rem);
+    }
+  }
+  /* Betöltéskor a zsinór egyszer, csillapodva meglendül: jelzi, hogy megfogható. */
+  @media (prefers-reduced-motion: no-preference) {
+    .cord {
+      animation: sway 2.2s 1.2s var(--ease);
+    }
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: none;
+    }
+    20% {
+      transform: rotate(7deg);
+    }
+    45% {
+      transform: rotate(-4deg);
+    }
+    70% {
+      transform: rotate(1.5deg);
     }
   }
 
@@ -178,9 +255,9 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     height: 110svh;
     translate: -50% 0;
     background:
-      radial-gradient(ellipse 16% 34% at 50% 0%, rgb(var(--glow-rgb) / calc(0.22 * var(--cone-a))), transparent 70%),
+      radial-gradient(ellipse calc(var(--lamp-w) * 0.45) 34% at 50% 0%, rgb(var(--glow-rgb) / calc(0.22 * var(--cone-a))), transparent 70%),
       conic-gradient(
-        from 180deg at 50% -14%,
+        from 180deg at 50% -5%,
         rgb(var(--glow-rgb) / calc(0.2 * var(--cone-a))) 0deg,
         rgb(var(--glow-rgb) / calc(0.12 * var(--cone-a))) 20deg,
         transparent 36deg,
@@ -249,8 +326,8 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
   /* A szerep nagyban a név alatt: ugyanaz a széles betű, könnyebb súllyal, hogy a név maradjon a főszereplő. */
   .role {
     margin-top: 0.4em;
-    font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.25rem);
-    font-weight: 600;
+    font-size: clamp(1.4rem, 1rem + 2.4vw, 2.5rem);
+    font-weight: 650;
     font-stretch: 112%;
     letter-spacing: -0.025em;
     line-height: 1.1;
@@ -444,16 +521,24 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
       font-size: clamp(5rem, 9vw, 9.5rem);
       font-stretch: 122%;
     }
-    /* A kabát a szerep magasságában szélesebb, mint a fej: a két fél ennyivel távolabb áll a középtől. */
+    /* A szerep nagyban, a név két felének mintájára. A kabát a szerep magasságában a kép teljes szélességét
+       kitölti (a kép a magasság 0,376-szorosa, a középső oszlop 0,3-szorosa): a két fél ennél kintebb kezdődik,
+       így az alak egyik szélességen sem takarja ki (teszt őrzi). */
+    .role {
+      font-size: clamp(2rem, 0.8rem + 2.6vw, 3.5rem);
+      font-weight: 700;
+      font-stretch: 116%;
+      letter-spacing: -0.035em;
+    }
     .role .r1 {
       grid-column: 1;
       justify-self: end;
-      padding-right: calc(var(--fig-h) * 0.045);
+      padding-right: calc(var(--fig-h) * 0.1);
     }
     .role .r2 {
       grid-column: 3;
       justify-self: start;
-      padding-left: calc(var(--fig-h) * 0.045);
+      padding-left: calc(var(--fig-h) * 0.1);
     }
     .name .first {
       text-align: right;

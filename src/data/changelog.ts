@@ -311,6 +311,28 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 17,
+    date: '2026-12-14',
+    hu: {
+      title: 'Új lámpa, hibakövető sín',
+      points: [
+        'A hero-ban a „Full-stack fejlesztő” nagyobb, és kintebb kezdődik: az alak egyik szélességen sem takarja ki (teszt őrzi).',
+        'Új függőlámpa mindenütt (hero, esettanulmány, kapcsolat, változásnapló, 404): lekerekített fémkupola esztergált nyakkal, csúcsfénnyel, opál fénylemezzel; a fénykúp most a búrából indul.',
+        'Új húzókapcsoló: recézett fém fogantyú, betöltéskor egyszer meglendül, hoverre kileng, felderül, és felirat mondja, mire való.',
+        'A bemutatkozás mellett a hiba útja: egy fénypont görgetésre végigfut a front-endtől az adatbázison és a klaszteren át a forrásig, és a szövegben ugyanazok a szavak sorra aláhúzást kapnak.',
+      ],
+    },
+    en: {
+      title: 'New lamp, a bug-tracing rail',
+      points: [
+        'In the hero “Full-stack developer” is larger and starts further out: the figure covers it at no width (a test guards it).',
+        'A new pendant lamp everywhere (hero, case studies, contact, changelog, 404): a rounded metal dome with a turned neck, a specular highlight and an opal diffuser; the light cone now starts from the shade.',
+        'A new pull switch: a knurled metal pull that swings once on load, sways and brightens on hover, with a label saying what it does.',
+        'Next to the intro, the path of a bug: a spark runs as you scroll from the front-end through the database and the cluster to the source, and the same words in the text get underlined one by one.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

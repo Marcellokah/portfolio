@@ -37,7 +37,7 @@ const self = routePath(lang, 'home');
   current="home"
 >
   <Hero lang={lang} workId={ids.work} contactId={ids.contact} />
-  <Statement text={home.aboutShort} moreHref={routePath(lang, 'about')} moreLabel={t(lang, 'home.more')} />
+  <Statement lang={lang} text={home.aboutShort} moreHref={routePath(lang, 'about')} moreLabel={t(lang, 'home.more')} />
   <WorkChapters lang={lang} id={ids.work} entries={work} />
   <StackExploded lang={lang} id={ids.stack} groups={home.stack} />
   <Timeline lang={lang} id={ids.career} items={home.experience} />

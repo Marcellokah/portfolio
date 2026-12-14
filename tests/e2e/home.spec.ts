@@ -129,7 +129,7 @@ for (const h of HOMES) {
   });
 }
 
-test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 105 KB', async ({ browser }) => {
+test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 115 KB', async ({ browser }) => {
   for (const h of HOMES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -154,7 +154,10 @@ test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkü
     // 16. kör: 95 → 105 KB. A 12. kör óta a teljes CSS az oldalba ágyazva érkezik (nincs külön, renderelést
     // blokkoló kérés), így ez a szám a CSS-t is tartalmazza, tömörítetlenül. A 16. kör (hover- és fókuszállapotok,
     // egyenként érkező üzenetek, új hero) ~5 KB-tal növelte; tömörítve a HTML ~21 KB.
-    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(105 * 1024);
+    // 17. kör: 105 → 115 KB. A lámpa kódból rajzolt SVG (a főoldalon kétszer: hero és kapcsolat), egy generált kép
+    // helyett, ami 30–80 KB lett volna (az a „kép” rovatba esne, de a teljes letöltést növelné); plusz a bemutatkozás
+    // hibakövető sínje. Tömörítve a HTML 21,3 → 23,4 KB.
+    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(115 * 1024);
     await ctx.close();
   }
 });
@@ -401,6 +404,23 @@ test('telefonon a munkák és a pálya lapozható kártyasor; 22rem alatt és ta
     .toBe(true);
 });
 
+test('a hero szerepét (a név alatt) az alak egyik szélességen sem takarja ki', async ({ page }) => {
+  await page.goto('/');
+  // Az alak képének doboza a teljes kabátot fedi: a szerep egyik szava sem érhet bele.
+  const img = await page.locator('[data-stage] .figure img').boundingBox();
+  for (const w of await page.locator('[data-stage] .role > span').all()) {
+    // A betűk doboza (a térköz nélkül): egy Range a szövegcsomóponton.
+    const b = await w.evaluate((el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const { x, y, width, height } = r.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+    const overlap = !(b.x + b.width <= img!.x || b.x >= img!.x + img!.width || b.y + b.height <= img!.y || b.y >= img!.y + img!.height);
+    expect(overlap, (await w.textContent()) ?? "").toBe(false);
+  }
+});
+
 test('a hero alakja nem lóg rá a bemutatkozásra', async ({ page }, info) => {
   test.skip(info.project.name === 'w1440', 'asztalon az alak középen, a szöveg mellette áll');
   await page.goto('/');
@@ -435,3 +455,30 @@ test('az utolsó munka beszélgetésének üzenetei görgetésre egyenként érk
   expect(seen.at(-1)).toBe(n);
 });
 
+
+for (const h of [
+  { path: '/', words: ['front-end', 'adatbázisig,', 'klaszterig,', 'platformforrásig.'] },
+  { path: '/en', words: ['Front-end', 'database,', 'cluster,', 'source.'] },
+]) {
+  test(`a bemutatkozás mellett a hiba útja ${h.path}: négy állomás, a szövegben ugyanabban a sorrendben`, async ({ page }) => {
+    await page.goto(h.path);
+    const trace = page.locator('.statement [data-trace]');
+    await expect(trace).toHaveAttribute('aria-hidden', 'true');
+    await expect(trace.locator('li')).toHaveCount(4);
+    const hits = page.locator('.statement .say .hit');
+    expect(await hits.allTextContents()).toEqual(h.words);
+    expect(await hits.evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.stop)))).toEqual([0, 1, 2, 3]);
+    // A felolvasó egyetlen folyó mondatot kap, a jelentés nem változott.
+    expect(await page.locator('.statement .say').evaluate((e) => /\s{2,}/.test(e.textContent ?? ''))).toBe(false);
+  });
+}
+
+test('a lámpa húzókapcsolója: hoverre felirat jelzi, mire való, a neve változatlan', async ({ page }) => {
+  await page.goto('/');
+  const bead = page.locator('[data-cord]');
+  await expect(bead).toHaveAccessibleName(/zsinór/);
+  const hint = bead.locator('.hint');
+  await expect(hint).toHaveAttribute('aria-hidden', 'true');
+  await bead.hover();
+  await expect.poll(() => hint.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
+});

@@ -1,6 +1,9 @@
 ---
-// A modernizált lámpa: vékony zsinóron függő, matt fém harangbúra, világító peremmel. Kódból rajzolt SVG,
-// a színei a témából jönnek (sötétben fekete fém, nappal fehér). Díszítő elem.
+// A függőlámpa: vékony textilzsinóron lógó, lekerekített kupola, esztergált nyakkal, matt eloxált fémből; alul
+// opálos fénylemez, alatta a saját derengése. Kódból rajzolt SVG: éles bármekkora méretben, a színei a témából
+// jönnek (sötétben grafit, nappal ezüst, tervrajzban kék), és pár száz bájt egy kép helyett. Díszítő elem.
+// A geometria rögzített: a fénylemez közepe a (cord + 110). sorban, 84 egység félszélességgel – a fénykúpok ehhez
+// igazodnak (hero, esettanulmány, napló, kapcsolat).
 interface Props {
   id: string;
   class?: string;
@@ -8,30 +11,68 @@ interface Props {
   cord?: number;
 }
 const { id, class: cls, cord = 60 } = Astro.props;
-const top = cord;
+const y = cord;
+// A kupola: szuperellipszis-szerű, laposabb tetejű ív a nyaktól a peremig.
+const dome = `M30 ${y + 104} C30 ${y + 60} 62 ${y + 22} 120 ${y + 22} C178 ${y + 22} 210 ${y + 60} 210 ${y + 104} Z`;
 ---
 
-<svg class:list={['lamp-svg', cls]} viewBox={`0 0 240 ${top + 128}`} aria-hidden="true" focusable="false">
+<svg class:list={['lamp-svg', cls]} viewBox={`0 0 240 ${y + 128}`} aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id={`${id}-metal`} x1="0" x2="1" y1="0" y2="0">
-      <stop offset="0" stop-color="var(--shade-3)"></stop>
-      <stop offset="0.3" stop-color="var(--shade-1)"></stop>
-      <stop offset="0.58" stop-color="var(--shade-2)"></stop>
-      <stop offset="0.86" stop-color="var(--shade-3)"></stop>
-      <stop offset="1" stop-color="var(--shade-2)"></stop>
+      <stop offset="0" stop-color="var(--shade-2)"></stop>
+      <stop offset="0.22" stop-color="var(--shade-1)"></stop>
+      <stop offset="0.5" stop-color="var(--shade-3)"></stop>
+      <stop offset="0.85" stop-color="var(--shade-2)"></stop>
+      <stop offset="1" stop-color="var(--shade-3)"></stop>
+    </linearGradient>
+    <!-- Lefelé sötétedő árnyék a kupolán: a fény alulról, a búrán belül van. -->
+    <linearGradient id={`${id}-shade`} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0.45" stop-color="#000" stop-opacity="0"></stop>
+      <stop offset="1" stop-color="#000" stop-opacity="0.28"></stop>
+    </linearGradient>
+    <!-- Csúcsfény: lágy, ferde visszaverődés a kupola bal vállán. -->
+    <radialGradient id={`${id}-spec`} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.42"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+    </radialGradient>
+    <!-- A perem fölső élén végigfutó vékony fényél. -->
+    <linearGradient id={`${id}-edge`} x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0.5"></stop>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0.12"></stop>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
     </linearGradient>
     <radialGradient id={`${id}-mouth`} cx="0.5" cy="0.5" r="0.5">
       <stop offset="0" stop-color="#ffffff"></stop>
-      <stop offset="0.55" stop-color="#fff6e5"></stop>
-      <stop offset="1" stop-color="#f3dcb5"></stop>
+      <stop offset="0.6" stop-color="#fff7e8"></stop>
+      <stop offset="1" stop-color="#f1d8ad"></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-bloom`} cx="0.5" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="rgb(var(--glow-rgb))" stop-opacity="0.75"></stop>
+      <stop offset="1" stop-color="rgb(var(--glow-rgb))" stop-opacity="0"></stop>
     </radialGradient>
   </defs>
-  <path class="lamp-cord" d={`M120 0V${top + 2}`} stroke="var(--line-strong)" stroke-width="1.25"></path>
-  <rect x="113" y={top} width="14" height="12" rx="3" fill={`url(#${id}-metal)`}></rect>
+  <!-- Zsinór és rögzítő hüvely -->
+  <path class="lamp-cord" d={`M120 0V${y + 4}`} stroke="var(--line-strong)" stroke-width="1.4"></path>
+  <rect x="115.5" y={y} width="9" height="9" rx="2" fill={`url(#${id}-metal)`}></rect>
+  <!-- Esztergált nyak, két finom horonnyal -->
+  <rect x="109" y={y + 7} width="22" height="17" rx="5" fill={`url(#${id}-metal)`}></rect>
+  <path d={`M110 ${y + 13}H130M110 ${y + 18}H130`} stroke="#000" stroke-opacity="0.35" stroke-width="0.8"></path>
+  <!-- Kupola: fém, árnyék, csúcsfény -->
+  <path d={dome} fill={`url(#${id}-metal)`}></path>
+  <path d={dome} fill={`url(#${id}-shade)`}></path>
+  <ellipse cx="86" cy={y + 46} rx="36" ry="15" transform={`rotate(-28 86 ${y + 46})`} fill={`url(#${id}-spec)`}></ellipse>
   <path
-    d={`M106 ${top + 10} C100 ${top + 52} 64 ${top + 92} 28 ${top + 108} Q120 ${top + 124} 212 ${top + 108} C176 ${top + 92} 140 ${top + 52} 134 ${top + 10} Z`}
-    fill={`url(#${id}-metal)`}
-    stroke="var(--line)"
-    stroke-width="1"></path>
-  <ellipse class="lamp-mouth" cx="120" cy={top + 110} rx="90" ry="8" fill={`url(#${id}-mouth)`}></ellipse>
+    d={`M36 ${y + 82} C44 ${y + 50} 74 ${y + 26} 120 ${y + 25}`}
+    fill="none"
+    stroke={`url(#${id}-edge)`}
+    stroke-width="1.2"
+    stroke-linecap="round"></path>
+  <!-- Perem: vékony, sötétebb gyűrű a fénylemez körül -->
+  <ellipse cx="120" cy={y + 106} rx="91" ry="6.5" fill="var(--shade-2)" stroke="var(--line)" stroke-width="1"></ellipse>
+  <!-- Opál fénylemez, közepén a fényforrás magja, alatta a derengés -->
+  <ellipse class="lamp-bloom" cx="120" cy={y + 116} rx="104" ry="12" fill={`url(#${id}-bloom)`}></ellipse>
+  <ellipse class="lamp-mouth" cx="120" cy={y + 108} rx="84" ry="5" fill={`url(#${id}-mouth)`}></ellipse>
+  <ellipse class="lamp-core" cx="120" cy={y + 108} rx="40" ry="2.2" fill="#fff"></ellipse>
 </svg>
+

@@ -55,6 +55,9 @@ const other: Lang = lang === 'hu' ? 'en' : 'hu';
   .nf :global(.off .lamp-mouth) {
     fill: var(--surface-2);
   }
+  .nf :global(.off :is(.lamp-bloom, .lamp-core)) {
+    display: none;
+  }
   h1 {
     font-size: var(--step-4);
     font-weight: 800;

@@ -385,3 +385,36 @@ A tulajdonos nyolc pontos visszajelzése a 15. kör után. A nyitott 10/10-kérd
   az oldalba ágyazva érkezik, így ez a szám tömörítetlenül tartalmazza; a kör ~6 KB-tal növelte. Tömörítve a HTML
   20,2 KB-ról 21,3 KB-ra nőtt.
 - A 400%-os billentyűzetteszt most kivárja a lágyan beúszó fókuszt.
+
+## 17. kör – hero-alcím, új lámpa, hibakövető sín
+
+A tulajdonos három pontja (6. és 7. kép).
+
+1. **Hero-alcím.** A „Full-stack fejlesztő” nagyobb lett (asztalon 2–3,5 rem, telefonon 1,4–2,5 rem), és kintebb kezdődik.
+   - Az ok: a 16. körben a két felét 0,045 × alakmagassággal toltam ki, de a kabát a szerep magasságában a kép teljes
+     szélességét kitölti (0,376 × magasság), a középső oszlop pedig csak 0,3 × magasság széles.
+   - Most 0,1 × magassággal kintebb kezdődik.
+   - Teszt méri, hogy a betűk doboza egyik projektszélességen sem metszi az alak képét.
+2. **Lámpa és kapcsoló.** Kódból rajzoltam (SVG), nem generáltam képet. Az indok:
+   - öt helyen, különböző méretben szerepel;
+   - sötét, világos és tervrajz-témában is igazodnia kell;
+   - egy generált raszter fix fényű, és 30–80 KB lenne.
+   
+   A lámpa: lekerekített fémkupola esztergált nyakkal és hornyokkal, csúcsfénnyel, peremfénnyel, lefelé sötétedő
+   árnyékkal, opál fénylemezzel, alatta derengéssel. A geometria (a fénylemez helye) változatlan maradt, így minden
+   elhelyezés működik. A fénykúpok csúcsa a búra mögé került, a magjuk a fénylemez szélességére szűkült: eddig a fény
+   teteje vízszintes, a lámpánál szélesebb vonallal kezdődött.
+   
+   A kapcsoló: recézett fém fogantyú, árnyékkal és fényéllel.
+   - Betöltéskor egyszer, csillapodva meglendül, jelezve, hogy megfogható.
+   - Hoverre kileng, derengést kap, és mellette „húzd meg” felirat úszik be (aria-hidden; a gomb neve változatlan).
+   - Kattintásra lerándul.
+3. **Bemutatkozó szekció.** A választott ötlet a hibakövető sín: a mondat azt írja le, hogy a hibát a front-endtől
+   az adatbázisig, a klaszterig és a platform forrásáig követi.
+   - A szöveg mellett (telefonon alatta) egy sín négy állomással, a stack nyelvén.
+   - Egy fénypont görgetésre végigfut rajta, és ahol áthalad, ott a szövegben a hozzá tartozó szó aláhúzást kap.
+   - Ez a mondat jelentését rajzolja ki, nem díszítésnek ül mellette. A szavankénti kivilágosodás megmaradt.
+   - A sín aria-hidden; mozgás nélkül minden állomás és aláhúzás a kész állapotában látszik.
+
+**Kapu.** A „font és kép nélküli” méretkeretet 105-ről 115 KB-ra emeltem, indoklással a tesztben: két kódból rajzolt
+lámpa a főoldalon, plusz a sín. Tömörítve a HTML 21,3 KB-ról 23,4 KB-ra nőtt.
