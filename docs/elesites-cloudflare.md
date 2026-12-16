@@ -36,11 +36,6 @@ Javasolt: **Domain property** (az összes aldomaint és a http/https változatot
 Alternatíva URL-prefix property-vel: HTML-címke. A címke `content` értékét a `src/config/site.ts`
 `googleSiteVerification` mezőjébe kell írni, és egy deploy kiteszi.
 
-## Előnézet (marcellokah.github.io)
-
-Marad: minden oldala noindex, a canonical az éles domainre mutat, a robots.txt nem tilt (így a Google látja a
-noindexet).
-
 ## A régi 3D-s oldal és a keresés
 
 A `marcell-almasi.netlify.app` `noindex`-et kapott (`3d-portfolio` `5e5bf86`): élő és linkelhető, de nem versenyez

@@ -44,7 +44,6 @@ The list itself is not in the repo. It is read from the git-ignored `.confidenti
 | `npm test` | unit tests |
 | `npm run test:e2e` | end-to-end, accessibility and responsive tests on the built site |
 | `npm run gate:confidential` | confidentiality gate on the build output |
-| `./scripts/deploy-preview.sh "label"` | pushes the build to the noindex preview at marcellokah.github.io |
 | `PORT=4330 ./scripts/verify.sh` | all of the above, in order |
 
 The base URL comes from the `SITE_URL` environment variable.
