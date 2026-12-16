@@ -712,7 +712,9 @@ for (const h of [
     await expect(footer.locator('h2 [data-signal]')).toHaveText('.');
     const text = (await footer.textContent()) ?? '';
     expect(text.match(h.reply)?.length).toBe(1);
-    expect(text).not.toMatch(/Budapest/);
+    // A város egyszer, az impresszum-sorban (a cím „Budapest” szavának tartalmi párja).
+    expect(text.match(/Budapest/g)?.length).toBe(1);
+    await expect(footer.locator('.base > p').first()).toContainText('Budapest');
   });
 }
 
