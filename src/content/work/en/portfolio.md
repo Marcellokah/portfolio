@@ -2,10 +2,10 @@
 title: "This portfolio"
 summary: "A personal site built with Astro: the scenes move with scrolling, in CSS, and it reads fine without JavaScript. Every release passes automatic gates."
 role: "designer and developer, paired with AI agents"
-period: "Dec 2026 – ongoing"
+period: "Dec 2026"
 team: "solo"
 stack: ["Astro", "TypeScript", "CSS", "Playwright", "axe-core", "Vitest", "GitHub Actions"]
-status: "in-progress"
+status: "live"
 order: 4
 featured: true
 confidential: false

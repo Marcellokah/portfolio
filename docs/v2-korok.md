@@ -581,3 +581,9 @@ Header .mark SVG: A ágai = M oldalsó szárai, a keresztszár helyén az M V-je
 ## 33. kör – kiemelés aláhúzás helyett, éles képernyőképek
 Statement .hit::after: attr(data-word) / '' átlátszó másolat; --hit-shadow (sötét: ragyogás) / --hit-band (világos: kiemelősáv) a tokens.css-ben.
 Device: widths 480–2880 (telefon 200–750), quality 75, sizes/phoneSizes prop; CaseStudy 67rem. Mérve 320–1920 px, DPR 2–3: egy kép sem alulmintavételezett.
+
+## 34. kör – szövegek, tudásbázis, fénylő jel
+A felhasználó kézi szövegmódosításai átnézve, helyesírás javítva (front-enden, stacken, Kubernetesig, e-mailt, pixelpontos), lefordítva.
+Rólam: Szeged, önálló fejlődés; munka: fejlesztés/automatizálás/AI-környezet/üzleti logika; büszkeség: spartancode.hu + 2027-es arculat-megújítás.
+PO-asszisztens: tudásbázis. Header .mark hover: --mark-glow; ContactFooter világos pont: porcelánizzó.
+Témaváltó: helyben forgás 25°; világos Statement-kiemelés: tusszerű ragyogás sárga sáv helyett. Playwright alapport 4321 → 4400 (a dev szerver ne akadjon bele).

@@ -665,6 +665,26 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 34,
+    date: '2026-12-16',
+    hu: {
+      title: 'Átírt bemutatkozás, tudásbázis, fénylő jel',
+      points: [
+        'A Rólam oldal új szöveget kapott: honnan jöttem (Szeged, önálló tanulás), mit csinálok valójában (fejlesztés, automatizálás, AI-alapú fejlesztői környezet, üzleti logika), és mire vagyok büszke (a spartancode.hu, és a cég teljes arculatának megújítása 2027-ben).',
+        'Az AI-asszisztens esettanulmánya kiegészült: egy teljes tudásbázis áll mögötte. A főoldal szövegei pontosabbak, angolul is.',
+        'A fejléc jele hoverre felizzik, a témaváltó ikonja helyben fordul, egyik sem biccen. Világos témában eltűnt a sárga: a bemutatkozó mondat kiemelt szavai lágyan, tusszerűen ragyognak, a kapcsolat-cím pontja porcelánizzó.',
+      ],
+    },
+    en: {
+      title: 'A rewritten introduction, the knowledge base, a glowing mark',
+      points: [
+        'The About page has new copy: where I come from (Szeged, self-taught), what I actually do (development, automation, an AI-assisted development environment, business logic), and what I am proud of (spartancode.hu, and the company’s full brand rework in 2027).',
+        'The AI assistant case study now says it is backed by a full knowledge base. The home page copy is more precise, in English too.',
+        'On hover the header mark glows and the theme icon turns in place; neither tilts. The light theme has no more yellow: the highlighted words in the intro glow softly like ink, and the dot after the contact heading is a porcelain bulb.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

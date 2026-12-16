@@ -17,8 +17,8 @@ links:
 diagram: pipeline
 flow:
   - { step: "Jegy", note: "A feladat a Jirában: leírás, becslés, elfogadási eset." }
-  - { step: "Ügynök és skill", note: "Claude Code a jegytípus saját skilljével, így minden gépen ugyanaz a menet." }
-  - { step: "Olvasás", note: "Csak olvasó MCP-k: klaszter, log, adatbázis. A nagy kimenet subagentben marad." }
+  - { step: "Agent & skill", note: "Claude Code a jegytípus saját skilljével, így minden gépen ugyanaz a menet." }
+  - { step: "Olvasás", note: "Read-only MCP-k: klaszter, log, adatbázis. A nagy kimenet subagentben marad." }
   - { step: "Írás jóváhagyással", gate: true, note: "A platform saját végpontján; előtte mentés, utána visszaolvasás." }
   - { step: "Kapuk", gate: true, note: "Űrlap-, legördülő- és folyamat-validátor, majd log-ellenőrzés." }
   - { step: "PR", note: "A címkézett issue-ból a szerző gépe nyit PR-t, egy másik gép review-zik, a merge kézi." }

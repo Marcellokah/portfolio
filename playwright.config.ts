@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = process.env.PORT ?? '4321';
+// Nem az Astro dev szerver alapportja (4321): ha az fut, a tesztek tévesen azt használnák a build helyett.
+const PORT = process.env.PORT ?? '4400';
 
 export default defineConfig({
   testDir: 'tests/e2e',

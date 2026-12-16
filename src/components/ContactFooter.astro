@@ -109,12 +109,23 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       0 0 0.12em 0.03em rgb(var(--glow-rgb) / 0.9),
       0 0 0.6em 0.12em rgb(var(--glow-rgb) / 0.45);
   }
-  /* Világos témában a fehér izzó elveszne: meleg borostyán mag, vékony peremmel. */
+  /* Világos témában a fehér izzó elveszne: porcelán izzó, mint a hero lámpája ebben a témában (fehér mag, szürke
+     perem), sárga helyett lágy, semleges árnyékkal. */
   :global([data-theme='light']) .dot.lit::after {
-    background: radial-gradient(circle at 40% 35%, #fff3da, #f0b34f 60%, #d98e1c);
+    background: radial-gradient(circle at 38% 32%, #fff, #ececf0 55%, #b4b4bb);
     box-shadow:
-      0 0 0 0.02em rgb(0 0 0 / 0.25),
-      0 0 0.5em 0.1em rgb(240 179 79 / 0.55);
+      0 0 0 0.02em rgb(0 0 0 / 0.3),
+      0 0.04em 0.12em rgb(0 0 0 / 0.25),
+      0 0 0.5em 0.08em rgb(255 255 255 / 0.9);
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not([data-theme])) .dot.lit::after {
+      background: radial-gradient(circle at 38% 32%, #fff, #ececf0 55%, #b4b4bb);
+      box-shadow:
+        0 0 0 0.02em rgb(0 0 0 / 0.3),
+        0 0.04em 0.12em rgb(0 0 0 / 0.25),
+        0 0 0.5em 0.08em rgb(255 255 255 / 0.9);
+    }
   }
   /* A fény: a pontból kiinduló, nagy, lágy kör a szöveg mögött. */
   .dot.lit::before {

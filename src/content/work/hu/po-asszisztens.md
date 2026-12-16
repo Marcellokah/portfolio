@@ -1,6 +1,6 @@
 ---
 title: "AI-asszisztens termékgazdáknak"
-summary: "Köznyelven kérdezhető segítő nem fejlesztőknek: státuszriport, change request-besorolás és jegytervezet a Jirából és a rendszer adataiból."
+summary: "Köznyelven kérdezhető segítő nem fejlesztőknek, tudásbázissal a háttérben: státuszriport, change request-besorolás és jegytervezet a Jirából és a rendszerből."
 role: "fejlesztő"
 period: "2026. okt. – folyamatban"
 team: "egyedül, a termékgazdák visszajelzéseivel"
@@ -13,7 +13,7 @@ links: []
 diagram: chat
 flow:
   - { step: "Kérdés", note: "A termékgazda köznyelven kérdez." }
-  - { step: "Források", note: "A Jira, a Confluence és a rendszer saját adatai." }
+  - { step: "Források", note: "A tudásbázis, a Jira, a Confluence és a rendszer saját adatai." }
   - { step: "Tervezet", note: "Státuszriport, change request-besorolás vagy jegytervezet duplikátum-kereséssel." }
   - { step: "Jóváhagyás", gate: true, note: "A termékgazda átnézi és jóváhagyja." }
   - { step: "Jira", note: "Címkézés vagy új jegy, a kapcsolódó jegyek linkelésével." }
@@ -25,6 +25,8 @@ metrics: []
 A termékgazdák sok időt töltenek azzal, hogy a Jirából és a rendszerből összerakják, hol tart egy terület, és hogy egy kérés új igény vagy pontosítás. Ezek a kérdések jól megfogalmazhatók köznyelven, és a válaszuk ellenőrizhető forrásból jön.
 
 ## Mit tud
+
+Mögötte egy teljes tudásbázis áll, ezzel kommunikál: ebből egészíti ki, amit a Jira és a rendszer adatai mutatnak.
 
 - **Státuszriport** Wordben és Excelben, diagramokkal: mi kész, mi folyamatban, mi nem kezdődött el.
 - **Change request-besorolás** a megállapodott szabályok alapján, riporttal.

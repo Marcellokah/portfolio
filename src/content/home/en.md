@@ -25,7 +25,7 @@ stack:
     items:
       - { name: "Claude Code", use: "daily development, with gates and read-back" }
       - { name: "MCP servers", use: "my own Kibana log search, and a safe, read-only launcher for the Kubernetes MCP" }
-      - { name: "Own skills", use: "four Jira workflows: development, bug report, QA, platform ticket" }
+      - { name: "Own skills", use: "four Jira workflows (development, bug report, QA, platform ticket), with automatic PR creation" }
   - area: "Frontend"
     items:
       - { name: "Vue", use: "the government portal's interface and custom components" }
@@ -46,5 +46,5 @@ stack:
       - { name: "MongoDB", use: "the low-code platform's descriptors: forms, processes" }
       - { name: "Kubernetes", use: "debugging in pod logs through a read-only MCP" }
       - { name: "GitHub Actions", use: "PR automation, this site's gates" }
-contactLead: "If you'd like to get in touch, send me an email."
+contactLead: "Send me an email, or find me on one of the platforms below."
 ---

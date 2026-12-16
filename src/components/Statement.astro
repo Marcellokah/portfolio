@@ -85,7 +85,7 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
     hyphens: manual;
   }
   /* A sín állomásaihoz tartozó szavak: nem aláhúzás (az linknek tűnne), hanem a lámpa fénye. Sötétben a betűk
-     körül ragyogás, világosban meleg kiemelősáv a szó alsó felén (tokens.css: --hit-shadow, --hit-band). Egy
+     körül meleg ragyogás, világosban a betűk lágy, tusszerű ragyogása (tokens.css: --hit-shadow, --hit-band). Egy
      átlátszó betűs másolat hordozza (a képernyőolvasó nem olvassa fel: üres alt-szöveg), így görgetésre gyullad ki.
      A szöveg színe nem változik, a kontraszt megmarad. */
   .hit {

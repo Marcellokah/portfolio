@@ -2,10 +2,10 @@
 title: "Ez a portfólió"
 summary: "Személyes oldal Astro alapon: a jelenetek görgetésre, CSS-ből mozognak, és JavaScript nélkül is olvasható. Minden kiadás automatikus kapukon megy át."
 role: "tervező és fejlesztő, AI-ügynökökkel párban"
-period: "2026. dec. – folyamatban"
+period: "2026. dec."
 team: "egyedül"
 stack: ["Astro", "TypeScript", "CSS", "Playwright", "axe-core", "Vitest", "GitHub Actions"]
-status: "in-progress"
+status: "live"
 order: 4
 featured: true
 confidential: false

@@ -701,8 +701,8 @@ test('asztalon a lámpa és az alak feje között bő levegő van', async ({ pag
 });
 
 for (const h of [
-  { path: '/', reply: /ha megkeresnél/gi },
-  { path: '/en', reply: /get in touch, send/gi },
+  { path: '/', reply: /alábbi felületek egyikén/gi },
+  { path: '/en', reply: /platforms below/gi },
 ]) {
   test(`a kapcsolat ${h.path}: lámpa helyett a cím pontja a fényforrás, a bevezető egyszer szerepel, Budapest nem ismétlődik`, async ({ page }) => {
     await page.goto(h.path);

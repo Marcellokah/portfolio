@@ -170,11 +170,13 @@ const switchHref = counterpart(Astro.url);
   .lang:hover {
     background: rgb(var(--glow-rgb) / 0.08);
   }
+  /* Hoverre (és fókuszra) a jel felizzik, mint a lámpa: biccenés helyett fény (tokens.css: --mark-glow). */
   .brand .mark {
-    transition: transform 0.35s var(--ease);
+    transition: box-shadow 0.35s var(--ease);
   }
-  .brand:hover .mark {
-    transform: rotate(-8deg) scale(1.06);
+  .brand:hover .mark,
+  .brand:focus-visible .mark {
+    box-shadow: var(--mark-glow);
   }
   nav a[aria-current] {
     background: var(--surface-2);
@@ -200,12 +202,19 @@ const switchHref = counterpart(Astro.url);
   .theme svg {
     width: 1.25rem;
     height: 1.25rem;
+    transform-origin: 50% 50%;
   }
   .theme:hover {
     background: rgb(var(--glow-rgb) / 0.08);
   }
-  .theme:hover svg {
-    transform: translateY(-1px) rotate(-8deg);
+  /* Hoverre az ikon helyben, a saját közepe körül fordul egy kicsit (nem biccen, nem mozdul el). */
+  @media (prefers-reduced-motion: no-preference) {
+    .theme svg {
+      transition: transform 0.45s var(--ease);
+    }
+    .theme:hover svg {
+      transform: rotate(25deg);
+    }
   }
   .xr[aria-pressed='true'] {
     background: var(--surface-2);
