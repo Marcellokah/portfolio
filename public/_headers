@@ -1,9 +1,10 @@
-# Cloudflare Pages válaszfejlécek (https://developers.cloudflare.com/pages/configuration/headers/).
+# Cloudflare válaszfejlécek (statikus assetek, https://developers.cloudflare.com/workers/static-assets/headers/).
 # Minden útvonalra: biztonsági fejlécek. A hash-elt buildfájlok és a betűk egy évig gyorsítótárazhatók.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
