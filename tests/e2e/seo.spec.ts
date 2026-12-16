@@ -57,6 +57,13 @@ test('a főoldal címe a teljes névvel', async ({ page }) => {
   await expect(page).toHaveTitle('Marcell Almási – Full-stack Developer, Budapest');
 });
 
+test('az indexelendő oldalak indexelhetők, nagy képelőnézettel', async ({ page }) => {
+  for (const p of ['/', '/en', '/rolam', '/en/about', '/munkak/po-asszisztens', '/valtozasok']) {
+    await page.goto(p);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index, follow, max-image-preview:large/);
+  }
+});
+
 test('a 404-oldalak noindex-esek', async ({ page }) => {
   for (const p of ['/404', '/en/404']) {
     await page.goto(p);

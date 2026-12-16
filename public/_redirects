@@ -1,1 +1,6 @@
+# A régi (3D-s) portfólió fájljai: aki régi linket vagy megosztási képet kér, az új megfelelőjére jut.
+/og-image.jpg  /og/hu/index.png  301
+/logo.svg      /favicon.svg      301
+
+# Angol oldalak 404-e angolul.
 /en/*  /en/404.html  404

@@ -34,8 +34,8 @@ export default defineConfig({
         const en = isEn(path) ? path : other;
         item.url = `${SITE}${path}`;
         item.links = [
-          { lang: 'hu-HU', url: `${SITE}${hu}` },
-          { lang: 'en-US', url: `${SITE}${en}` },
+          { lang: 'hu', url: `${SITE}${hu}` },
+          { lang: 'en', url: `${SITE}${en}` },
           { lang: 'x-default', url: `${SITE}${hu}` },
         ];
         return item;

@@ -6,4 +6,9 @@ describe('Netlify _redirects', () => {
     const rules = readFileSync('public/_redirects', 'utf8').split('\n').map((l) => l.trim().split(/\s+/));
     expect(rules).toContainEqual(['/en/*', '/en/404.html', '404']);
   });
+  it('a régi 3D-s oldal fájljai 301-gyel az új megfelelőjükre mutatnak', () => {
+    const rules = readFileSync('public/_redirects', 'utf8').split('\n').map((l) => l.trim().split(/\s+/));
+    expect(rules).toContainEqual(['/og-image.jpg', '/og/hu/index.png', '301']);
+    expect(rules).toContainEqual(['/logo.svg', '/favicon.svg', '301']);
+  });
 });

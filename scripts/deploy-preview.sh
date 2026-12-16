@@ -1,7 +1,9 @@
 #!/bin/sh
 # A kész build (dist/) noindex-szel a GitHub Pages előnézetre: https://marcellokah.github.io
 # Használat: scripts/deploy-preview.sh "<üzenet>"   (előtte: npm run build)
-# Az éles Netlify-oldalt nem érinti. Az előnézet minden oldala noindex, nofollow, a robots.txt mindent tilt.
+# Az éles Netlify-oldalt nem érinti. Az előnézet minden oldala noindex, nofollow, a canonical az éles címre mutat
+# (a build alapból azzal készül). A robots.txt nem tilt: így a Google látja a noindexet és a canonicalt, és az
+# előnézet nem versenyez az éles oldallal (egy Disallow mellett a noindex láthatatlan maradna).
 set -eu
 MSG="${1:-Előnézet}"
 REPO="Marcellokah/marcellokah.github.io"
@@ -19,7 +21,7 @@ touch "$WORK/site/.nojekyll"
 
 # noindex minden HTML-oldalon (a meglévő robots-metát lecseréli), és tiltó robots.txt.
 find "$WORK/site" -name '*.html' -print0 | xargs -0 perl -0pi -e 's/<meta name="robots"[^>]*>//g; s/<head>/<head><meta name="robots" content="noindex, nofollow">/'
-printf 'User-agent: *\nDisallow: /\n' > "$WORK/site/robots.txt"
+printf 'User-agent: *\nAllow: /\n' > "$WORK/site/robots.txt"
 rm -f "$WORK/site/sitemap-index.xml" "$WORK/site/sitemap-0.xml"
 
 cd "$WORK/site"
