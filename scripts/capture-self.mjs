@@ -2,7 +2,7 @@
 // Ennek az oldalnak a nyitóképe (v2), sötét témában, a munkák közé: src/assets/shots/portfolio-v2-desktop.png
 import { chromium } from '@playwright/test';
 
-const base = process.argv[2] ?? 'http://localhost:4321';
+const base = process.argv[2] ?? 'http://localhost:4400';
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark', deviceScaleFactor: 2 });

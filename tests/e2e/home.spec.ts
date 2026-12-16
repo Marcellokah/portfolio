@@ -255,9 +255,9 @@ test('a munkák fejezetenként rögzülnek: a fejezet közepén a bizonyíték t
   }
 });
 
-test('csökkentett mozgásnál semmi sem rögzül, és minden réteg egyszerre látszik', async ({ browser }) => {
+test('csökkentett mozgásnál semmi sem rögzül, és minden réteg egyszerre látszik', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 1440, height: 900 } });
-  await page.goto('http://localhost:' + (process.env.PORT ?? '4321') + '/');
+  await page.goto(`${baseURL}/`);
   await expect(page.locator('[data-stage] .pin')).not.toHaveCSS('position', 'sticky');
   await expect(page.locator('.stack .pin')).not.toHaveCSS('position', 'sticky');
   await expect(page.locator('[data-work-list] .visual').first()).not.toHaveCSS('position', 'sticky');
