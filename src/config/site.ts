@@ -14,6 +14,8 @@ export const SITE = {
   countryCode: 'HU',
   worksFor: 'SpartanCode',
   email: 'almasimarcell@gmail.com',
+  // Google Search Console tulajdon-ellenőrzés (HTML-címke módszer): a címke content értéke. Üresen nem kerül ki.
+  googleSiteVerification: '',
   profiles: {
     linkedin: 'https://www.linkedin.com/in/marcell-almasi/',
     github: 'https://github.com/Marcellokah',

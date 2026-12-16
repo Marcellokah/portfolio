@@ -32,6 +32,7 @@ const graph = {
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   )
 }
+{SITE.googleSiteVerification && <meta name="google-site-verification" content={SITE.googleSiteVerification} />}
 <link rel="canonical" href={abs(canonicalPath)} />
 <link rel="alternate" hreflang="hu" href={abs(alternatePaths.hu)} />
 <link rel="alternate" hreflang="en" href={abs(alternatePaths.en)} />
