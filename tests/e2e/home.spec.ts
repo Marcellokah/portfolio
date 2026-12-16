@@ -13,7 +13,8 @@ for (const h of HOMES) {
     test('egy h1 a teljes névvel, a címsorszintek nem ugranak', async ({ page }) => {
       await page.goto(h.path);
       await expect(page.locator('h1')).toHaveCount(1);
-      await expect(page.locator('h1')).toHaveText(h.lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási');
+      await expect(page.locator('h1')).toHaveText(h.lang === 'hu' ? 'Almási Marcell Full-stack fejlesztő' : 'Marcell Almási Full-stack developer');
+      await expect(page.locator('h1 > #name')).toHaveText(h.lang === 'hu' ? 'Almási Marcell' : 'Marcell Almási');
       const levels = await page.locator('h1, h2, h3, h4, h5, h6').evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
       for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
     });
@@ -22,7 +23,7 @@ for (const h of HOMES) {
       await page.goto(h.path);
       const hero = page.locator('[data-stage]');
       // A szerep a név alatt áll (a bemutatkozás a következő szakaszé).
-      await expect(hero.locator('.billing > h1 + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő' : 'Full-stack developer');
+      await expect(hero.locator('.billing > h1 > #name + .role')).toHaveText(h.lang === 'hu' ? 'Full-stack fejlesztő' : 'Full-stack developer');
       await expect(hero.locator('.lead')).toHaveCount(0);
       // Két nézet van: az eredeti és a fejlesztői (tervrajz); képregényes változat nincs.
       await expect(hero.locator('a[href^="/comic"]')).toHaveCount(0);

@@ -59,6 +59,7 @@ const PHONES: Record<string, { src: typeof phoneShot; alt: Record<Lang, string> 
                 {/* Látható gomb ugyanarra a címre; a felolvasónak és a Tab-sornak a cím linkje elég. */}
                 <a class="btn open" href={href} tabindex="-1" aria-hidden="true">
                   {t(lang, 'work.open')}
+                  <span class="visually-hidden">: {d.title}</span>
                   <Icon name="arrow" />
                 </a>
               </div>

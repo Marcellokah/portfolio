@@ -47,10 +47,12 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     </div>
 
     <div class="billing">
-      <h1 id="name" class="name">
-        <span class="first">{nameA}</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">{nameB}</span>
+      <h1>
+        <span id="name" class="name">
+          <span class="first">{nameA}</span>{' '}<span class="gap" aria-hidden="true"></span><span class="last">{nameB}</span>
+        </span>{' '}
+        <span class="role"><span class="r1">{roleA}</span> <span class="r2">{roleB}</span></span>
       </h1>
-      <p class="role"><span class="r1">{roleA}</span> <span class="r2">{roleB}</span></p>
     </div>
 
     <div class="figure">
@@ -265,6 +267,7 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
 
   /* A név: széles, nehéz betű, felülről világosabb, ahogy a lámpa megvilágítja. */
   .name {
+    display: block;
     position: relative;
     z-index: 1;
     font-size: clamp(3.4rem, 0.6rem + 15vw, 7.5rem);
@@ -316,8 +319,13 @@ const sizes = '(min-width: 64rem) 19vw, 34vw';
     position: relative;
     z-index: 1;
   }
+  /* A címsor a nevet és a szerepet is tartalmazza, de az elrendezés a kettőt külön helyezi el. */
+  .billing > h1 {
+    display: contents;
+  }
   /* A szerep nagyban a név alatt: ugyanaz a széles betű, könnyebb súllyal, hogy a név maradjon a főszereplő. */
   .role {
+    display: block;
     margin-top: 0.4em;
     font-size: clamp(1.4rem, 1rem + 2.4vw, 2.5rem);
     font-weight: 650;

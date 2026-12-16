@@ -35,7 +35,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     </h2>
     <p class="lead">{lead}</p>
     <div class="actions">
-      <a class="btn primary big" href={`mailto:${mail}`}><Icon name="mail" />{t(lang, 'footer.cta')}</a>
+      <a class="btn primary big" href={`mailto:${mail}`}><Icon name="mail" />{t(lang, 'footer.cta')}<span class="visually-hidden">{t(lang, 'footer.ctaVia')}</span></a>
       <button type="button" class="btn big" data-copy={mail} data-done={t(lang, 'footer.copied')} hidden>
         <Icon name="copy" /><span data-copy-label>{t(lang, 'footer.copy')}</span>
       </button>
@@ -54,7 +54,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
       }
     </ul>
     <div class="base">
-      <p>© <span data-year>{new Date().getFullYear()}</span> {SITE.names[lang]}</p>
+      <p><span>© <span data-year>{new Date().getFullYear()}</span> {SITE.names[lang]}</span></p>
       <p>
         <a class="ul-fade" href={routePath(lang, 'changelog')} data-version>
           <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
