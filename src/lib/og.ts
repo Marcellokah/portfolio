@@ -34,18 +34,34 @@ export interface OgInput {
 
 export async function renderOg(o: OgInput): Promise<Buffer> {
   const mono = { fontFamily: 'Archivo, Archivo Ext', fontWeight: 500, fontSize: 28, color: C.muted };
-  const text = h('div', { display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, justifyContent: 'space-between', paddingRight: o.withPortrait ? 380 : 0 }, [
-    h('div', { ...mono, display: 'flex', alignSelf: 'flex-start', padding: '10px 22px', borderRadius: 999, backgroundColor: C.ink, color: C.onInk, fontSize: 24 }, o.status),
-    h('div', { display: 'flex', flexDirection: 'column' }, [
-      h('div', { fontFamily: 'Archivo, Archivo Ext', fontWeight: 800, fontSize: o.title.length > 40 ? 64 : 104, color: C.text, lineHeight: 1, letterSpacing: o.title.length > 40 ? -2 : -4 }, o.title),
-      h('div', { ...mono, marginTop: 28, display: 'flex' }, o.subtitle),
-    ]),
-    h('div', { ...mono, display: 'flex', fontSize: 24 }, o.byline),
-  ]);
-  const children: Node[] = [text];
+  const pill = (t: string) => h('div', { ...mono, display: 'flex', alignSelf: 'flex-start', padding: '10px 22px', borderRadius: 999, backgroundColor: C.ink, color: C.onInk, fontSize: 24 }, t);
+  const children: Node[] = [];
   if (o.withPortrait) {
-    children.push(h('div', { position: 'absolute', right: 40, top: 0, width: 420, height: 630, backgroundImage: `radial-gradient(ellipse 50% 70% at 50% 0%, ${C.glow}, transparent 75%)` }));
-    children.push({ type: 'img', props: { src: await portraitDataUrl(), width: 222, height: 590, style: { position: 'absolute', right: 139, bottom: 0 } } });
+    // A név és az alak a középső 630×630-as négyzetben: a Slack és sok csevegő ezt vágja ki bélyegképnek.
+    const left = 285 + 18;
+    children.push(h('div', { position: 'absolute', left: 640, top: 0, width: 320, height: 630, backgroundImage: `radial-gradient(ellipse 50% 70% at 50% 0%, ${C.glow}, transparent 75%)` }));
+    children.push({ type: 'img', props: { src: await portraitDataUrl(), width: 222, height: 590, style: { position: 'absolute', left: 689, bottom: 0 } } });
+    children.push(
+      h('div', { position: 'absolute', left, top: 72, bottom: 72, width: 400, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }, [
+        pill(o.status),
+        h('div', { display: 'flex', flexDirection: 'column' }, [
+          h('div', { fontFamily: 'Archivo, Archivo Ext', fontWeight: 800, fontSize: 92, color: C.text, lineHeight: 0.98, letterSpacing: -3.5 }, o.title),
+          h('div', { ...mono, fontSize: 24, lineHeight: 1.35, marginTop: 24, display: 'flex' }, o.subtitle),
+        ]),
+        h('div', { ...mono, display: 'flex', fontSize: 22 }, o.byline),
+      ]),
+    );
+  } else {
+    children.push(
+      h('div', { display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, justifyContent: 'space-between' }, [
+        pill(o.status),
+        h('div', { display: 'flex', flexDirection: 'column' }, [
+          h('div', { fontFamily: 'Archivo, Archivo Ext', fontWeight: 800, fontSize: o.title.length > 40 ? 64 : 104, color: C.text, lineHeight: 1, letterSpacing: o.title.length > 40 ? -2 : -4 }, o.title),
+          h('div', { ...mono, marginTop: 28, display: 'flex' }, o.subtitle),
+        ]),
+        h('div', { ...mono, display: 'flex', fontSize: 24 }, o.byline),
+      ]),
+    );
   }
   const root = h(
     'div',
