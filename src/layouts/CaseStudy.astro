@@ -98,7 +98,7 @@ const phoneAlt = lang === 'hu' ? 'A spartancode.hu főoldala világos témában,
     <div class="wrap visual">
       {
         d.cover && !d.confidential ? (
-          <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone} phoneAlt={phoneAlt} eager />
+          <Device shot={d.cover} alt={d.coverAlt ?? ''} phone={phone} phoneAlt={phoneAlt} eager sizes="(min-width: 66rem) 67rem, (min-width: 48rem) 82vw, 80vw" phoneSizes="(min-width: 66rem) 15rem, 18vw" />
         ) : d.flow ? (
           <Diagram lang={lang} steps={d.flow} variant={d.diagram} caption={t(lang, 'work.flow')} notes />
         ) : null

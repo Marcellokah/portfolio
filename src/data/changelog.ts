@@ -647,6 +647,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 33,
+    date: '2026-12-16',
+    hu: {
+      title: 'Kiemelés aláhúzás helyett, élesebb képernyőképek',
+      points: [
+        'A bemutatkozó mondat kiemelt szavai (Vue, Node, MariaDB, Kubernetes) nem aláhúzottak, mert linknek tűntek. Sötét témában a lámpa fénye ragyog körülöttük, világosban meleg kiemelősáv fut alattuk.',
+        'Az eszközkeretben látható képernyőképek élesebbek: a böngésző a ténylegesen megjelenített méretnek és a kijelző sűrűségének megfelelő, legfeljebb 2880 px-es változatot tölti le, enyhébb tömörítéssel.',
+      ],
+    },
+    en: {
+      title: 'Highlight instead of underline, sharper screenshots',
+      points: [
+        'The highlighted words in the intro sentence (Vue, Node, MariaDB, Kubernetes) are no longer underlined, because they looked like links. In the dark theme the lamp’s light glows around them; in the light theme a warm highlighter band runs under them.',
+        'The screenshots in the device frames are sharper: the browser downloads a version that matches the size actually shown and the screen’s pixel density, up to 2880 px, with lighter compression.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

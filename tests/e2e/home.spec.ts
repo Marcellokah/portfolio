@@ -129,7 +129,7 @@ for (const h of HOMES) {
   });
 }
 
-test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 115 KB', async ({ browser }) => {
+test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkül < 120 KB', async ({ browser }) => {
   for (const h of HOMES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
@@ -157,7 +157,9 @@ test('a főoldal átvitt mérete végiggörgetve < 300 KB, font és kép nélkü
     // 17. kör: 105 → 115 KB. A lámpa kódból rajzolt SVG (a főoldalon kétszer: hero és kapcsolat), egy generált kép
     // helyett, ami 30–80 KB lett volna (az a „kép” rovatba esne, de a teljes letöltést növelné); plusz a bemutatkozás
     // hibakövető sínje. Tömörítve a HTML 21,3 → 23,4 KB.
-    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(115 * 1024);
+    // 33. kör: 115 → 120 KB. Az eszközkeretek képei 2–3× sűrű kijelzőn is élesek: a srcset 3 helyett 6 (a telefoné
+    // 2 helyett 4) szélességet sorol fel formátumonként, ez képenként ~1 KB szöveg a HTML-ben. Tömörítve ~0,5 KB.
+    expect(core, `${h.path} font és kép nélkül`).toBeLessThan(120 * 1024);
     await ctx.close();
   }
 });

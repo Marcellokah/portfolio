@@ -40,7 +40,7 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
         return (
           <Fragment>
             {s >= 0 ? (
-              <span class="w hit" style={`--s:${s}`} data-stop={s}>
+              <span class="w hit" style={`--s:${s}`} data-stop={s} data-word={w}>
                 {w}
               </span>
             ) : (
@@ -84,22 +84,26 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
     letter-spacing: -0.03em;
     hyphens: manual;
   }
-  /* A sín állomásaihoz tartozó szavak: alattuk a fény színű vonal (a kész állapot; görgetésre rajzolódik ki). */
+  /* A sín állomásaihoz tartozó szavak: nem aláhúzás (az linknek tűnne), hanem a lámpa fénye. Sötétben a betűk
+     körül ragyogás, világosban meleg kiemelősáv a szó alsó felén (tokens.css: --hit-shadow, --hit-band). Egy
+     átlátszó betűs másolat hordozza (a képernyőolvasó nem olvassa fel: üres alt-szöveg), így görgetésre gyullad ki.
+     A szöveg színe nem változik, a kontraszt megmarad. */
   .hit {
     position: relative;
     display: inline-block;
+    isolation: isolate;
   }
   .hit::after {
-    content: '';
+    content: attr(data-word) / '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -0.04em;
-    height: 0.075em;
-    border-radius: 1px;
-    background: var(--spark);
-    box-shadow: 0 0 0.6em rgb(var(--glow-rgb) / 0.5);
-    transform-origin: 0 50%;
+    inset: 0 -0.06em;
+    z-index: -1;
+    padding-inline: 0.06em;
+    color: transparent;
+    text-shadow: var(--hit-shadow);
+    background: linear-gradient(transparent 56%, var(--hit-band) 56%, var(--hit-band) 94%, transparent 94%);
+    border-radius: 0.12em;
+    pointer-events: none;
   }
   .more {
     margin-top: var(--space-7);
@@ -231,9 +235,6 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
         animation-timeline: --say;
         animation-range: cover calc(30% + var(--s) * 9%) cover calc(33% + var(--s) * 9%);
       }
-      .hit::after {
-        animation-name: draw;
-      }
       .spark::before {
         animation: run linear both;
         animation-timeline: --say;
@@ -263,11 +264,6 @@ const stop = (w: string) => trace.findIndex((s) => s.word === w.toLowerCase().re
     from {
       opacity: 0;
       transform: scale(0.4);
-    }
-  }
-  @keyframes draw {
-    from {
-      transform: scaleX(0);
     }
   }
   @keyframes run {

@@ -577,3 +577,7 @@ Teszt: pages.spec minden oldal h1–h3 szava egy sorban (w320, w375); unit: long
 
 ## 32. kör – A+M-monogram
 Header .mark SVG: A ágai = M oldalsó szárai, a keresztszár helyén az M V-je (M11.36 14 16 21l4.64-7). favicon.svg/.ico ugyanez.
+
+## 33. kör – kiemelés aláhúzás helyett, éles képernyőképek
+Statement .hit::after: attr(data-word) / '' átlátszó másolat; --hit-shadow (sötét: ragyogás) / --hit-band (világos: kiemelősáv) a tokens.css-ben.
+Device: widths 480–2880 (telefon 200–750), quality 75, sizes/phoneSizes prop; CaseStudy 67rem. Mérve 320–1920 px, DPR 2–3: egy kép sem alulmintavételezett.

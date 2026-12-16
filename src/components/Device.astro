@@ -10,15 +10,20 @@ interface Props {
   phone?: ImageMetadata;
   phoneAlt?: string;
   eager?: boolean;
+  /** A laptop és a telefon képének megjelenített szélessége (a srcset ehhez választ). */
+  sizes?: string;
+  phoneSizes?: string;
 }
-const { shot, alt, phone, phoneAlt, eager = false } = Astro.props;
+// A képernyőképek szöveget mutatnak: 2–3× sűrű kijelzőn is éles forrás kell, és mérsékelt tömörítés (75), különben a
+// betűk elmosódnak. A források 2880 (laptop) és 750 (telefon) px szélesek.
+const { shot, alt, phone, phoneAlt, eager = false, sizes = '(min-width: 64rem) 34rem, (min-width: 48rem) 76vw, 72vw', phoneSizes = '(min-width: 64rem) 7.5rem, (min-width: 48rem) 17vw, 16vw' } = Astro.props;
 ---
 
 <div class:list={['device', { 'has-phone': !!phone }]} data-c="Device">
   <div class="laptop">
     <div class="lid">
       <div class="screen">
-        <Picture src={shot} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200]} sizes="(min-width: 64rem) 40rem, 88vw" quality={60} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        <Picture src={shot} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600, 2000, 2880]} sizes={sizes} quality={75} loading={eager ? 'eager' : 'lazy'} decoding="async" />
       </div>
     </div>
     <div class="base" aria-hidden="true"></div>
@@ -27,7 +32,7 @@ const { shot, alt, phone, phoneAlt, eager = false } = Astro.props;
     phone && (
       <div class="phone">
         <div class="screen">
-          <Picture src={phone} alt={phoneAlt ?? ''} formats={['avif', 'webp']} widths={[200, 320]} sizes="(min-width: 64rem) 10rem, 26vw" quality={60} loading="lazy" decoding="async" />
+          <Picture src={phone} alt={phoneAlt ?? ''} formats={['avif', 'webp']} widths={[200, 320, 480, 750]} sizes={phoneSizes} quality={75} loading="lazy" decoding="async" />
         </div>
       </div>
     )
