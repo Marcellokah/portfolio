@@ -592,3 +592,6 @@ Témaváltó: helyben forgás 25°; világos Statement-kiemelés: tusszerű ragy
 --hover-bg token (sötét 8% fehér, világos 6% fekete); nav a, .lang, .theme, .burger: közös háttér+szín hover/focus-visible, ikonok alapból muted.
 Csak .mode ikon forog; .brand név ul-fade nélkül. Teszt: egységes fejléc-hover (dark/light), egy közös háttérszín.
 Fejléc térköz: link-padding 0.75rem, bar/tools/ul gap 0.25rem → minden látható rés 28 px (teszt: egyenletes a térköz).
+
+## 36. kör – almasimarcell.dev előkészítése
+Alapcím almasimarcell.dev; netlify.toml és _redirects ki, public/_headers (Cloudflare Pages), .nvmrc 24; 3D-s portfólió link az esettanulmányban. Útmutató: docs/elesites-cloudflare.md.

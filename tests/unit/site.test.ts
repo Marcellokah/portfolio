@@ -20,9 +20,9 @@ describe('siteUrl', () => {
     else process.env.SITE_URL = original;
   });
 
-  it('alapértéke a netlify.app cím', () => {
+  it('alapértéke az éles domain', () => {
     delete process.env.SITE_URL;
-    expect(siteUrl()).toBe('https://marcell-almasi.netlify.app');
+    expect(siteUrl()).toBe('https://almasimarcell.dev');
   });
 
   it('a SITE_URL env-et használja, záró perjel nélkül', () => {

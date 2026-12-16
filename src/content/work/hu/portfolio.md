@@ -41,6 +41,8 @@ gallery:
 links:
   - label: "Forráskód a GitHubon"
     href: "https://github.com/Marcellokah/portfolio"
+  - label: "Az első, 3D-s portfólióm (2023)"
+    href: "https://marcell-almasi.netlify.app/"
 metrics:
   - value: "≈ 140 KB"
     label: "az első képernyő összes letöltött adata, 9 kérésben, betűvel és a hero rajzával"

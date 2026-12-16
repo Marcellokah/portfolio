@@ -705,6 +705,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 36,
+    date: '2026-12-16',
+    hu: {
+      title: 'Saját domain előkészítése',
+      points: [
+        'Az oldal a saját domainjére, az almasimarcell.dev-re költözik Cloudflare Pages-re: a canonical, a hreflang, a sitemap, a megosztási kép és a strukturált adat már oda mutat.',
+        'Az első, 3D-s portfólió (2023) élő oldalként megmarad, az esettanulmányból link mutat rá.',
+      ],
+    },
+    en: {
+      title: 'Preparing the own domain',
+      points: [
+        'The site is moving to its own domain, almasimarcell.dev, on Cloudflare Pages: the canonical, hreflang, sitemap, share image and structured data already point there.',
+        'My first portfolio, in 3D (2023), stays online, linked from the case study.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

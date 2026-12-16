@@ -1,7 +1,7 @@
 #!/bin/sh
 # A kész build (dist/) noindex-szel a GitHub Pages előnézetre: https://marcellokah.github.io
 # Használat: scripts/deploy-preview.sh "<üzenet>"   (előtte: npm run build)
-# Az éles Netlify-oldalt nem érinti. Az előnézet minden oldala noindex, nofollow, a canonical az éles címre mutat
+# Az éles oldalt (almasimarcell.dev, Cloudflare Pages) nem érinti. Az előnézet minden oldala noindex, nofollow, a canonical az éles címre mutat
 # (a build alapból azzal készül). A robots.txt nem tilt: így a Google látja a noindexet és a canonicalt, és az
 # előnézet nem versenyez az éles oldallal (egy Disallow mellett a noindex láthatatlan maradna).
 set -eu

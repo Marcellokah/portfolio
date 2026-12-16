@@ -41,6 +41,8 @@ gallery:
 links:
   - label: "Source code on GitHub"
     href: "https://github.com/Marcellokah/portfolio"
+  - label: "My first portfolio, in 3D (2023)"
+    href: "https://marcell-almasi.netlify.app/"
 metrics:
   - value: "≈ 140 KB"
     label: "everything downloaded for the first screen, in 9 requests, font and hero drawing included"

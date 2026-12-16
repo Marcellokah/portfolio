@@ -1,6 +1,6 @@
 export type Lang = 'hu' | 'en';
 
-const DEFAULT_SITE_URL = 'https://marcell-almasi.netlify.app';
+const DEFAULT_SITE_URL = 'https://almasimarcell.dev';
 
 export const SITE = {
   name: 'Marcell Almási',

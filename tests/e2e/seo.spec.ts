@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { allPages } from './helpers';
 
-const SITE = 'https://marcell-almasi.netlify.app';
+const SITE = 'https://almasimarcell.dev';
 const local = (abs: string) => abs.replace(SITE, '');
 const isEn = (p: string) => /^\/en(\/|$)/.test(p);
 
