@@ -61,6 +61,8 @@
   /* A kiemelt szó (Statement): sötétben a betűk körül a lámpa fénye, világosban a betűk lágy, tusszerű ragyogása. */
   --hit-shadow: 0 0 0.32em rgb(255 246 229 / 0.7), 0 0 0.9em rgb(255 220 160 / 0.35);
   --hit-band: transparent;
+  /* A fejléc minden gombjának és linkjének közös hover-háttere (Header.astro). */
+  --hover-bg: rgb(255 255 255 / 0.08);
   --mark-glow: 0 0 0.35rem rgb(255 246 229 / 0.7), 0 0 1.1rem 0.15rem rgb(255 220 160 / 0.35);
 
   color-scheme: dark;
@@ -112,6 +114,7 @@
   --hit-shadow: 0 0 0.2em rgb(29 29 31 / 0.2), 0 0 0.6em rgb(29 29 31 / 0.1);
   --hit-band: transparent;
   --mark-glow: 0 0 0.3rem rgb(0 0 0 / 0.3), 0 0 1.1rem 0.2rem rgb(0 0 0 / 0.2);
+  --hover-bg: rgb(0 0 0 / 0.06);
   --cone-a: 4.2;
   --room: linear-gradient(#d9d9de, #ebebef 55%, #f5f5f7);
 }
@@ -141,6 +144,7 @@
   --hit-shadow: 0 0 0.2em rgb(29 29 31 / 0.2), 0 0 0.6em rgb(29 29 31 / 0.1);
   --hit-band: transparent;
   --mark-glow: 0 0 0.3rem rgb(0 0 0 / 0.3), 0 0 1.1rem 0.2rem rgb(0 0 0 / 0.2);
+  --hover-bg: rgb(0 0 0 / 0.06);
     --cone-a: 4.2;
     --room: linear-gradient(#d9d9de, #ebebef 55%, #f5f5f7);
   }

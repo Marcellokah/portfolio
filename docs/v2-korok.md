@@ -587,3 +587,7 @@ A felhasználó kézi szövegmódosításai átnézve, helyesírás javítva (fr
 Rólam: Szeged, önálló fejlődés; munka: fejlesztés/automatizálás/AI-környezet/üzleti logika; büszkeség: spartancode.hu + 2027-es arculat-megújítás.
 PO-asszisztens: tudásbázis. Header .mark hover: --mark-glow; ContactFooter világos pont: porcelánizzó.
 Témaváltó: helyben forgás 25°; világos Statement-kiemelés: tusszerű ragyogás sárga sáv helyett. Playwright alapport 4321 → 4400 (a dev szerver ne akadjon bele).
+
+## 35. kör – egységes fejléc-hover
+--hover-bg token (sötét 8% fehér, világos 6% fekete); nav a, .lang, .theme, .burger: közös háttér+szín hover/focus-visible, ikonok alapból muted.
+Csak .mode ikon forog; .brand név ul-fade nélkül. Teszt: egységes fejléc-hover (dark/light), egy közös háttérszín.

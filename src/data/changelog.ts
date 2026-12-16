@@ -685,6 +685,24 @@ export const ROUNDS: Round[] = [
       ],
     },
   },
+  {
+    round: 35,
+    date: '2026-12-16',
+    hu: {
+      title: 'Egységes fejléc-hover',
+      points: [
+        'A fejléc minden gombja és linkje ugyanúgy reagál hoverre és billentyűfókuszra: ugyanaz a témához igazodó háttér (szövegnél kapszula, ikonnál kör), és a halvány felirat vagy ikon teljes színre vált. Világos témában is jól látszik; eddig ott szinte láthatatlan volt.',
+        'Mozgás csak a témaváltón maradt (a nap vagy a hold helyben fordul), a jel a lámpa módjára izzik. A név alól lekerült az aláhúzás.',
+      ],
+    },
+    en: {
+      title: 'Consistent header hover',
+      points: [
+        'Every button and link in the header reacts the same way to hover and keyboard focus: the same theme-aware background (a pill for text, a circle for icons), and the dimmed label or icon turns full colour. It is clearly visible in the light theme too, where it used to be almost invisible.',
+        'Only the theme toggle moves (the sun or moon turns in place), and the mark glows like the lamp. The name no longer gets an underline.',
+      ],
+    },
+  },
 ];
 
 export const LATEST = ROUNDS[ROUNDS.length - 1];

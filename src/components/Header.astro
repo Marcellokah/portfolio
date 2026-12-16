@@ -31,7 +31,7 @@ const switchHref = counterpart(Astro.url);
           <path d="M11.36 14 16 21l4.64-7" />
         </svg>
       </span>
-      <span class="full ul-fade">{SITE.names[lang]}</span>
+      <span class="full">{SITE.names[lang]}</span>
     </a>
     {/* Asztalon a csomagoló „láthatatlan” (display: contents), a sávban marad minden. Telefonon a hamburger
         nyitja lenyíló panelként (ui.js); JavaScript nélkül a linkek a sávban tördelődnek. */}
@@ -161,14 +161,30 @@ const switchHref = counterpart(Astro.url);
     white-space: nowrap;
     hyphens: none;
   }
-  nav a:hover,
-  .lang:hover,
-  nav a[aria-current] {
-    color: var(--text);
+  /* Egységes hover a sáv minden gombján és linkjén: ugyanaz a témához igazodó háttér (szövegnél kapszula, ikonnál
+     kör), és a halvány szöveg vagy ikon teljes színre vált. Billentyűfókusznál ugyanez, a fókuszkeret mellett.
+     Mozgás csak a témaváltó ikonján van (a nap vagy a hold helyben fordul); a jel a lámpa módjára izzik. */
+  nav a,
+  .lang,
+  .theme,
+  .burger {
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease);
   }
   nav a:hover,
-  .lang:hover {
-    background: rgb(var(--glow-rgb) / 0.08);
+  .lang:hover,
+  .theme:hover,
+  .burger:hover,
+  nav a:focus-visible,
+  .lang:focus-visible,
+  .theme:focus-visible,
+  .burger:focus-visible {
+    background-color: var(--hover-bg);
+    color: var(--text);
+  }
+  nav a[aria-current] {
+    color: var(--text);
   }
   /* Hoverre (és fókuszra) a jel felizzik, mint a lámpa: biccenés helyett fény (tokens.css: --mark-glow). */
   .brand .mark {
@@ -194,6 +210,7 @@ const switchHref = counterpart(Astro.url);
     border: 0;
     border-radius: 50%;
     background: transparent;
+    color: var(--muted);
     cursor: pointer;
   }
   .theme[hidden] {
@@ -204,20 +221,19 @@ const switchHref = counterpart(Astro.url);
     height: 1.25rem;
     transform-origin: 50% 50%;
   }
-  .theme:hover {
-    background: rgb(var(--glow-rgb) / 0.08);
-  }
-  /* Hoverre az ikon helyben, a saját közepe körül fordul egy kicsit (nem biccen, nem mozdul el). */
+  /* A témaváltó ikonja hoverre helyben, a saját közepe körül fordul egy kicsit: ez jelzi a téma váltását. */
   @media (prefers-reduced-motion: no-preference) {
-    .theme svg {
+    .mode svg {
       transition: transform 0.45s var(--ease);
     }
-    .theme:hover svg {
+    .mode:hover svg,
+    .mode:focus-visible svg {
       transform: rotate(25deg);
     }
   }
   .xr[aria-pressed='true'] {
     background: var(--surface-2);
+    color: var(--text);
   }
   /* A témaváltón egyszerre egy ikon: sötétben a nap, világosban a hold. */
   .mode :global(svg:nth-of-type(2)),
@@ -286,11 +302,15 @@ const switchHref = counterpart(Astro.url);
       border: 0;
       border-radius: 50%;
       background: transparent;
-      color: var(--text);
+      color: var(--muted);
       cursor: pointer;
     }
-    .burger:hover {
-      background: rgb(var(--glow-rgb) / 0.08);
+    .burger:not([hidden]):is(:hover, :focus-visible) {
+      background-color: var(--hover-bg);
+      color: var(--text);
+    }
+    .burger[aria-expanded='true'] {
+      color: var(--text);
     }
     .lines {
       position: relative;

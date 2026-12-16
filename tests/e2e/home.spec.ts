@@ -916,3 +916,23 @@ test('a fejléc jele rajzolt A+M-monogram, nem egymás melletti betűpár', asyn
   await expect(page.locator('.brand .mark svg')).toHaveCount(1);
   await expect(page.locator('.brand .mark')).toHaveText('');
 });
+
+// A fejléc gombjai és linkjei egységesen viselkednek hoverre: ugyanaz a háttér, a szöveg vagy ikon teljes színre vált.
+for (const scheme of ['dark', 'light'] as const) {
+  test(`egységes fejléc-hover (${scheme})`, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/');
+    const phone = (page.viewportSize()?.width ?? 1440) < 768;
+    const sel = phone ? ['.bar > .mode', '.burger'] : ['nav a >> nth=1', '.lang', '.xr', '.bar > .mode'];
+    const bgs = new Set<string>();
+    for (const s of sel) {
+      const el = page.locator(s);
+      const before = await el.evaluate((e) => getComputedStyle(e).backgroundColor);
+      await el.hover();
+      await expect.poll(() => el.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe(before);
+      bgs.add(await el.evaluate((e) => getComputedStyle(e).backgroundColor));
+      await page.mouse.move(0, 400);
+    }
+    expect([...bgs], `${info.project.name}: egy közös hover-háttér`).toHaveLength(1);
+  });
+}
