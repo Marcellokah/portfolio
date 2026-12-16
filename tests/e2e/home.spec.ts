@@ -936,3 +936,28 @@ for (const scheme of ['dark', 'light'] as const) {
     expect([...bgs], `${info.project.name}: egy közös hover-háttér`).toHaveLength(1);
   });
 }
+
+// Asztalon a fejléc feliratai és ikonjai közt mindenhol ugyanakkora a látható rés (betűtől ikonig mérve).
+test('a fejléc elemei közt egyenletes a térköz', async ({ page }, info) => {
+  test.skip(!['w768', 'w1440'].includes(info.project.name), 'asztali sáv');
+  for (const path of ['/', '/en']) {
+    await page.goto(path);
+    const gaps = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('nav a, .tools .lang, .tools .xr, .bar > .mode')].filter((e) => (e as HTMLElement).offsetParent);
+      const ink = items.map((e) => {
+        if (e.matches('a')) {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return r.getBoundingClientRect();
+        }
+        return [...e.querySelectorAll('svg')].map((s) => s.getBoundingClientRect()).find((x) => x.width > 0)!;
+      });
+      const tops = new Set(items.map((e) => Math.round(e.getBoundingClientRect().top)));
+      return { gaps: ink.slice(1).map((x, i) => x.left - ink[i].right), rows: tops.size };
+    });
+    expect(gaps.rows, `${path}: egy sorban`).toBe(1);
+    const min = Math.min(...gaps.gaps);
+    const max = Math.max(...gaps.gaps);
+    expect(max - min, `${path}: rések ${gaps.gaps.map(Math.round).join(', ')}`).toBeLessThanOrEqual(2);
+  }
+});
