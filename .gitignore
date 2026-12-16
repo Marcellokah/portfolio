@@ -30,3 +30,6 @@ playwright-report/
 
 # Gyökérbe mentett QA-képernyőképek
 /mob-*.png
+
+# Wrangler helyi állapota
+.wrangler/
