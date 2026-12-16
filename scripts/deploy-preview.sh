@@ -19,7 +19,7 @@ find "$WORK/site" -mindepth 1 -maxdepth 1 ! -name .git ! -name .nojekyll -exec r
 cp -R dist/. "$WORK/site/"
 touch "$WORK/site/.nojekyll"
 
-# noindex minden HTML-oldalon (a meglévő robots-metát lecseréli), és tiltó robots.txt.
+# noindex minden HTML-oldalon (a meglévő robots-metát lecseréli), és nem tiltó robots.txt.
 find "$WORK/site" -name '*.html' -print0 | xargs -0 perl -0pi -e 's/<meta name="robots"[^>]*>//g; s/<head>/<head><meta name="robots" content="noindex, nofollow">/'
 printf 'User-agent: *\nAllow: /\n' > "$WORK/site/robots.txt"
 rm -f "$WORK/site/sitemap-index.xml" "$WORK/site/sitemap-0.xml"
