@@ -31,4 +31,4 @@ Built in 2023 following a popular React Three Fiber tutorial: a 3D desk on the o
 
 ## What it taught me
 
-That the cost of spectacle lands on the visitor. The text appeared only after the 3D loader, so search engines saw an almost empty page. This site is the opposite: the content is text, the picture sits below the fold, and everything works without JavaScript.
+The visitor paid for the spectacle: the text appeared only after the 3D loader, so search engines saw an almost empty page. This site is the opposite: the content is text, the picture sits below the fold, and everything works without JavaScript.

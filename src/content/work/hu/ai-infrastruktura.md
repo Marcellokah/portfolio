@@ -39,7 +39,7 @@ A csapat egy low-code platformon fejleszt, amely a hibák nagy részét nem jelz
 
 ## A megközelítés
 
-Nem az ügynököt tettük okosabbá, hanem a környezetét szigorúbbá:
+Ezért az ügynök környezetét tettük szigorúbbá:
 
 - **Kötelező kapuk**: minden mentés után lefutnak, és a kapu dönt, nem a saját review.
 - **Visszaolvasás**: a változtatás csak akkor kész, ha a futó rendszer által kiszolgált tartalom is megváltozott.
@@ -55,4 +55,4 @@ Nem az ügynököt tettük okosabbá, hanem a környezetét szigorúbbá:
 
 ## Amit tanultam
 
-Az ügynök annyira megbízható, amennyire a kapui. A legtöbb időt nem a kód megírása vitte el, hanem annak kimérése, hol hazudik a platform, és ezt leírni úgy, hogy a következő futás már tudja.
+Az ügynök annyira megbízható, amennyire a kapui. A legtöbb időt annak kimérése vitte el, hol hazudik a platform, és ennek leírása úgy, hogy a következő futás már tudja; a kódírás volt a kisebb rész.

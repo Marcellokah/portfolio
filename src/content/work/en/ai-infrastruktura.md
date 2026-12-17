@@ -39,7 +39,7 @@ The team builds on a low-code platform that hides most of its failures: a save r
 
 ## The approach
 
-We did not make the agent smarter; we made its environment stricter:
+So we made the agent's environment stricter:
 
 - **Mandatory gates**: they run after every save, and the gate decides, not a self-review.
 - **Read-backs**: a change is done only when the content the running system serves has changed too.
@@ -55,4 +55,4 @@ We did not make the agent smarter; we made its environment stricter:
 
 ## What I learned
 
-An agent is as reliable as its gates. Most of the time went not into writing code but into measuring where the platform lies, and writing that down so the next run already knows.
+An agent is as reliable as its gates. Most of the time went into measuring where the platform lies and writing it down so the next run already knows; writing code was the smaller part.

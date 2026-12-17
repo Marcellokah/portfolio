@@ -1,7 +1,6 @@
 ---
 import copySrc from '../scripts/copy.js?raw';
 import { SITE, type Lang } from '../config/site';
-import { LATEST } from '../data/changelog';
 import { routePath, t } from '../i18n/utils';
 import { minify } from '../lib/minify';
 import Icon from './Icon.astro';
@@ -21,11 +20,9 @@ const profiles = [
   { href: SITE.profiles.github, label: 'GitHub', icon: 'github' as const },
   { href: SITE.profiles.instagram, label: 'Instagram', icon: 'instagram' as const },
 ];
-const round = `v2 · ${LATEST.round}. ${t(lang, 'changelog.round')} · ${LATEST.date}`;
 // A cím záró pontja a szekció fényforrása: a pont helyén ugyanaz a fénypont ég, ami a bemutatkozás sínjén fut.
 const title = t(lang, 'footer.title');
 const [head, dot] = title.endsWith('.') ? [title.slice(0, -1), '.'] : [title, ''];
-const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST.date}`;
 ---
 
 <footer class="contact" id={id} aria-labelledby="contact-h" data-c="ContactFooter">
@@ -56,9 +53,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     <div class="base">
       <p><span>© <span data-year>{new Date().getFullYear()}</span> {SITE.names[lang]} · Budapest</span></p>
       <p>
-        <a class="ul-fade" href={routePath(lang, 'changelog')} data-version>
-          <span class="visually-hidden">{t(lang, 'footer.version')}: </span>{lang === 'hu' ? round : roundEn}
-        </a>
+        <a class="ul-fade" href={routePath(lang, 'changelog')} data-changelog>{t(lang, 'changelog.title')}</a>
       </p>
     </div>
   </div>
@@ -230,7 +225,7 @@ const roundEn = `v2 · ${t(lang, 'changelog.round')} ${LATEST.round} · ${LATEST
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: var(--step--1);
-    /* A két sor (szerzői jog és verzió) egy magasságban: mindkettő egy érintési cél magas, függőlegesen középre
+    /* A két sor (szerzői jog és változásnapló) egy magasságban: mindkettő egy érintési cél magas, függőlegesen középre
        igazított doboz, így egy sorban közös alapvonalon állnak, tördelve pedig egymás alatt, középre rendezve. */
     align-items: center;
   }

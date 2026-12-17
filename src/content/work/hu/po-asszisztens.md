@@ -22,11 +22,11 @@ metrics: []
 
 ## Miért
 
-A termékgazdák sok időt töltenek azzal, hogy a Jirából és a rendszerből összerakják, hol tart egy terület, és hogy egy kérés új igény vagy pontosítás. Ezek a kérdések jól megfogalmazhatók köznyelven, és a válaszuk ellenőrizhető forrásból jön.
+A termékgazdák sok időt töltenek azzal, hogy a Jirából és a rendszerből összerakják, hol tart egy terület, és hogy egy kérés új igény vagy pontosítás. Ezeket köznyelven is meg lehet kérdezni, a válasz pedig ellenőrizhető forrásból jön.
 
 ## Mit tud
 
-Mögötte egy teljes tudásbázis áll, ezzel kommunikál: ebből egészíti ki, amit a Jira és a rendszer adatai mutatnak.
+A rendszerről szóló tudásbázisból dolgozik, és ezzel egészíti ki, amit a Jira és a rendszer adatai mutatnak.
 
 - **Státuszriport** Wordben és Excelben, diagramokkal: mi kész, mi folyamatban, mi nem kezdődött el.
 - **Change request-besorolás** a megállapodott szabályok alapján, riporttal.

@@ -72,4 +72,4 @@ Feltűnő, de gyors oldal, amely felolvasóval és JavaScript nélkül is műkö
 
 ## Amit tanultam
 
-Hogy a látványos mozgás és a gyors oldal nem ellenségei egymásnak, ha a mozgást a böngésző kompozitora viszi, nem a fő szál. A legtöbb munka nem az animáció volt, hanem hogy nélküle is minden ott legyen.
+A látványos mozgás és a gyors oldal megfér egymás mellett, ha a mozgást a böngésző kompozitora viszi a fő szál helyett. A munka nagyobb része az volt, hogy animáció nélkül is minden ott legyen.

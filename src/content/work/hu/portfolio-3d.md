@@ -31,4 +31,4 @@ metrics:
 
 ## Mit tanultam belőle
 
-Hogy a látvány ára a látogatónál csapódik le. A szöveg csak a 3D-betöltő után jelent meg, ezért a keresők szinte üres oldalt láttak. Ez az oldal ennek az ellentéte: a tartalom szöveg, a kép a hajtás alatt van, és JavaScript nélkül is minden működik.
+A látványt a látogató fizette meg: a szöveg csak a 3D-betöltő után jelent meg, ezért a keresők szinte üres oldalt láttak. Ez az oldal ennek az ellentéte: a tartalom szöveg, a kép a hajtás alatt van, és JavaScript nélkül is minden működik.

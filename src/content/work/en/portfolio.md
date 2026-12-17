@@ -72,4 +72,4 @@ A striking site that is still fast, and works with a screen reader and without J
 
 ## What I learned
 
-That rich motion and a fast site are not enemies, as long as the compositor carries the motion instead of the main thread. Most of the work was not the animation, but making sure everything is there without it.
+Rich motion and a fast site get along as long as the compositor carries the motion instead of the main thread. Most of the work went into making sure everything is there without the animation.

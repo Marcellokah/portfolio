@@ -113,14 +113,15 @@ for (const h of HOMES) {
       await expect(page.locator('link[rel="preload"][as="font"]')).toHaveCount(1);
     });
 
-    test('a kapcsolat: mailto, profilok, verziósor a változásnaplóra', async ({ page }) => {
+    test('a kapcsolat: mailto, profilok, változásnapló-link verziószám nélkül', async ({ page }) => {
       await page.goto(h.path);
       const footer = page.locator(`footer${h.contact}`);
       await expect(footer.locator('a[href="mailto:almasimarcell@gmail.com"]')).toHaveCount(1);
       await expect(footer.locator('a[rel="me"]')).toHaveCount(3);
-      const version = footer.locator('a[data-version]');
-      await expect(version).toHaveAttribute('href', h.lang === 'hu' ? '/valtozasok' : '/en/changelog');
-      await expect(version).toContainText(/v2 · (\d+\. kör|round \d+) · \d{4}-\d{2}-\d{2}/);
+      const log = footer.locator('a[data-changelog]');
+      await expect(log).toHaveAttribute('href', h.lang === 'hu' ? '/valtozasok' : '/en/changelog');
+      await expect(log).toHaveText(h.lang === 'hu' ? 'Változásnapló' : 'Changelog');
+      await expect(footer).not.toContainText(/\bv2\b|\d+\. kör|round \d/);
     });
 
     test('nincs kitalált státusz a hero-ban', async ({ page }) => {
